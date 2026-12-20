@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nutrition — App_Muscu</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "canvas": "#F5F5F7",
+            "semantic-feel": "#34C759",
+            "semantic-strain": "#FF9500",
+            "on-secondary": "#ffffff",
+            "error": "#ba1a1a",
+            "inverse-on-surface": "#f4f0ef",
+            "on-surface": "#1c1b1b",
+            "semantic-feel-soft": "#EAF9EE",
+            "on-secondary-fixed-variant": "#46464b",
+            "surface-bright": "#fdf8f8",
+            "tertiary-fixed-dim": "#cec4c2",
+            "surface-pill": "#F2F2F7",
+            "tertiary-container": "#211c1b",
+            "semantic-align-soft": "#EBF4FF",
+            "ink-secondary": "#6E6E73",
+            "primary-fixed": "#e4e2e4",
+            "surface-container-low": "#f7f3f2",
+            "on-tertiary-fixed-variant": "#4c4544",
+            "semantic-strain-soft": "#FFF5E6",
+            "on-surface-variant": "#46464a",
+            "accent-action-soft": "#FFF1EC",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#e3e2e7",
+            "inverse-primary": "#c8c6c8",
+            "ink-primary": "#1D1D1F",
+            "accent-action": "#FF5A1F",
+            "on-secondary-fixed": "#1a1b1f",
+            "error-container": "#ffdad6",
+            "surface": "#fdf8f8",
+            "border-hairline": "#E5E5EA",
+            "inverse-surface": "#313030",
+            "on-primary-container": "#868587",
+            "on-cta-primary": "#FFFFFF",
+            "background": "#fdf8f8",
+            "primary": "#030304",
+            "surface-variant": "#e5e2e1",
+            "on-tertiary-fixed": "#1f1a19",
+            "secondary": "#5e5e63",
+            "on-tertiary-container": "#8c8382",
+            "outline": "#77767b",
+            "on-secondary-container": "#626267",
+            "surface-card": "#FFFFFF",
+            "surface-dim": "#ddd9d9",
+            "on-primary": "#ffffff",
+            "semantic-align": "#0071E3",
+            "secondary-fixed-dim": "#c7c6cb",
+            "tertiary-fixed": "#ebe0de",
+            "on-background": "#1c1b1b",
+            "secondary-container": "#e0dfe4",
+            "ink-muted": "#AEAEB2",
+            "cta-primary": "#1D1D1F",
+            "semantic-avoid": "#FF3B30",
+            "tertiary": "#040302",
+            "outline-variant": "#c7c6ca",
+            "surface-container": "#f1edec",
+            "on-tertiary": "#ffffff",
+            "primary-fixed-dim": "#c8c6c8",
+            "surface-studio": "#EFEFF4",
+            "surface-tint": "#5f5e60",
+            "semantic-avoid-soft": "#FFECEB",
+            "on-error": "#ffffff",
+            "primary-container": "#1d1d1f",
+            "on-primary-fixed": "#1b1b1d",
+            "surface-container-high": "#ebe7e7",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#e5e2e1",
+            "on-primary-fixed-variant": "#474649"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "20px",
+            "gutter": "16px",
+            "space-xl": "32px",
+            "space-md": "16px",
+            "space-sm": "12px",
+            "space-xs": "8px",
+            "space-lg": "24px"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "numeric-lg": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "numeric-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "1.12", "fontWeight": "700" }],
+            "body-sm": ["13px", { "lineHeight": "1.4", "fontWeight": "400" }],
+            "numeric-lg": ["28px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "label": ["12px", { "lineHeight": "1.3", "fontWeight": "500" }],
+            "body-lg": ["17px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "1.15", "fontWeight": "600" }],
+            "body-md": ["15px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "numeric-md": ["18px", { "lineHeight": "1.2", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .ambient-shadow {
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink-primary font-body-md text-body-md antialiased min-h-screen pb-28">
+<div class="max-w-md mx-auto w-full">
+<!-- 1. Top Header -->
+<header class="px-margin pt-space-lg pb-space-md flex items-center justify-between gap-3">
+<h1 class="font-headline-lg text-headline-lg text-ink-primary tracking-tight">Nutrition</h1>
+<div class="flex items-center gap-2.5">
+<button aria-label="Modifier le poids" class="h-11 px-3.5 rounded-full bg-surface-card ambient-shadow flex items-center gap-1.5 text-ink-primary active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[16px] text-ink-secondary">monitor_weight</span>
+<span class="font-label text-label font-semibold tabular-nums whitespace-nowrap">78,4 kg · Modifier</span>
+</button>
+<button aria-label="Scanner un repas ou code-barres" class="w-11 h-11 rounded-full bg-cta-primary ambient-shadow flex items-center justify-center text-on-cta-primary active:scale-95 transition-all duration-200 shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]">photo_camera</span>
+</button>
+</div>
+</header>
+<!-- 2. Card 1 — Bilan Calorique & Plancher Santé -->
+<section class="px-margin mb-space-md">
+<div class="bg-surface-card rounded-[24px] p-space-lg ambient-shadow">
+<!-- Top soft green pill badge -->
+<!-- Big calm hero readout + progress bar -->
+<div class="mb-space-md">
+<p class="font-headline-md text-headline-md text-ink-primary tabular-nums mb-2.5">390 kcal restantes</p>
+<div class="w-full h-2 bg-surface-pill rounded-full overflow-hidden">
+<div class="h-full bg-semantic-feel rounded-full" style="width: 78.9%;"></div>
+</div>
+</div>
+<!-- Clean 3-column summary row -->
+<div class="grid grid-cols-3 divide-x divide-surface-pill py-1 mb-space-md text-center">
+<div class="px-1">
+<p class="font-label text-label text-ink-secondary mb-0.5">Consommées</p>
+<p class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">1 940</p>
+</div>
+<div class="px-1">
+<p class="font-label text-label text-ink-secondary mb-0.5">Dépensées</p>
+<p class="font-numeric-md text-numeric-md text-accent-action tabular-nums">480</p>
+</div>
+<div class="px-1">
+<p class="font-label text-label text-ink-secondary mb-0.5">Objectif min.</p>
+<p class="font-numeric-md text-numeric-md tabular-nums text-ink-primary">1 850</p>
+</div>
+</div>
+<!-- Subtle horizontal divider -->
+<div class="h-px bg-surface-pill mb-space-md"></div>
+<!-- 3 compact slim rounded macro progress bars -->
+<div class="space-y-3">
+<!-- Protéines -->
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-body-sm text-body-sm text-ink-secondary">Protéines</span>
+<span class="font-label text-label text-ink-primary tabular-nums">152 / 175 g</span>
+</div>
+<div class="w-full h-1.5 bg-surface-pill rounded-full overflow-hidden">
+<div class="h-full bg-semantic-feel rounded-full" style="width: 86.8%;"></div>
+</div>
+</div>
+<!-- Glucides -->
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-body-sm text-body-sm text-ink-secondary">Glucides</span>
+<span class="font-label text-label text-ink-primary tabular-nums">165 / 190 g</span>
+</div>
+<div class="w-full h-1.5 bg-surface-pill rounded-full overflow-hidden">
+<div class="h-full bg-semantic-strain rounded-full" style="width: 86.8%;"></div>
+</div>
+</div>
+<!-- Lipides -->
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-body-sm text-body-sm text-ink-secondary">Lipides</span>
+<span class="font-label text-label text-ink-primary tabular-nums">54 / 65 g</span>
+</div>
+<div class="w-full h-1.5 bg-surface-pill rounded-full overflow-hidden">
+<div class="h-full bg-semantic-align rounded-full" style="width: 83.1%;"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Card 2 — Hydratation / Eau -->
+<section class="px-margin mb-space-md">
+<div class="bg-surface-card rounded-[20px] p-space-md ambient-shadow flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 flex-1 min-w-0">
+<div class="w-10 h-10 rounded-full bg-semantic-align-soft flex items-center justify-center text-semantic-align shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-baseline justify-between gap-2 mb-1.5">
+<span class="font-body-sm text-body-sm text-ink-secondary">Hydratation</span>
+<span class="font-label text-label font-semibold text-ink-primary tabular-nums">1,8 / 2,5 L</span>
+</div>
+<div class="w-full h-1.5 bg-surface-pill rounded-full overflow-hidden">
+<div class="h-full bg-semantic-align rounded-full" style="width: 72%;"></div>
+</div>
+</div>
+</div>
+<button class="bg-semantic-align-soft text-semantic-align font-label text-label font-semibold px-3.5 py-2 rounded-full shrink-0 active:scale-95 transition-all duration-200 tabular-nums" type="button">
+          + 250 ml
+        </button>
+</div>
+</section>
+<!-- 4. Card 3 — Repas du jour avec 4 Onglets -->
+<section class="px-margin">
+<div class="bg-surface-card rounded-[24px] p-space-lg ambient-shadow">
+<!-- 4-tab segmented pill bar -->
+<div class="bg-surface-pill p-1 rounded-full grid grid-cols-4 gap-1 mb-space-md">
+<button class="py-1.5 px-1 rounded-full text-[12px] font-medium text-ink-secondary text-center truncate transition-all duration-200" type="button">
+            Petit-déj.
+          </button>
+<button class="py-1.5 px-1 rounded-full text-[12px] font-semibold bg-cta-primary text-on-cta-primary text-center truncate shadow-sm transition-all duration-200" type="button">
+            Déjeuner
+          </button>
+<button class="py-1.5 px-1 rounded-full text-[12px] font-medium text-ink-secondary text-center truncate transition-all duration-200" type="button">
+            Dîner
+          </button>
+<button class="py-1.5 px-1 rounded-full text-[12px] font-medium text-ink-secondary text-center truncate transition-all duration-200" type="button">
+            Collation
+          </button>
+</div>
+<!-- Active tab detail -->
+<div class="mb-space-md">
+<p class="font-label text-label text-ink-secondary mb-2.5 tabular-nums">Déjeuner · 625 kcal</p>
+<!-- Food row with subtle thumbnail -->
+<div class="flex items-center gap-3 mb-3.5">
+<img alt="Bowl Poulet Riz Avocat" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-surface-pill" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZOMUEAzhHJKk4R0HgEN7sE0OboAzbm4jfIcrqgB8TPRswb4N46Z0v7P6Z2A56dM0tmunIGDleUwxwtCbm2yGKvWnVe3DCOSkdcz2AWBQMGe14PF2-JTMBSSsHkWiWIuuFSGa86AqsuUy9HxVCTUpgh9W9rfg-76K3itJtvOa0KktSt91j_f1NIqgHITt9CEitkmWPlgVZ5X0YHc2WY-Ll_iFl3RJzM1gWNy-ZpNMqHfHt5zdVWKiUSpcmbcTwlwI"/>
+<div class="min-w-0 flex-1">
+<p class="font-body-md text-body-md text-ink-primary font-medium truncate">Bowl Poulet Riz Avocat</p>
+<p class="font-body-sm text-body-sm text-ink-secondary tabular-nums">625 kcal · 55P 56G 12L</p>
+</div>
+</div>
+<!-- Action row -->
+<div class="flex items-center gap-2.5">
+<button class="flex-1 bg-surface-pill text-ink-primary font-label text-label font-semibold py-2.5 px-4 rounded-full flex items-center justify-center gap-2 active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[18px]">photo_camera</span>
+<span>Scanner un plat IA</span>
+</button>
+<button aria-label="Ajouter un aliment manuellement" class="w-10 h-10 rounded-full bg-surface-pill text-ink-primary flex items-center justify-center shrink-0 active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+<!-- Subtle hairline divider -->
+<div class="h-px bg-surface-pill mb-3"></div>
+<!-- 3 ultra-clean compact summary lines for the other meals -->
+<div class="space-y-2.5">
+<div class="flex items-center justify-between py-0.5">
+<span class="font-body-sm text-body-sm text-ink-primary font-medium">Petit-déjeuner</span>
+<div class="flex items-center gap-2.5">
+<span class="font-body-sm text-body-sm text-ink-secondary tabular-nums">420 kcal</span>
+<button aria-label="Ajouter au Petit-déjeuner" class="w-7 h-7 rounded-full bg-surface-pill flex items-center justify-center text-ink-primary active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between py-0.5">
+<span class="font-body-sm text-body-sm text-ink-primary font-medium">Dîner</span>
+<div class="flex items-center gap-2.5">
+<span class="font-body-sm text-body-sm text-ink-secondary tabular-nums">550 kcal</span>
+<button aria-label="Ajouter au Dîner" class="w-7 h-7 rounded-full bg-surface-pill flex items-center justify-center text-ink-primary active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between py-0.5">
+<span class="font-body-sm text-body-sm text-ink-primary font-medium">Collation</span>
+<div class="flex items-center gap-2.5">
+<span class="font-body-sm text-body-sm text-ink-secondary tabular-nums">290 kcal</span>
+<button aria-label="Ajouter à la Collation" class="w-7 h-7 rounded-full bg-surface-pill flex items-center justify-center text-ink-primary active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="px-margin mt-space-md"><div class="bg-surface-card rounded-[24px] p-space-md ambient-shadow"><div class="flex items-center gap-2 bg-surface-pill rounded-full h-[46px] pl-4 pr-1.5"><input class="flex-1 bg-transparent border-none text-body-sm text-ink-primary placeholder:text-ink-muted focus:ring-0 p-0" placeholder="Demander à l'IA (ex : idée dîner 500 kcal)..." type="text"/><button aria-label="Envoyer" class="w-9 h-9 rounded-full bg-cta-primary text-on-cta-primary flex items-center justify-center shrink-0 active:scale-95 transition-all duration-200" type="button"><span class="material-symbols-outlined text-[18px]">arrow_upward</span></button></div></div></section></div>
+<!-- 5. Floating sleek translucent white iOS-style bottom navigation bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-xs py-space-xs bg-surface-card/85 backdrop-blur-xl rounded-t-3xl shadow-sm">
+<a class="flex flex-col items-center justify-center text-ink-muted px-space-sm py-space-xs hover:bg-surface-pill/60 hover:text-ink-primary active:scale-95 transition-all duration-200 rounded-full" href="#">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="font-label text-label mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-muted px-space-sm py-space-xs hover:bg-surface-pill/60 hover:text-ink-primary active:scale-95 transition-all duration-200 rounded-full" href="#">
+<span class="material-symbols-outlined text-[22px]">fitness_center</span>
+<span class="font-label text-label mt-0.5">Séance</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-surface-pill text-ink-primary rounded-full px-space-sm py-space-xs active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+<span class="font-label text-label mt-0.5">Nutrition</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-muted px-space-sm py-space-xs hover:bg-surface-pill/60 hover:text-ink-primary active:scale-95 transition-all duration-200 rounded-full" href="#">
+<span class="material-symbols-outlined text-[22px]">view_in_ar</span>
+<span class="font-label text-label mt-0.5">Studio 3D</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-muted px-space-sm py-space-xs hover:bg-surface-pill/60 hover:text-ink-primary active:scale-95 transition-all duration-200 rounded-full" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="font-label text-label mt-0.5">Profil</span>
+</a>
+</nav>
+</body></html>

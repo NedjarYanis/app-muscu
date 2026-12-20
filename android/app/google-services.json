@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1056955589043",
+    "project_id": "app-muscu-kinetic",
+    "storage_bucket": "app-muscu-kinetic.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1056955589043:android:d4d7888e7f6c2e882f6bc6",
+        "android_client_info": {
+          "package_name": "com.yanis.appmuscu.app_muscu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDRABg4zjarAgJMZhwn9Td_cIdth__QcYQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

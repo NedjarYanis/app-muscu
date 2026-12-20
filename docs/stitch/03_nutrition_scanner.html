@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>App_Muscu — IRON TELEMETRY // Nutrition &amp; Scanner IA</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "rarity-gold": "#FACC15",
+            "on-primary-fixed-variant": "#484a00",
+            "on-error-container": "#ffdad6",
+            "primary-fixed-dim": "#c9ce3c",
+            "inverse-primary": "#5f6200",
+            "text-secondary": "#A1A1AA",
+            "secondary-active": "#E04A14",
+            "plate-20kg": "#38BDF8",
+            "canvas": "#0A0A0A",
+            "on-secondary": "#5e1700",
+            "rarity-diamond": "#67E8F9",
+            "plate-15kg": "#FACC15",
+            "secondary-container": "#fd591e",
+            "primary": "#ffffff",
+            "tertiary-fixed": "#c9e8ea",
+            "secondary-fixed-dim": "#ffb59e",
+            "rarity-bronze": "#CD7F32",
+            "primary-active": "#E6EB52",
+            "on-surface": "#e5e3d3",
+            "tertiary-fixed-dim": "#adccce",
+            "background": "#14140b",
+            "error": "#ffb4ab",
+            "on-secondary-fixed": "#3a0b00",
+            "rarity-mythic": "#FAFF69",
+            "surface-container": "#202016",
+            "tertiary": "#ffffff",
+            "secondary-fixed": "#ffdbd0",
+            "secondary": "#ffb59e",
+            "on-tertiary-container": "#4c696b",
+            "primary-disabled": "#3A3A1F",
+            "semantic-fatigue": "#EF4444",
+            "plate-1-25kg": "#A1A1AA",
+            "plate-25kg": "#EF4444",
+            "plate-2-5kg": "#FF5A1F",
+            "semantic-strain": "#F59E0B",
+            "surface-bright": "#3a3a2f",
+            "on-secondary-container": "#521300",
+            "text-muted": "#71717A",
+            "rarity-silver": "#CBD5E1",
+            "on-tertiary-fixed": "#002022",
+            "semantic-optimal": "#22C55E",
+            "error-container": "#93000a",
+            "surface-container-highest": "#36352b",
+            "on-surface-variant": "#c9c8af",
+            "border-subtle": "#27272A",
+            "on-primary": "#313300",
+            "on-primary-container": "#666900",
+            "border-active": "#3F3F46",
+            "on-tertiary-fixed-variant": "#2f4b4d",
+            "tertiary-container": "#c9e8ea",
+            "on-error": "#690005",
+            "surface-tint": "#c9ce3c",
+            "surface-variant": "#36352b",
+            "text-primary": "#F5F5F7",
+            "plate-5kg": "#F5F5F7",
+            "on-background": "#e5e3d3",
+            "surface-1": "#141416",
+            "inverse-on-surface": "#313126",
+            "inverse-surface": "#e5e3d3",
+            "outline-variant": "#484835",
+            "surface-dim": "#14140b",
+            "surface-2": "#1E1E22",
+            "plate-10kg": "#22C55E",
+            "surface-container-low": "#1c1c13",
+            "surface-container-lowest": "#0e0f06",
+            "on-secondary-fixed-variant": "#852400",
+            "primary-container": "#e5ea57",
+            "semantic-cyan": "#38BDF8",
+            "surface": "#14140b",
+            "primary-fixed": "#e5ea57",
+            "surface-container-high": "#2b2b20",
+            "outline": "#93927c",
+            "on-tertiary": "#173537",
+            "on-primary-fixed": "#1c1d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "16px",
+            "space-md": "12px",
+            "space-lg": "16px",
+            "space-xl": "24px",
+            "gutter": "16px",
+            "space-sm": "8px",
+            "space-xs": "4px",
+            "space-2xl": "32px"
+          },
+          "fontFamily": {
+            "mono-lg": ["JetBrains Mono"],
+            "display-sm": ["Barlow Condensed"],
+            "mono-md": ["JetBrains Mono"],
+            "mono-sm": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "display-md": ["Barlow Condensed"],
+            "body-sm": ["Inter"],
+            "display-lg": ["Barlow Condensed"]
+          },
+          "fontSize": {
+            "mono-lg": ["16px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "700" }],
+            "display-sm": ["24px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "mono-md": ["14px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "500" }],
+            "mono-sm": ["12px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "400" }],
+            "display-md": ["32px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "400" }],
+            "display-lg": ["40px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "800" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary antialiased selection:bg-rarity-mythic selection:text-canvas min-h-screen flex flex-col">
+<!-- MAIN MOBILE CONTAINER -->
+<div class="relative w-full max-w-md mx-auto min-h-screen flex flex-col bg-canvas pb-20">
+<!-- 1. TOP HALF (~46% HEIGHT): LIVE AI MEAL SCANNER CAMERA VIEWFINDER -->
+<section class="relative w-full h-[46vh] min-h-[340px] overflow-hidden bg-canvas">
+<!-- Full-bleed background photo -->
+<img alt="Meal bowl in AI scanner viewfinder" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuARtngdNnNnXcQXWqsOkJNbaWS6b-3CYBfgVfqO-rs0e_urZTVSKXNquo8ouGOpyFnn5qXMudTY_grG9UXfDUkMOG6ZdGtGds0gtZzzYMYZAfrDIBWqPF7alrj5c1dFW_xe7kaCwubeK-SNCU1FWiNBl5Uh14V3aOj7OgS-VwkwA4_uRC-lnhqUHyUjP7z7i_9emmdvVT7R3NXpTjsbn3pwfytMsnnjviMdRA11xC4GnGi7QboIvPbSfTvz0eY82w"/>
+<!-- Subtle dark vignette for HUD legibility -->
+<div class="absolute inset-0 bg-gradient-to-b from-canvas/60 via-transparent to-canvas/85 pointer-events-none"></div>
+<!-- Top Tactical HUD Bar -->
+<div class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4 pt-4">
+<div class="flex items-center gap-2 bg-canvas/90 border border-border-subtle px-3 py-2 rounded-lg">
+<span class="w-2 h-2 rounded-full bg-rarity-mythic animate-pulse"></span>
+<span class="font-mono-sm text-mono-sm text-text-primary tracking-wider">SCANNER IA · PHOTO</span>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="Flash" class="w-12 h-12 flex items-center justify-center bg-canvas/90 border border-border-subtle rounded-lg text-text-primary hover:border-border-active active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">flash_on</span>
+</button>
+<button aria-label="Scanner code-barres" class="w-12 h-12 flex items-center justify-center bg-canvas/90 border border-border-subtle rounded-lg text-text-primary hover:border-border-active active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+</button>
+</div>
+</div>
+<!-- Crisp Sharp Corner Targeting Brackets / Reticles -->
+<div class="absolute inset-x-8 top-20 bottom-20 pointer-events-none z-10">
+<!-- Top-Left Bracket -->
+<div class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-rarity-mythic"></div>
+<!-- Top-Right Bracket -->
+<div class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-rarity-mythic"></div>
+<!-- Bottom-Left Bracket -->
+<div class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-rarity-mythic"></div>
+<!-- Bottom-Right Bracket -->
+<div class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-rarity-mythic"></div>
+</div>
+<!-- 3 Clean High-Contrast Detected Food Floating Chips -->
+<!-- Chip 1: Poulet Grillé -->
+<div class="absolute top-[26%] left-4 z-20 flex flex-col items-start">
+<div class="bg-canvas/90 border border-rarity-mythic px-2.5 py-1 rounded text-[11px] font-mono-sm text-text-primary tabular-nums tracking-tight">
+          POULET GRILLÉ · 180g · <span class="text-semantic-optimal font-bold">55g P</span>
+</div>
+<div class="ml-6 w-px h-5 bg-rarity-mythic"></div>
+<div class="ml-[21px] w-1.5 h-1.5 rounded-full bg-rarity-mythic"></div>
+</div>
+<!-- Chip 2: Riz Basmati -->
+<div class="absolute top-[33%] right-4 z-20 flex flex-col items-end">
+<div class="bg-canvas/90 border border-rarity-mythic px-2.5 py-1 rounded text-[11px] font-mono-sm text-text-primary tabular-nums tracking-tight">
+          RIZ BASMATI · 200g · <span class="text-semantic-strain font-bold">56g G</span>
+</div>
+<div class="mr-8 w-px h-5 bg-rarity-mythic"></div>
+<div class="mr-[29px] w-1.5 h-1.5 rounded-full bg-rarity-mythic"></div>
+</div>
+<!-- Chip 3: Avocat -->
+<div class="absolute bottom-[25%] left-6 z-20 flex items-center">
+<div class="bg-canvas/90 border border-rarity-mythic px-2.5 py-1 rounded text-[11px] font-mono-sm text-text-primary tabular-nums tracking-tight">
+          AVOCAT · 60g · <span class="text-semantic-cyan font-bold">9g L</span>
+</div>
+<div class="w-5 h-px bg-rarity-mythic"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-rarity-mythic"></div>
+</div>
+<!-- Centered Floating Primary Shutter Button Bar -->
+<div class="absolute bottom-4 left-0 right-0 z-20 flex items-center justify-center gap-3 px-4">
+<button class="h-12 px-6 bg-rarity-mythic hover:bg-primary-active text-canvas rounded-full flex items-center justify-center gap-2.5 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px] font-bold">center_focus_strong</span>
+<span class="font-mono-md text-mono-md font-bold tabular-nums tracking-tight">ANALYSER · 625 KCAL</span>
+</button>
+<button aria-label="Code-barres" class="w-12 h-12 rounded-full bg-canvas/90 border border-border-subtle flex items-center justify-center text-text-primary hover:border-border-active active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">barcode_scanner</span>
+</button>
+</div>
+</section>
+<!-- 2. BOTTOM HALF: TACTICAL MACROS SHEET -->
+<main class="relative z-20 -mt-2 flex-1 bg-surface-1 border-t border-border-subtle rounded-t-xl px-4 pt-5 pb-6 flex flex-col gap-5">
+<!-- Daily Calorie Budget Header -->
+<div class="flex items-end justify-between gap-2">
+<div>
+<p class="font-display-sm text-display-sm uppercase text-text-secondary tracking-wider leading-none mb-1">
+            JOURNAL DU JOUR
+          </p>
+<div class="flex items-baseline gap-1.5 font-mono-lg text-mono-lg tabular-nums">
+<span class="text-text-primary text-[22px] font-bold">2 420</span>
+<span class="text-text-muted text-[14px]">/ 2 750 KCAL</span>
+</div>
+</div>
+<div class="bg-rarity-mythic text-canvas px-2.5 py-1.5 rounded font-mono-sm text-mono-sm font-bold tabular-nums">
+          330 RESTANTS
+        </div>
+</div>
+<!-- 3 Crisp Horizontal Macro Progress Bars -->
+<div class="flex flex-col gap-3">
+<!-- Protéines -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-mono-sm text-mono-sm text-text-secondary uppercase tracking-wider">PROTÉINES</span>
+<span class="font-mono-sm text-mono-sm text-text-primary tabular-nums font-bold">168 <span class="text-text-muted font-normal">/ 185 g</span></span>
+</div>
+<div class="w-full h-1.5 bg-surface-2 overflow-hidden">
+<div class="h-full bg-semantic-optimal" style="width: 90.8%;"></div>
+</div>
+</div>
+<!-- Glucides -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-mono-sm text-mono-sm text-text-secondary uppercase tracking-wider">GLUCIDES</span>
+<span class="font-mono-sm text-mono-sm text-text-primary tabular-nums font-bold">245 <span class="text-text-muted font-normal">/ 310 g</span></span>
+</div>
+<div class="w-full h-1.5 bg-surface-2 overflow-hidden">
+<div class="h-full bg-semantic-strain" style="width: 79%;"></div>
+</div>
+</div>
+<!-- Lipides -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-mono-sm text-mono-sm text-text-secondary uppercase tracking-wider">LIPIDES</span>
+<span class="font-mono-sm text-mono-sm text-text-primary tabular-nums font-bold">64 <span class="text-text-muted font-normal">/ 75 g</span></span>
+</div>
+<div class="w-full h-1.5 bg-surface-2 overflow-hidden">
+<div class="h-full bg-semantic-cyan" style="width: 85.3%;"></div>
+</div>
+</div>
+</div>
+<!-- Compact "REPAS ENREGISTRÉS" List -->
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<h2 class="font-display-sm text-[18px] font-bold uppercase text-text-secondary tracking-wider">
+            REPAS ENREGISTRÉS
+          </h2>
+<span class="font-mono-sm text-mono-sm text-text-muted tabular-nums">2 / 4</span>
+</div>
+<!-- Row 1: Déjeuner -->
+<div class="flex items-center justify-between bg-surface-2 border border-border-subtle rounded-lg px-3.5 py-3">
+<div class="flex flex-col gap-0.5 min-w-0 pr-2">
+<span class="font-body-md text-body-md font-semibold text-text-primary truncate">
+              Déjeuner — Bowl Poulet Riz
+            </span>
+<span class="font-mono-sm text-mono-sm text-text-secondary tabular-nums">
+              625 kcal · <span class="text-semantic-optimal">55P</span> <span class="text-semantic-strain">56G</span> <span class="text-semantic-cyan">12L</span>
+</span>
+</div>
+<div class="w-8 h-8 rounded bg-surface-1 border border-border-subtle flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-semantic-optimal text-[20px]">check</span>
+</div>
+</div>
+<!-- Row 2: Collation -->
+<div class="flex items-center justify-between bg-surface-2 border border-border-subtle rounded-lg px-3.5 py-3">
+<div class="flex flex-col gap-0.5 min-w-0 pr-2">
+<span class="font-body-md text-body-md font-semibold text-text-primary truncate">
+              Collation — Whey Isolate + Banane
+            </span>
+<span class="font-mono-sm text-mono-sm text-text-secondary tabular-nums">
+              290 kcal · <span class="text-semantic-optimal">32P</span> <span class="text-semantic-strain">31G</span> <span class="text-semantic-cyan">3L</span>
+</span>
+</div>
+<button aria-label="Ajouter collation" class="w-8 h-8 rounded bg-surface-1 border border-border-subtle hover:border-border-active flex items-center justify-center text-text-primary active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+</main>
+<!-- 3. BOTTOM NAVIGATION BAR -->
+<nav aria-label="Navigation principale" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50 bg-surface-1 border-t border-border-subtle flex justify-around items-center px-2 py-2">
+<!-- Accueil -->
+<a class="flex flex-col items-center justify-center text-text-muted hover:text-text-primary px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="font-body-sm text-body-sm mt-0.5">Accueil</span>
+</a>
+<!-- Séance -->
+<a class="flex flex-col items-center justify-center text-text-muted hover:text-text-primary px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">fitness_center</span>
+<span class="font-body-sm text-body-sm mt-0.5">Séance</span>
+</a>
+<!-- Nutrition (Active) -->
+<a aria-current="page" class="relative flex flex-col items-center justify-center text-rarity-mythic px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+<span class="font-body-sm text-body-sm font-semibold mt-0.5">Nutrition</span>
+<span class="w-1 h-1 rounded-full bg-rarity-mythic mt-0.5"></span>
+</a>
+<!-- Coach -->
+<a class="flex flex-col items-center justify-center text-text-muted hover:text-text-primary px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">psychology</span>
+<span class="font-body-sm text-body-sm mt-0.5">Coach</span>
+</a>
+<!-- Profil -->
+<a class="flex flex-col items-center justify-center text-text-muted hover:text-text-primary px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="font-body-sm text-body-sm mt-0.5">Profil</span>
+</a>
+</nav>
+</div>
+</body></html>

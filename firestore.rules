@@ -1,0 +1,426 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Phase 1 — App Muscu / Apple Kinetic MVP)
+// ===============================================================
+//
+// Strict Phase 1 scope (Firebase Spark Plan 0 €, zero anonymous access).
+// Future collections (nutrition_logs, community_foods, guilds, activity_feed)
+// are intentionally blocked by the default deny-all fallback until implemented.
+//
+// NOTE ON TIMESTAMPS:
+//   Freezed + json_serializable payloads may send ISO-8601 strings
+//   (e.g. DateTime.toIso8601String()), while WriteBatch / server writes may
+//   use FieldValue.serverTimestamp() (Firestore 'timestamp' type).
+//   Prefer 'timestamp' where possible because ISO-8601 regex checks format
+//   ONLY (not calendar logic such as Feb 31).
+//
+// NOTE ON NESTED LISTS:
+//   'programs.days' (<= 14) and 'workouts.exercises' (<= 40) validate list
+//   type and size bounds. Once the Freezed ProgramDay and WorkoutExercise
+//   schemas are committed under lib/, tighten these with nested map checks.
+//
+// Collection: users
+// Document ID: {uid} (must equal request.auth.uid)
+// Fields:
+//   - uid: string (required, immutable, == uid == request.auth.uid)
+//   - email: string (required, immutable, valid email, <= 254 chars, matches token email when present)
+//   - displayName: string (required, 1..80 chars)
+//   - weightKg: number (required, 20..350)
+//   - heightCm: number (required, 80..250)
+//   - age: number (required, 12..120)
+//   - sex: string (required, 'male' | 'female')
+//   - bodyFatPercent: number | null (optional, 2..70 when non-null)
+//   - goal: string (required, 'cut' | 'bulk' | 'maintain')
+//   - activityLevel: string (required, 'sedentary' | 'light' | 'moderate' | 'active' | 'athlete')
+//   - streakDays: number (required, 0..36500; compatible with FieldValue.increment(1))
+//   - basicFitVisits: number (required, 0..100000; compatible with FieldValue.increment(1))
+//   - createdAt: timestamp | ISO-8601 string | null (optional, immutable once non-null)
+//   - updatedAt: timestamp | ISO-8601 string | null (optional)
+//
+// Subcollection: users/{uid}/stats
+// Document ID: 'summary' ONLY
+// Fields:
+//   - totalWorkouts: number (required, 0..100000; compatible with FieldValue.increment)
+//   - totalVolumeKg: number (required, 0..1000000000; compatible with FieldValue.increment)
+//   - weeklyVolumeKg: number (required, 0..10000000; compatible with FieldValue.increment)
+//   - currentStreakDays: number (required, 0..36500)
+//   - totalPrs: number (required, 0..1000000; compatible with FieldValue.increment)
+//   - lastWorkoutAt: timestamp | ISO-8601 string | null (optional)
+//   (Compatible with SetOptions(merge: true); first creation must provide all required numeric fields.)
+//
+// Subcollection: users/{uid}/programs
+// Document ID: {programId} (1..128 chars)
+// Fields:
+//   - id: string (required, immutable, == programId, 1..128 chars)
+//   - name: string (required, 1..100 chars)
+//   - description: string | null (optional, 0..500 chars when non-null)
+//   - days: list (required, <= 14 items)
+//   - isActive: bool (required)
+//   - createdAt: timestamp | ISO-8601 string | null (optional, immutable once non-null)
+//   - updatedAt: timestamp | ISO-8601 string | null (optional)
+//
+// Subcollection: users/{uid}/workouts
+// Document ID: {workoutId} (1..128 chars)
+// Fields:
+//   - id: string (required, immutable, == workoutId, 1..128 chars)
+//   - uid: string (required, immutable, == uid == request.auth.uid)
+//   - programId: string | null (optional, 1..128 chars when non-null)
+//   - programDayName: string (required, 1..120 chars)
+//   - durationSeconds: number (required, 0..86400)
+//   - totalVolumeKg: number (required, 0..1000000)
+//   - currentExerciseIndex: number | null (optional, 0..40 when non-null)
+//   - exercises: list (required, <= 40 items)
+//   - isDraft: bool (required, MUST be false — drafts stay strictly local)
+//   - notes: string | null (optional, 0..1000 chars when non-null)
+//   - startedAt: timestamp | ISO-8601 string (required, immutable)
+//   - completedAt: timestamp | ISO-8601 string (required)
+//
+// Query Alignment (see firestore.indexes.json):
+//   - users/{uid}/workouts ordered by startedAt DESC -> allowed by isOwner(uid)
+//   - users/{uid}/programs ordered by updatedAt DESC -> allowed by isOwner(uid)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Authenticated non-anonymous user check (ZERO anonymous access).
+    function isAuthenticated() {
+      return request.auth != null &&
+             'firebase' in request.auth.token &&
+             'sign_in_provider' in request.auth.token.firebase &&
+             request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Ownership check scoped to path {uid}.
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Ownership check scoped to document's uid field.
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    // Verify uid matches authenticated user on create (when present).
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    // Verify uid is not modified on update.
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    // Verify required fields exist on the post-write document.
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema (no extraneous/polluted fields).
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified fields were not altered on update.
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Ensure an optional field cannot be changed once set to a non-null value.
+    function isImmutableOnceSet(field) {
+      return !(field in resource.data) ||
+             resource.data[field] == null ||
+             (field in request.resource.data && request.resource.data[field] == resource.data[field]);
+    }
+
+    // Validate string type and length bounds.
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional nullable string field on a data map.
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate email format and RFC 5321 max length.
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 3 &&
+             email.size() <= 254 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Match auth token email (case-insensitive) when provided by Auth provider.
+    function matchesAuthEmailIfPresent(email) {
+      return !('email' in request.auth.token) ||
+             !(request.auth.token.email is string) ||
+             email.lower() == request.auth.token.email.lower();
+    }
+
+    // Validate finite numeric value within inclusive [minVal, maxVal] bounds.
+    // Note: comparisons automatically reject NaN and out-of-range infinities.
+    function isNumberInRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    // Validate optional nullable numeric field within inclusive bounds.
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             data[field] == null ||
+             isNumberInRange(data[field], minVal, maxVal);
+    }
+
+    // Validate ISO-8601 date-time string format (supports Dart toIso8601String()).
+    // Size capped at 40 chars to prevent regex DoS / oversized payloads.
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() >= 19 &&
+             dateStr.size() <= 40 &&
+             dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?$");
+    }
+
+    // Accept Firestore server/native timestamp OR ISO-8601 string.
+    function isValidTimestampOrIso(val) {
+      return (val is timestamp) || isValidDateString(val);
+    }
+
+    // Validate optional nullable timestamp or ISO-8601 string field.
+    function isValidOptionalTimestampOrIso(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidTimestampOrIso(data[field]);
+    }
+
+    // Validate list type and maximum size.
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (called in BOTH create AND update)
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return hasOnlyAllowedFields([
+               'uid',
+               'email',
+               'displayName',
+               'weightKg',
+               'heightCm',
+               'age',
+               'sex',
+               'bodyFatPercent',
+               'goal',
+               'activityLevel',
+               'streakDays',
+               'basicFitVisits',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'uid',
+               'email',
+               'displayName',
+               'weightKg',
+               'heightCm',
+               'age',
+               'sex',
+               'goal',
+               'activityLevel',
+               'streakDays',
+               'basicFitVisits'
+             ]) &&
+             data.uid is string && data.uid == uid &&
+             isValidEmail(data.email) &&
+             isValidString(data.displayName, 1, 80) &&
+             isNumberInRange(data.weightKg, 20, 350) &&
+             isNumberInRange(data.heightCm, 80, 250) &&
+             isNumberInRange(data.age, 12, 120) &&
+             data.sex in ['male', 'female'] &&
+             isValidOptionalNumber(data, 'bodyFatPercent', 2, 70) &&
+             data.goal in ['cut', 'bulk', 'maintain'] &&
+             data.activityLevel in ['sedentary', 'light', 'moderate', 'active', 'athlete'] &&
+             isNumberInRange(data.streakDays, 0, 36500) &&
+             isNumberInRange(data.basicFitVisits, 0, 100000) &&
+             isValidOptionalTimestampOrIso(data, 'createdAt') &&
+             isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    function isValidStatsSummary(data) {
+      return hasOnlyAllowedFields([
+               'totalWorkouts',
+               'totalVolumeKg',
+               'weeklyVolumeKg',
+               'currentStreakDays',
+               'totalPrs',
+               'lastWorkoutAt'
+             ]) &&
+             hasRequiredFields([
+               'totalWorkouts',
+               'totalVolumeKg',
+               'weeklyVolumeKg',
+               'currentStreakDays',
+               'totalPrs'
+             ]) &&
+             isNumberInRange(data.totalWorkouts, 0, 100000) &&
+             isNumberInRange(data.totalVolumeKg, 0, 1000000000) &&
+             isNumberInRange(data.weeklyVolumeKg, 0, 10000000) &&
+             isNumberInRange(data.currentStreakDays, 0, 36500) &&
+             isNumberInRange(data.totalPrs, 0, 1000000) &&
+             isValidOptionalTimestampOrIso(data, 'lastWorkoutAt');
+    }
+
+    function isValidProgram(data, programId) {
+      return hasOnlyAllowedFields([
+               'id',
+               'name',
+               'description',
+               'days',
+               'isActive',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'id',
+               'name',
+               'days',
+               'isActive'
+             ]) &&
+             isValidString(programId, 1, 128) &&
+             data.id is string && data.id == programId &&
+             isValidString(data.name, 1, 100) &&
+             isValidOptionalString(data, 'description', 0, 500) &&
+             isValidList(data.days, 14) &&
+             data.isActive is bool &&
+             isValidOptionalTimestampOrIso(data, 'createdAt') &&
+             isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    function isValidWorkout(data, uid, workoutId) {
+      return hasOnlyAllowedFields([
+               'id',
+               'uid',
+               'programId',
+               'programDayName',
+               'durationSeconds',
+               'totalVolumeKg',
+               'currentExerciseIndex',
+               'exercises',
+               'isDraft',
+               'notes',
+               'startedAt',
+               'completedAt'
+             ]) &&
+             hasRequiredFields([
+               'id',
+               'uid',
+               'programDayName',
+               'durationSeconds',
+               'totalVolumeKg',
+               'exercises',
+               'isDraft',
+               'startedAt',
+               'completedAt'
+             ]) &&
+             isValidString(workoutId, 1, 128) &&
+             data.id is string && data.id == workoutId &&
+             data.uid is string && data.uid == uid &&
+             isValidOptionalString(data, 'programId', 1, 128) &&
+             isValidString(data.programDayName, 1, 120) &&
+             isNumberInRange(data.durationSeconds, 0, 86400) &&
+             isNumberInRange(data.totalVolumeKg, 0, 1000000) &&
+             isValidOptionalNumber(data, 'currentExerciseIndex', 0, 40) &&
+             isValidList(data.exercises, 40) &&
+             data.isDraft is bool && data.isDraft == false &&
+             isValidOptionalString(data, 'notes', 0, 1000) &&
+             isValidTimestampOrIso(data.startedAt) &&
+             isValidTimestampOrIso(data.completedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules (Phase 1 Strict Scope)
+    // ===============================================================
+
+    // Private user profile containing PII (email, biometrics).
+    // Strictly owner-readable and owner-writable; never expose publicly or to other users.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid) &&
+                       uidUnchanged() &&
+                       isValidUser(request.resource.data, uid) &&
+                       matchesAuthEmailIfPresent(request.resource.data.email);
+
+      allow update: if isOwner(uid) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['uid', 'email']) &&
+                       isImmutableOnceSet('createdAt') &&
+                       isValidUser(request.resource.data, uid);
+
+      allow delete: if false;
+
+      // Aggregated summary counters (Spark 0 € read optimization).
+      // Compatible with SetOptions(merge: true) and FieldValue.increment(...)
+      // within a single end-of-workout WriteBatch.
+      match /stats/{statId} {
+        allow read: if isOwner(uid);
+
+        allow create, update: if isOwner(uid) &&
+                                 statId == 'summary' &&
+                                 isValidStatsSummary(request.resource.data);
+
+        allow delete: if false;
+      }
+
+      // User workout programs (PPL, Full Body, etc.).
+      match /programs/{programId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+                         isValidProgram(request.resource.data, programId);
+
+        allow update: if isOwner(uid) &&
+                         areImmutableFieldsUnchanged(['id']) &&
+                         isImmutableOnceSet('createdAt') &&
+                         isValidProgram(request.resource.data, programId);
+
+        allow delete: if isOwner(uid);
+      }
+
+      // Completed workouts only (drafts stay strictly local on device).
+      match /workouts/{workoutId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+                         uidUnchanged() &&
+                         isValidWorkout(request.resource.data, uid, workoutId);
+
+        allow update: if isOwner(uid) &&
+                         isDocOwner() &&
+                         uidNotModified() &&
+                         areImmutableFieldsUnchanged(['id', 'uid', 'startedAt']) &&
+                         isValidWorkout(request.resource.data, uid, workoutId);
+
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ===============================================================
+    // Default Deny-All Fallback
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

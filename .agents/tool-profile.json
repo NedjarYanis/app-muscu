@@ -1,0 +1,19 @@
+{
+  "name": "app-muscu",
+  "slug": "app-muscu",
+  "projectDir": "C:\\Users\\yanis\\Music\\App_Muscu",
+  "mcps": [
+    "serena",
+    "context7",
+    "firebase",
+    "antigravity-codex-mcp",
+    "desktop-commander",
+    "openfoodfacts"
+  ],
+  "plugins": [
+    "flutter",
+    "firebase",
+    "gemini-api"
+  ],
+  "updatedAt": "2026-12-20T23:29:53.590981+00:00"
+}

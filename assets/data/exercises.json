@@ -1,0 +1,470 @@
+[
+  {
+    "id": "bench_press_barbell",
+    "nameFr": "Développé Couché Barre",
+    "equipment": "barre",
+    "barWeightKg": 20.0,
+    "primaryMuscles": ["Pectoraux"],
+    "secondaryMuscles": ["Deltoïdes antérieurs", "Triceps"],
+    "alternatives": ["incline_dumbbell_press", "converging_chest_press", "chest_dips"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Omoplates serrées et abaissées, pieds ancrés au sol, cambrure naturelle.", "feelCue": "Poitrine haute et cage thoracique ouverte.", "avoidCue": "Épaules enroulées vers l'avant.", "alignmentCue": "Barre alignée au-dessus des yeux, poignets neutres."},
+      {"step": 2, "title": "Descente", "description": "Contrôle la barre en 2 s vers le bas des pectoraux.", "feelCue": "Étirement progressif des pectoraux.", "avoidCue": "Coudes ouverts à 90°.", "alignmentCue": "Coudes à environ 45° du buste."},
+      {"step": 3, "title": "Bas", "description": "Effleure le bas du sternum sans rebond.", "feelCue": "Tension constante dans les pecs.", "avoidCue": "Rebondir la barre sur la poitrine.", "alignmentCue": "Avant-bras verticaux sous la barre."},
+      {"step": 4, "title": "Poussée", "description": "Pousse explosif en légère courbe vers le haut des épaules.", "feelCue": "Contraction forte des pectoraux sans décoller les omoplates.", "avoidCue": "Décoller les fesses du banc.", "alignmentCue": "Trajectoire en léger arc vers le rack."}
+    ],
+    "feelCues": ["Omoplates verrouillées sur le banc", "Tension continue dans les pectoraux"],
+    "avoidCues": ["Rebond sur le sternum", "Coudes à 90°"],
+    "alignmentCues": ["Avant-bras verticaux en bas", "Poignets droits au-dessus des coudes"]
+  },
+  {
+    "id": "incline_dumbbell_press",
+    "nameFr": "Développé Incliné Haltères",
+    "equipment": "haltères",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Pectoraux supérieurs"],
+    "secondaryMuscles": ["Deltoïdes antérieurs", "Triceps"],
+    "alternatives": ["bench_press_barbell", "converging_chest_press", "cable_fly"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Banc incliné à 30°, omoplates fixées, haltères au-dessus des épaules.", "feelCue": "Haut des pectoraux ouvert.", "avoidCue": "Banc trop vertical qui charge surtout les épaules.", "alignmentCue": "Angle du banc 30°."},
+      {"step": 2, "title": "Descente", "description": "Descends les haltères sur les côtés de la poitrine en contrôle.", "feelCue": "Étirement profond du faisceau claviculaire.", "avoidCue": "Relâcher la tension en bas.", "alignmentCue": "Coudes légèrement rentrés à 45°."},
+      {"step": 3, "title": "Bas", "description": "Pause d'une demi-seconde au niveau du haut de poitrine.", "feelCue": "Épaules stables et basses.", "avoidCue": "Creuser exagérément le bas du dos.", "alignmentCue": "Avant-bras perpendiculaires au sol."},
+      {"step": 4, "title": "Poussée", "description": "Remonte en rapprochant légèrement les haltères sans les cogner.", "feelCue": "Serrage du haut des pectoraux.", "avoidCue": "Hausser les trapèzes.", "alignmentCue": "Trajectoire convergente douce."}
+    ],
+    "feelCues": ["Étirement claviculaire", "Contrôle à chaque répétition"],
+    "avoidCues": ["Banc à 60°+", "Choc des haltères en haut"],
+    "alignmentCues": ["Banc 30°", "Poignets neutres"]
+  },
+  {
+    "id": "converging_chest_press",
+    "nameFr": "Développé Machine Convergente",
+    "equipment": "machine",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Pectoraux"],
+    "secondaryMuscles": ["Triceps", "Deltoïdes antérieurs"],
+    "alternatives": ["bench_press_barbell", "incline_dumbbell_press", "cable_fly"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Règle le siège pour aligner les poignées au milieu des pectoraux.", "feelCue": "Dos bien calé contre le dossier.", "avoidCue": "Poignées trop hautes face au cou.", "alignmentCue": "Épaules basses et en arrière."},
+      {"step": 2, "title": "Descente", "description": "Freine le retour sans laisser les plaques retomber.", "feelCue": "Étirement complet des pecs.", "avoidCue": "Épaules qui partent vers l'avant.", "alignmentCue": "Coudes sous la ligne des épaules."},
+      {"step": 3, "title": "Bas", "description": "Maintiens la tension avant de repartir.", "feelCue": "Pectoraux sous charge.", "avoidCue": "Lâcher la posture du buste.", "alignmentCue": "Poignets dans l'axe des bras."},
+      {"step": 4, "title": "Poussée", "description": "Pousse jusqu'à extension presque complète.", "feelCue": "Convergence interne des pectoraux.", "avoidCue": "Décoller le haut du dos.", "alignmentCue": "Poussée fluide et symétrique."}
+    ],
+    "feelCues": ["Trajectoire guidée sûre", "Compression pectorale en haut"],
+    "avoidCues": ["Siège mal réglé", "Claquer les poids"],
+    "alignmentCues": ["Poignées niveau sternum", "Omoplates plaquées"]
+  },
+  {
+    "id": "cable_fly",
+    "nameFr": "Écartés Poulie Vis-à-Vis",
+    "equipment": "poulie",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Pectoraux"],
+    "secondaryMuscles": ["Deltoïdes antérieurs"],
+    "alternatives": ["converging_chest_press", "incline_dumbbell_press", "chest_dips"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Un pied devant pour la stabilité, buste légèrement penché.", "feelCue": "Tension déjà présente bras ouverts.", "avoidCue": "Buste qui balance d'avant en arrière.", "alignmentCue": "Coudes légèrement fléchis et verrouillés."},
+      {"step": 2, "title": "Descente", "description": "Ouvre les bras en arc de cercle large.", "feelCue": "Étirement propre dans les pectoraux.", "avoidCue": "Plier trop les coudes comme un développé.", "alignmentCue": "Même angle de coude tout le long."},
+      {"step": 3, "title": "Bas", "description": "Arrête dès que l'étirement est maximal sans forcer l'épaule.", "feelCue": "Épaules ancrées en arrière.", "avoidCue": "Étirer excessivement l'avant de l'épaule.", "alignmentCue": "Mains légèrement en arrière du buste."},
+      {"step": 4, "title": "Poussée", "description": "Ramène les poignées devant toi en serrant les pecs 1 s.", "feelCue": "Brûlure intense au centre des pectoraux.", "avoidCue": "Tirer avec les trapèzes.", "alignmentCue": "Coudes qui se rapprochent."}
+    ],
+    "feelCues": ["Tension constante de la poulie", "Pause 1 s en contraction"],
+    "avoidCues": ["Élan du tronc", "Bras trop tendus"],
+    "alignmentCues": ["Angle de coude fixe", "Stabilité pelvienne"]
+  },
+  {
+    "id": "chest_dips",
+    "nameFr": "Dips Pectoraux",
+    "equipment": "poids_du_corps",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Pectoraux inférieurs"],
+    "secondaryMuscles": ["Triceps", "Deltoïdes antérieurs"],
+    "alternatives": ["bench_press_barbell", "converging_chest_press", "triceps_rope_pushdown"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Buste légèrement incliné vers l'avant, épaules abaissées.", "feelCue": "Gainage ferme, regard vers le bas avant.", "avoidCue": "Épaules rentrées vers les oreilles.", "alignmentCue": "Torso incliné 20° à 30°."},
+      {"step": 2, "title": "Descente", "description": "Fléchis les coudes lentement en gardant les avant-bras stables.", "feelCue": "Étirement du bas des pecs.", "avoidCue": "Descendre trop vite.", "alignmentCue": "Coudes légèrement vers l'extérieur."},
+      {"step": 3, "title": "Bas", "description": "Arrête quand les bras atteignent la parallèle.", "feelCue": "Contrôle articulaire de l'épaule.", "avoidCue": "Plonger trop bas en cas de gêne épaule.", "alignmentCue": "Épaules au niveau des coudes."},
+      {"step": 4, "title": "Poussée", "description": "Remonte fort sans verrouiller brutalement les coudes.", "feelCue": "Effort concentré sur pecs et triceps.", "avoidCue": "Balancer les jambes.", "alignmentCue": "Buste qui garde son inclinaison."}
+    ],
+    "feelCues": ["Épaules déprimées", "Inclinaison constante"],
+    "avoidCues": ["Gêne avant d'épaule", "Chute libre en descente"],
+    "alignmentCues": ["Buste penché", "Gainage abdos"]
+  },
+  {
+    "id": "triceps_rope_pushdown",
+    "nameFr": "Extension Triceps Corde Poulie",
+    "equipment": "poulie",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Triceps"],
+    "secondaryMuscles": ["Avant-bras"],
+    "alternatives": ["overhead_triceps_extension", "chest_dips"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Coudes collés près des côtes, buste légèrement penché.", "feelCue": "Avant-bras chargés dès la prise.", "avoidCue": "Coudes qui partent vers l'avant.", "alignmentCue": "Bras collés au buste."},
+      {"step": 2, "title": "Descente", "description": "Laisse remonter les mains vers le haut de la poitrine en contrôle.", "feelCue": "Étirement des triceps.", "avoidCue": "Monter les épaules.", "alignmentCue": "Seuls les avant-bras bougent."},
+      {"step": 3, "title": "Bas", "description": "Angle légèrement supérieur à 90° en haut.", "feelCue": "Tension maintenue.", "avoidCue": "Laisser la poulie claquer.", "alignmentCue": "Poignets neutres."},
+      {"step": 4, "title": "Poussée", "description": "Pousse vers le bas puis écarte la corde en fin d'extension.", "feelCue": "Pic de contraction latéral du triceps.", "avoidCue": "Écraser la charge avec le poids du corps.", "alignmentCue": "Coudes immobiles."}
+    ],
+    "feelCues": ["Coudes fixes", "Ouverture nette de la corde en bas"],
+    "avoidCues": ["Balancer le buste", "Décoller les coudes"],
+    "alignmentCues": ["Épaules basses", "Avant-bras verticaux"]
+  },
+  {
+    "id": "overhead_triceps_extension",
+    "nameFr": "Extension Triceps au-dessus de la Tête",
+    "equipment": "poulie",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Triceps (longue portion)"],
+    "secondaryMuscles": ["Gainage"],
+    "alternatives": ["triceps_rope_pushdown", "chest_dips"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Dos à la poulie, coudes pointés devant et près de la tête.", "feelCue": "Longue portion du triceps mise en tension.", "avoidCue": "Cambrer le bas du dos.", "alignmentCue": "Côtes abaissées, abdos gainés."},
+      {"step": 2, "title": "Descente", "description": "Fléchis complètement les coudes derrière la tête.", "feelCue": "Grand étirement derrière les bras.", "avoidCue": "Ouvrir excessivement les coudes.", "alignmentCue": "Biceps proches des oreilles."},
+      {"step": 3, "title": "Bas", "description": "Pause courte en étirement maximal maîtrisé.", "feelCue": "Confort articulaire des coudes.", "avoidCue": "À-coup élastique.", "alignmentCue": "Tête neutre."},
+      {"step": 4, "title": "Poussée", "description": "Tends les bras vers l'avant-haut sans bouger les épaules.", "feelCue": "Contraction pleine des triceps.", "avoidCue": "Rétropulsion de la nuque.", "alignmentCue": "Ligne épaules-hanches-cheville stable."}
+    ],
+    "feelCues": ["Étirement maximal longue portion", "Gainage lombaire"],
+    "avoidCues": ["Hyperextension lombaire", "Coudes trop ouverts"],
+    "alignmentCues": ["Coudes stables", "Nuque alignée"]
+  },
+  {
+    "id": "pull_up",
+    "nameFr": "Tractions Pronation",
+    "equipment": "poids_du_corps",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Grand dorsal"],
+    "secondaryMuscles": ["Biceps", "Rhomboïdes", "Trapèzes inférieurs"],
+    "alternatives": ["lat_pulldown", "seated_cable_row", "barbell_row"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Prise un peu plus large que les épaules, corps gainé.", "feelCue": "Suspension active, épaules engagées.", "avoidCue": "Se laisser pendre passivement en douleur.", "alignmentCue": "Jambes légèrement gainées vers l'avant."},
+      {"step": 2, "title": "Descente", "description": "Redescends en 2 s jusqu'à presque bras tendus.", "feelCue": "Étirement large des dorsaux.", "avoidCue": "Tomber d'un coup en bas.", "alignmentCue": "Gaine du tronc active."},
+      {"step": 3, "title": "Bas", "description": "Déverrouillage contrôlé en gardant les omoplates actives.", "feelCue": "Amplitude complète.", "avoidCue": "Kipping des hanches.", "alignmentCue": "Colonne neutre."},
+      {"step": 4, "title": "Poussée", "description": "Tire les coudes vers les hanches pour amener le haut du buste vers la barre.", "feelCue": "Largeur du dos qui se contracte.", "avoidCue": "Tirer le menton en avant au lieu du buste.", "alignmentCue": "Poitrine orientée vers la barre."}
+    ],
+    "feelCues": ["Tirer avec les coudes vers le bas", "Contrôle de la descente"],
+    "avoidCues": ["Balancier du corps", "Nuque cassée"],
+    "alignmentCues": ["Poitrine haute", "Omoplates abaissées"]
+  },
+  {
+    "id": "barbell_row",
+    "nameFr": "Rowing Barre Busté Penché",
+    "equipment": "barre",
+    "barWeightKg": 20.0,
+    "primaryMuscles": ["Grand dorsal", "Rhomboïdes"],
+    "secondaryMuscles": ["Trapèzes", "Biceps", "Lombaires"],
+    "alternatives": ["seated_cable_row", "lat_pulldown", "pull_up"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Charnière de hanches, dos plat incliné à 45°, abdos serrés.", "feelCue": "Tension dans les ischios et le tronc.", "avoidCue": "Arrondir le bas du dos.", "alignmentCue": "Tête dans le prolongement de la colonne."},
+      {"step": 2, "title": "Descente", "description": "Freine la barre sous les genoux en laissant les omoplates s'écarter.", "feelCue": "Étirement du milieu du dos.", "avoidCue": "Laisser la barre s'éloigner des cuisses.", "alignmentCue": "Barre proche des tibias."},
+      {"step": 3, "title": "Bas", "description": "Dos toujours rigide et stable.", "feelCue": "Aucune douleur lombaire.", "avoidCue": "Rebondir avec les jambes.", "alignmentCue": "Angle du buste constant."},
+      {"step": 4, "title": "Poussée", "description": "Tire la barre vers le nombril en serrant les omoplates.", "feelCue": "Épaisseur du dos fortement sollicitée.", "avoidCue": "Se redresser pour tricher.", "alignmentCue": "Coudes près du buste."}
+    ],
+    "feelCues": ["Serrer un crayon entre les omoplates", "Barre ras des cuisses"],
+    "avoidCues": ["Dos rond", "À-coups lombaires"],
+    "alignmentCues": ["Buste à 45° fixe", "Nuque neutre"]
+  },
+  {
+    "id": "lat_pulldown",
+    "nameFr": "Tirage Vertical Poulie Haute",
+    "equipment": "poulie",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Grand dorsal"],
+    "secondaryMuscles": ["Biceps", "Grand rond"],
+    "alternatives": ["pull_up", "seated_cable_row", "barbell_row"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Cuisses calées sous les boudins, légère inclinaison arrière.", "feelCue": "Épaules prêtes à s'abaisser.", "avoidCue": "Buste trop allongé en arrière.", "alignmentCue": "Prise symétrique."},
+      {"step": 2, "title": "Descente", "description": "Laisse la barre remonter au-dessus de la tête en contrôle.", "feelCue": "Étirement profond des dorsaux.", "avoidCue": "Lâcher la barre brutalement.", "alignmentCue": "Bras longs en haut."},
+      {"step": 3, "title": "Bas", "description": "Initie le mouvement en abaissant les épaules.", "feelCue": "Engagement dorsal avant les bras.", "avoidCue": "Tirer d'abord avec les biceps.", "alignmentCue": "Coudes orientés vers le sol."},
+      {"step": 4, "title": "Poussée", "description": "Amène la barre au haut du sternum puis tiens 0,5 s.", "feelCue": "Contraction latérale sous les aisselles.", "avoidCue": "Tirage derrière la nuque.", "alignmentCue": "Poitrine fière vers la barre."}
+    ],
+    "feelCues": ["Initier par la dépression scapulaire", "Coudes vers les poches"],
+    "avoidCues": ["Tirage nuque", "Élan dorsal"],
+    "alignmentCues": ["Buste légèrement incliné", "Poignets neutres"]
+  },
+  {
+    "id": "seated_cable_row",
+    "nameFr": "Rowing Assis Poulie Basse",
+    "equipment": "poulie",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Rhomboïdes", "Grand dorsal"],
+    "secondaryMuscles": ["Trapèzes moyens", "Biceps"],
+    "alternatives": ["barbell_row", "lat_pulldown", "face_pull"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Genoux légèrement fléchis, colonne droite et poitrine haute.", "feelCue": "Buste vertical ancré.", "avoidCue": "Bas du dos arrondi.", "alignmentCue": "Regard droit devant."},
+      {"step": 2, "title": "Descente", "description": "Allonge les bras en laissant les omoplates s'ouvrir.", "feelCue": "Étirement dorsal sans fléchir les lombaires.", "avoidCue": "Plonger tout le buste en avant.", "alignmentCue": "Bassin fixe."},
+      {"step": 3, "title": "Bas", "description": "Pause brève bras tendus sous tension.", "feelCue": "Contrôle postural.", "avoidCue": "Tirer en se jetant en arrière.", "alignmentCue": "Colonne neutre."},
+      {"step": 4, "title": "Poussée", "description": "Tire les poignées vers le bas du sternum et serre le dos.", "feelCue": "Contraction dense entre les omoplates.", "avoidCue": "Hausser les épaules.", "alignmentCue": "Coudes proches des côtes."}
+    ],
+    "feelCues": ["Omoplates mobiles en avant et arrière", "Buste droit"],
+    "avoidCues": ["Pendule du buste", "Trapèzes crispés"],
+    "alignmentCues": ["Tirage vers nombril", "Poignets alignés"]
+  },
+  {
+    "id": "face_pull",
+    "nameFr": "Face Pull Corde Poulie",
+    "equipment": "poulie",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Deltoïdes postérieurs"],
+    "secondaryMuscles": ["Trapèzes moyens", "Coiffe des rotateurs"],
+    "alternatives": ["seated_cable_row", "lateral_raise"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Poulie hauteur visage, prise neutre pouce vers soi.", "feelCue": "Épaules détendues et stables.", "avoidCue": "Charge trop lourde qui force le bas du dos.", "alignmentCue": "Un pied décalé pour stabilité."},
+      {"step": 2, "title": "Descente", "description": "Accompagne la corde vers la poulie en contrôle.", "feelCue": "Étirement de l'arrière d'épaule.", "avoidCue": "Laisser la tête partir en avant.", "alignmentCue": "Torse immobile."},
+      {"step": 3, "title": "Bas", "description": "Initie en tirant vers les tempes et en ouvrant les mains.", "feelCue": "Rotation externe douce.", "avoidCue": "Tirer coudes vers le bas.", "alignmentCue": "Coudes à hauteur d'épaules."},
+      {"step": 4, "title": "Poussée", "description": "Maintiens 1 s en double biceps contrôlé.", "feelCue": "Brûlure arrière d'épaule et haut du dos.", "avoidCue": "Cambrer les lombaires.", "alignmentCue": "Poignets alignés derrière les coudes."}
+    ],
+    "feelCues": ["Rotation externe contrôlée", "Pause 1 s"],
+    "avoidCues": ["Poids excessif", "Coudes trop bas"],
+    "alignmentCues": ["Tirage hauteur yeux", "Nuque neutre"]
+  },
+  {
+    "id": "barbell_curl",
+    "nameFr": "Curl Barre Debout",
+    "equipment": "barre",
+    "barWeightKg": 20.0,
+    "primaryMuscles": ["Biceps"],
+    "secondaryMuscles": ["Avant-bras", "Brachial"],
+    "alternatives": ["incline_dumbbell_curl", "lat_pulldown"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Debout, pieds largeur hanches, abdos et fessiers serrés.", "feelCue": "Coudes posés contre les flancs.", "avoidCue": "Se pencher en arrière.", "alignmentCue": "Prise largeur épaules."},
+      {"step": 2, "title": "Descente", "description": "Freine la barre en 2 s jusqu'en bas.", "feelCue": "Étirement complet du biceps.", "avoidCue": "Lâcher la charge en chute libre.", "alignmentCue": "Épaules fixes."},
+      {"step": 3, "title": "Bas", "description": "Bras quasi tendus sans à-coup.", "feelCue": "Tension maintenue.", "avoidCue": "Balancer les hanches.", "alignmentCue": "Buste vertical."},
+      {"step": 4, "title": "Poussée", "description": "Monte la barre en arc propre sans avancer les coudes.", "feelCue": "Serrage fort en haut.", "avoidCue": "Tirer avec les lombaires.", "alignmentCue": "Coudes sous les épaules."}
+    ],
+    "feelCues": ["Coudes vissés aux côtes", "Phase excentrique lente"],
+    "avoidCues": ["Élan du bassin", "Poignets cassés"],
+    "alignmentCues": ["Colonne neutre", "Prise symétrique"]
+  },
+  {
+    "id": "incline_dumbbell_curl",
+    "nameFr": "Curl Incliné Haltères",
+    "equipment": "haltères",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Biceps (longue portion)"],
+    "secondaryMuscles": ["Avant-bras"],
+    "alternatives": ["barbell_curl", "pull_up"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Banc incliné à 45°, épaules calées, bras tombant verticalement.", "feelCue": "Étirement naturel de la longue portion.", "avoidCue": "Décoller la tête ou les épaules.", "alignmentCue": "Dos collé au dossier."},
+      {"step": 2, "title": "Descente", "description": "Déroule complètement les bras sous contrôle.", "feelCue": "Tension dans tout le biceps.", "avoidCue": "Précipiter la descente.", "alignmentCue": "Coudes en arrière du buste."},
+      {"step": 3, "title": "Bas", "description": "Pause très courte bras longs.", "feelCue": "Confort de l'avant d'épaule.", "avoidCue": "Forcer avec une charge trop lourde.", "alignmentCue": "Paumes tournées vers l'avant."},
+      {"step": 4, "title": "Poussée", "description": "Monte en supination sans ramener les coudes vers l'avant.", "feelCue": "Contraction intense du pic du biceps.", "avoidCue": "Lever les coudes en haut.", "alignmentCue": "Bras collés au banc."}
+    ],
+    "feelCues": ["Étirement en arrière", "Supination franche"],
+    "avoidCues": ["Avancer les coudes", "Élan dorsal"],
+    "alignmentCues": ["Banc 45°", "Tête appuyée"]
+  },
+  {
+    "id": "barbell_squat",
+    "nameFr": "Squat Barre Arrière",
+    "equipment": "barre",
+    "barWeightKg": 20.0,
+    "primaryMuscles": ["Quadriceps", "Fessiers"],
+    "secondaryMuscles": ["Adducteurs", "Lombaires", "Gainage"],
+    "alternatives": ["leg_press", "bulgarian_split_squat", "leg_extension"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Barre sur les trapèzes, respiration abdominale (bracing), pieds largeur épaules.", "feelCue": "Poids réparti sur tout le pied (trépied).", "avoidCue": "Regarder le plafond ou arrondir le dos.", "alignmentCue": "Colonne neutre, genoux alignés sur les orteils."},
+      {"step": 2, "title": "Descente", "description": "Fléchis hanches et genoux ensemble en 2 s.", "feelCue": "Contrôle dans les quads et fessiers.", "avoidCue": "Genoux qui rentrent vers l'intérieur.", "alignmentCue": "Trajectoire verticale de la barre au-dessus du milieu du pied."},
+      {"step": 3, "title": "Bas", "description": "Atteins la parallèle ou légèrement en dessous sans perdre le dos.", "feelCue": "Talons plaqués, hanches actives.", "avoidCue": "Basculer le bassin (butt wink) sous douleur lombaire.", "alignmentCue": "Torse gainé, genoux ouverts."},
+      {"step": 4, "title": "Poussée", "description": "Pousse le sol avec les pieds en gardant la poitrine haute.", "feelCue": "Extension simultanée hanches + genoux.", "avoidCue": "Hanches qui montent avant le buste.", "alignmentCue": "Barre toujours au-dessus du milieu du pied."}
+    ],
+    "feelCues": ["Trépied plantaire stable", "Poussée forte dans les quads et fessiers"],
+    "avoidCues": ["Genoux valgus", "Dos qui s'effondre"],
+    "alignmentCues": ["Barre au milieu du pied", "Colonne neutre"]
+  },
+  {
+    "id": "leg_press",
+    "nameFr": "Presse à Cuisses Inclinée",
+    "equipment": "machine",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Quadriceps"],
+    "secondaryMuscles": ["Fessiers", "Ischio-jambiers"],
+    "alternatives": ["barbell_squat", "bulgarian_split_squat", "leg_extension"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Bassin et bas du dos collés au siège, pieds milieu de plateau.", "feelCue": "Appui homogène talon-plante.", "avoidCue": "Verrouiller brutalement les genoux.", "alignmentCue": "Genoux dans l'axe des orteils."},
+      {"step": 2, "title": "Descente", "description": "Descends jusqu'à amplitude maximale sans décoller le sacrum.", "feelCue": "Gros travail des quadriceps.", "avoidCue": "Bas du dos qui décolle du siège.", "alignmentCue": "Descente lente et fluide."},
+      {"step": 3, "title": "Bas", "description": "Maintiens la tension sans rebond.", "feelCue": "Talons bien ancrés.", "avoidCue": "Taper les butées de sécurité.", "alignmentCue": "Fesses collées au coussin."},
+      {"step": 4, "title": "Poussée", "description": "Repousse fort en gardant une légère flexion finale.", "feelCue": "Brûlure progressive dans les cuisses.", "avoidCue": "Hypertension des genoux.", "alignmentCue": "Poussée symétrique."}
+    ],
+    "feelCues": ["Sacrum plaqué au siège", "Tension constante"],
+    "avoidCues": ["Verrouillage brutal des genoux", "Décoller les fesses"],
+    "alignmentCues": ["Pieds symétriques", "Genoux alignés"]
+  },
+  {
+    "id": "bulgarian_split_squat",
+    "nameFr": "Fentes Bulgares Haltères",
+    "equipment": "haltères",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Fessiers", "Quadriceps"],
+    "secondaryMuscles": ["Adducteurs", "Gainage"],
+    "alternatives": ["leg_press", "barbell_squat", "leg_extension"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Pied arrière sur banc, pied avant suffisamment loin pour la stabilité.", "feelCue": "80 % du poids sur la jambe avant.", "avoidCue": "Sur une seule ligne comme un funambule.", "alignmentCue": "Pieds largeur hanches."},
+      {"step": 2, "title": "Descente", "description": "Descends en contrôlant le genou arrière vers le sol.", "feelCue": "Étirement du fessier de la jambe avant.", "avoidCue": "Genou avant qui s'effondre dedans.", "alignmentCue": "Buste légèrement incliné vers l'avant."},
+      {"step": 3, "title": "Bas", "description": "Effleure le sol ou stoppe juste avant.", "feelCue": "Équilibre actif.", "avoidCue": "Taper le genou arrière au sol.", "alignmentCue": "Pied avant totalement plat."},
+      {"step": 4, "title": "Poussée", "description": "Pousse à travers le milieu du pied avant.", "feelCue": "Force explosive unilatérale.", "avoidCue": "Pousser trop avec la jambe arrière.", "alignmentCue": "Hanches carrées."}
+    ],
+    "feelCues": ["Poids sur la jambe avant", "Contrôle unilatéral"],
+    "avoidCues": ["Perte d'équilibre", "Genou valgus"],
+    "alignmentCues": ["Pieds largeur bassin", "Buste gainé"]
+  },
+  {
+    "id": "leg_extension",
+    "nameFr": "Leg Extension Machine",
+    "equipment": "machine",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Quadriceps"],
+    "secondaryMuscles": [],
+    "alternatives": ["leg_press", "barbell_squat", "bulgarian_split_squat"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Axe de rotation de la machine aligné avec le genou.", "feelCue": "Coussin juste au-dessus des chevilles.", "avoidCue": "Fesses qui glissent en avant.", "alignmentCue": "Dos bien calé, poignées serrées."},
+      {"step": 2, "title": "Descente", "description": "Contrôle le retour en 2 s sans claquer les plaques.", "feelCue": "Étirement complet devant la cuisse.", "avoidCue": "Rebondir en bas.", "alignmentCue": "Amplitude complète confortable."},
+      {"step": 3, "title": "Bas", "description": "Conserve la tension sur les quadriceps.", "feelCue": "Aucune douleur rotulienne.", "avoidCue": "Relâcher complètement.", "alignmentCue": "Orteils pointés vers le haut."},
+      {"step": 4, "title": "Poussée", "description": "Monte jusqu'à contraction maximale et marque 1 s en haut.", "feelCue": "Contraction intense du droit fémoral et vaste interne.", "avoidCue": "À-coup brutal.", "alignmentCue": "Jambes parallèles."}
+    ],
+    "feelCues": ["Pause 1 s jambes tendues", "Bassin ancré"],
+    "avoidCues": ["Décoller les fesses", "Descente lâchée"],
+    "alignmentCues": ["Genou sur l'axe", "Coussin bas-tibia"]
+  },
+  {
+    "id": "romanian_deadlift",
+    "nameFr": "Soulevé de Terre Roumain Barre",
+    "equipment": "barre",
+    "barWeightKg": 20.0,
+    "primaryMuscles": ["Ischio-jambiers", "Fessiers"],
+    "secondaryMuscles": ["Lombaires", "Avant-bras"],
+    "alternatives": ["seated_leg_curl", "bulgarian_split_squat", "barbell_row"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Debout, barre contre les cuisses, genoux légèrement déverrouillés.", "feelCue": "Dos droit, épaules engagées en arrière.", "avoidCue": "Relâcher le dos.", "alignmentCue": "Barre plaquée contre le corps."},
+      {"step": 2, "title": "Descente", "description": "Pousse les hanches loin en arrière en glissant la barre sur les jambes.", "feelCue": "Étirement profond derrière les cuisses.", "avoidCue": "Barre qui part loin devant.", "alignmentCue": "Angle des genoux quasiment fixe."},
+      {"step": 3, "title": "Bas", "description": "Arrête dès que les hanches ne reculent plus (mi-tibias).", "feelCue": "Dos toujours parfaitement plat.", "avoidCue": "Arrondir les lombaires pour aller plus bas.", "alignmentCue": "Nuque neutre."},
+      {"step": 4, "title": "Poussée", "description": "Ramène les hanches vers l'avant en serrant les fessiers.", "feelCue": "Puissance de la chaîne postérieure.", "avoidCue": "Hypercambrure en haut.", "alignmentCue": "Arrivée verticale propre."}
+    ],
+    "feelCues": ["Reculer les fesses vers le mur", "Barre ras des tibias"],
+    "avoidCues": ["Dos rond", "Flexion excessive des genoux"],
+    "alignmentCues": ["Colonne neutre", "Bracing abdominal"]
+  },
+  {
+    "id": "seated_leg_curl",
+    "nameFr": "Leg Curl Assis Machine",
+    "equipment": "machine",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Ischio-jambiers"],
+    "secondaryMuscles": ["Mollets"],
+    "alternatives": ["romanian_deadlift", "leg_press"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Coussin de cuisses serré fermement, axe aligné sur le genou.", "feelCue": "Bassin verrouillé.", "avoidCue": "Décoller les fesses pendant l'effort.", "alignmentCue": "Chevilles bien posées sur le rouleau."},
+      {"step": 2, "title": "Descente", "description": "Reviens lentement en étirant complètement les ischios.", "feelCue": "Étirement prononcé grâce à la flexion de hanche.", "avoidCue": "Revenir trop vite.", "alignmentCue": "Torse immobile."},
+      {"step": 3, "title": "Bas", "description": "Extension maîtrisée sous tension.", "feelCue": "Amplitude maximale sans douleur.", "avoidCue": "Verrouillage brutal.", "alignmentCue": "Coussin cuisses ferme."},
+      {"step": 4, "title": "Poussée", "description": "Fléchis les genoux à fond et tiens 0,5 s.", "feelCue": "Contraction forte derrière les cuisses.", "avoidCue": "Se pencher en arrière.", "alignmentCue": "Pieds droits ou légère flexion dorsale."}
+    ],
+    "feelCues": ["Bassin bloqué par le coussin", "Excentrique lente"],
+    "avoidCues": ["Compensations du buste", "Claquer les plaques"],
+    "alignmentCues": ["Genou aligné à l'axe", "Jambes parallèles"]
+  },
+  {
+    "id": "overhead_barbell_press",
+    "nameFr": "Développé Militaire Barre",
+    "equipment": "barre",
+    "barWeightKg": 20.0,
+    "primaryMuscles": ["Deltoïdes antérieurs", "Deltoïdes moyens"],
+    "secondaryMuscles": ["Triceps", "Trapèzes", "Gainage"],
+    "alternatives": ["dumbbell_shoulder_press", "lateral_raise", "incline_dumbbell_press"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Debout gainé, barre sur les clavicules, avant-bras verticaux.", "feelCue": "Fessiers et abdos serrés en bloc.", "avoidCue": "Cambrer le bas du dos.", "alignmentCue": "Coudes légèrement devant la barre."},
+      {"step": 2, "title": "Descente", "description": "Redescends la barre avec contrôle jusqu'aux clavicules.", "feelCue": "Stabilité de la sangle abdominale.", "avoidCue": "Écarter les côtes vers l'avant.", "alignmentCue": "Trajectoire proche du visage."},
+      {"step": 3, "title": "Bas", "description": "Départ propre sur le haut du torse.", "feelCue": "Épaules solides.", "avoidCue": "Utiliser l'impulsion des jambes (push press).", "alignmentCue": "Poignets neutres."},
+      {"step": 4, "title": "Poussée", "description": "Pousse verticalement en passant légèrement la tête sous la barre.", "feelCue": "Verrouillage au-dessus des oreilles.", "avoidCue": "Hypercambrure lombaire.", "alignmentCue": "Barre alignée au milieu du pied."}
+    ],
+    "feelCues": ["Fessiers serrés tout le long", "Trajectoire verticale"],
+    "avoidCues": ["Cambrure lombaire", "Poussée vers l'avant"],
+    "alignmentCues": ["Barre au-dessus des épaules", "Avant-bras verticaux"]
+  },
+  {
+    "id": "dumbbell_shoulder_press",
+    "nameFr": "Développé Épaules Haltères",
+    "equipment": "haltères",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Deltoïdes antérieurs", "Deltoïdes moyens"],
+    "secondaryMuscles": ["Triceps"],
+    "alternatives": ["overhead_barbell_press", "lateral_raise", "incline_dumbbell_press"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Banc à 80°, dos calé, coudes légèrement devant le plan du dos.", "feelCue": "Stabilité naturelle de l'épaule.", "avoidCue": "Coudes tirés tout en arrière.", "alignmentCue": "Plan scapulaire (30° vers l'avant)."},
+      {"step": 2, "title": "Descente", "description": "Contrôle la descente jusqu'aux oreilles.", "feelCue": "Tension sur les deltoïdes.", "avoidCue": "Chute rapide.", "alignmentCue": "Avant-bras verticaux."},
+      {"step": 3, "title": "Bas", "description": "Pause légère à hauteur d'oreille.", "feelCue": "Zéro pincement d'épaule.", "avoidCue": "Décoller le dos du dossier.", "alignmentCue": "Poignets droits."},
+      {"step": 4, "title": "Poussée", "description": "Pousse en convergeant légèrement sans claquer.", "feelCue": "Épaules puissantes et rondes.", "avoidCue": "Hausser les trapèzes.", "alignmentCue": "Symétrie gauche-droite."}
+    ],
+    "feelCues": ["Coudes dans le plan scapulaire", "Dos plaqué"],
+    "avoidCues": ["Choc des haltères", "Cambrure"],
+    "alignmentCues": ["Banc ~80°", "Avant-bras droits"]
+  },
+  {
+    "id": "lateral_raise",
+    "nameFr": "Élévations Latérales Haltères",
+    "equipment": "haltères",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Deltoïdes moyens"],
+    "secondaryMuscles": ["Trapèzes supérieurs"],
+    "alternatives": ["dumbbell_shoulder_press", "face_pull", "overhead_barbell_press"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Debout, légère flexion de buste et coudes souples.", "feelCue": "Épaules basses loin des oreilles.", "avoidCue": "Prendre trop lourd et balancer.", "alignmentCue": "Haltères sur les côtés des cuisses."},
+      {"step": 2, "title": "Descente", "description": "Contrôle le retour en 2 s sans reposer complètement.", "feelCue": "Tension continue dans l'épaule latérale.", "avoidCue": "Laisser tomber les bras.", "alignmentCue": "Trajectoire fluide."},
+      {"step": 3, "title": "Bas", "description": "Arrête légèrement avant le contact cuisse.", "feelCue": "Deltoïde moyen encore engagé.", "avoidCue": "Repos complet entre reps.", "alignmentCue": "Buste fixe."},
+      {"step": 4, "title": "Poussée", "description": "Élève les coudes vers l'extérieur (légèrement vers l'avant) à hauteur d'épaule.", "feelCue": "Brûlure ciblée du faisceau latéral.", "avoidCue": "Hausser les épaules.", "alignmentCue": "Mains neutres ou léger pouce bas."}
+    ],
+    "feelCues": ["Pousser les mains vers les murs", "Zéro élan"],
+    "avoidCues": ["Tricherie des trapèzes", "Monter trop haut"],
+    "alignmentCues": ["Angle 20° vers l'avant", "Poignets neutres"]
+  },
+  {
+    "id": "standing_calf_raise",
+    "nameFr": "Mollets Debout Machine",
+    "equipment": "machine",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Mollets (gastrocnémiens)"],
+    "secondaryMuscles": ["Soléaires"],
+    "alternatives": ["leg_press", "bulgarian_split_squat"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Avant-pieds sur la marche, jambes tendues mais souples.", "feelCue": "Alignement vertical complet.", "avoidCue": "Rebondir vite avec le tendon d'Achille.", "alignmentCue": "Buste gainé sous les coussins."},
+      {"step": 2, "title": "Descente", "description": "Descends les talons le plus bas possible lentement.", "feelCue": "Étirement profond des mollets.", "avoidCue": "À-coup en bas.", "alignmentCue": "Pieds parallèles."},
+      {"step": 3, "title": "Bas", "description": "Pause réelle de 1 s en étirement bas.", "feelCue": "Élimine le rebond élastique.", "avoidCue": "Plier les genoux.", "alignmentCue": "Chevilles droites."},
+      {"step": 4, "title": "Poussée", "description": "Monte haut sur la pointe des pieds et tiens 1 s.", "feelCue": "Contraction pleine des mollets.", "avoidCue": "Rouler vers le bord externe.", "alignmentCue": "Appui sur le gros orteil."}
+    ],
+    "feelCues": ["Pause 1 s en bas et 1 s en haut", "Amplitude totale"],
+    "avoidCues": ["Rebonds rapides", "Demi-répétitions"],
+    "alignmentCues": ["Jambes tendues souples", "Appui intérieur pied"]
+  },
+  {
+    "id": "cable_crunch",
+    "nameFr": "Crunch à la Poulie Haute",
+    "equipment": "poulie",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Abdominaux (grand droit)"],
+    "secondaryMuscles": ["Obliques"],
+    "alternatives": ["plank"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "À genoux devant la poulie, corde tenue près des tempes.", "feelCue": "Hanches fixes.", "avoidCue": "Tirer la corde avec les bras.", "alignmentCue": "Fesses verrouillées au-dessus des genoux."},
+      {"step": 2, "title": "Descente", "description": "Remonte lentement en ouvrant légèrement la cage thoracique.", "feelCue": "Contrôle abdominal en extension.", "avoidCue": "Laisser la charge tomber.", "alignmentCue": "Mains fixes aux tempes."},
+      {"step": 3, "title": "Bas", "description": "Initie en enroulant les côtes vers le bassin.", "feelCue": "Enroulement vertébral, pas flexion de hanche.", "avoidCue": "S'asseoir sur les talons.", "alignmentCue": "Bassin immobile."},
+      {"step": 4, "title": "Poussée", "description": "Enroule fort vers le sol en expirant à fond.", "feelCue": "Contraction intense du grand droit.", "avoidCue": "Tirer sur la nuque.", "alignmentCue": "Coudes vers les cuisses."}
+    ],
+    "feelCues": ["Rapprocher sternum et pubis", "Expiration complète"],
+    "avoidCues": ["Tirer avec les bras", "Flexion de hanches"],
+    "alignmentCues": ["Hanches fixes", "Corde collée près de la tête"]
+  },
+  {
+    "id": "plank",
+    "nameFr": "Gainage Planche",
+    "equipment": "poids_du_corps",
+    "barWeightKg": 0.0,
+    "primaryMuscles": ["Transverse", "Abdominaux"],
+    "secondaryMuscles": ["Fessiers", "Épaules"],
+    "alternatives": ["cable_crunch"],
+    "phases": [
+      {"step": 1, "title": "Placement", "description": "Coudes sous les épaules, corps droit de la tête aux talons.", "feelCue": "Rétroversion légère du bassin.", "avoidCue": "Bassin qui s'affaisse.", "alignmentCue": "Regard au sol entre les mains."},
+      {"step": 2, "title": "Descente", "description": "Maintiens la respiration calme et continue.", "feelCue": "Fessiers et quadriceps serrés.", "avoidCue": "Fesses trop hautes.", "alignmentCue": "Nuque neutre."},
+      {"step": 3, "title": "Bas", "description": "Repousse légèrement le sol avec les avant-bras.", "feelCue": "Omoplates stables.", "avoidCue": "S'effondrer entre les épaules.", "alignmentCue": "Dos plat."},
+      {"step": 4, "title": "Poussée", "description": "Garde la tension maximale jusqu'à fin de série.", "feelCue": "Sangle abdominale ferme.", "avoidCue": "Apnée prolongée.", "alignmentCue": "Alignement oreille-épaule-hanche-cheville."}
+    ],
+    "feelCues": ["Rétroversion du bassin", "Fessiers serrés"],
+    "avoidCues": ["Creux lombaire", "Apnée"],
+    "alignmentCues": ["Coudes sous épaules", "Ligne droite"]
+  }
+]

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>App_Muscu — IRON TELEMETRY | Coach IA &amp; Heatmap 3D</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-2": "#1E1E22",
+            "on-tertiary-container": "#4c696b",
+            "secondary-fixed-dim": "#ffb59e",
+            "text-muted": "#71717A",
+            "on-primary-fixed-variant": "#484a00",
+            "background": "#14140b",
+            "error-container": "#93000a",
+            "primary-disabled": "#3A3A1F",
+            "secondary-container": "#fd591e",
+            "plate-5kg": "#F5F5F7",
+            "surface-container-highest": "#36352b",
+            "semantic-strain": "#F59E0B",
+            "surface-variant": "#36352b",
+            "tertiary-fixed-dim": "#adccce",
+            "secondary": "#ffb59e",
+            "plate-25kg": "#EF4444",
+            "on-secondary-fixed": "#3a0b00",
+            "canvas": "#0A0A0A",
+            "primary-fixed": "#e5ea57",
+            "semantic-fatigue": "#EF4444",
+            "rarity-diamond": "#67E8F9",
+            "on-surface": "#e5e3d3",
+            "rarity-gold": "#FACC15",
+            "on-tertiary": "#173537",
+            "surface-bright": "#3a3a2f",
+            "text-primary": "#F5F5F7",
+            "surface-container-high": "#2b2b20",
+            "primary-fixed-dim": "#c9ce3c",
+            "surface-dim": "#14140b",
+            "on-secondary-container": "#521300",
+            "secondary-fixed": "#ffdbd0",
+            "on-tertiary-fixed-variant": "#2f4b4d",
+            "plate-1-25kg": "#A1A1AA",
+            "on-primary-container": "#666900",
+            "border-subtle": "#27272A",
+            "surface-tint": "#c9ce3c",
+            "surface-container-low": "#1c1c13",
+            "outline": "#93927c",
+            "on-tertiary-fixed": "#002022",
+            "on-secondary": "#0A0A0A",
+            "tertiary": "#ffffff",
+            "surface-container": "#202016",
+            "surface-container-lowest": "#0e0f06",
+            "inverse-on-surface": "#313126",
+            "semantic-cyan": "#38BDF8",
+            "secondary-active": "#E04A14",
+            "error": "#ffb4ab",
+            "on-error-container": "#ffdad6",
+            "primary-active": "#E6EB52",
+            "outline-variant": "#484835",
+            "primary-container": "#e5ea57",
+            "on-primary-fixed": "#1c1d00",
+            "text-secondary": "#A1A1AA",
+            "tertiary-container": "#c9e8ea",
+            "plate-20kg": "#38BDF8",
+            "rarity-mythic": "#FAFF69",
+            "on-background": "#e5e3d3",
+            "on-primary": "#313300",
+            "plate-15kg": "#FACC15",
+            "on-surface-variant": "#c9c8af",
+            "rarity-bronze": "#CD7F32",
+            "on-secondary-fixed-variant": "#852400",
+            "primary": "#ffffff",
+            "inverse-primary": "#5f6200",
+            "plate-10kg": "#22C55E",
+            "on-error": "#690005",
+            "surface-1": "#141416",
+            "plate-2-5kg": "#FF5A1F",
+            "tertiary-fixed": "#c9e8ea",
+            "rarity-silver": "#CBD5E1",
+            "surface": "#14140b",
+            "border-active": "#3F3F46",
+            "semantic-optimal": "#22C55E",
+            "inverse-surface": "#e5e3d3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "16px",
+            "gutter": "16px",
+            "space-sm": "8px",
+            "space-2xl": "32px",
+            "space-xs": "4px",
+            "space-xl": "24px",
+            "space-md": "12px",
+            "space-lg": "16px"
+          },
+          "fontFamily": {
+            "mono-lg": ["JetBrains Mono", "monospace"],
+            "body-lg": ["Inter", "sans-serif"],
+            "display-md": ["Barlow Condensed", "sans-serif"],
+            "mono-md": ["JetBrains Mono", "monospace"],
+            "body-sm": ["Inter", "sans-serif"],
+            "mono-sm": ["JetBrains Mono", "monospace"],
+            "display-sm": ["Barlow Condensed", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"],
+            "display-lg": ["Barlow Condensed", "sans-serif"]
+          },
+          "fontSize": {
+            "mono-lg": ["16px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "500" }],
+            "display-md": ["32px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "mono-md": ["14px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "400" }],
+            "mono-sm": ["12px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "500" }],
+            "display-sm": ["24px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "400" }],
+            "display-lg": ["40px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "800" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tactical-grid {
+      background-image:
+        linear-gradient(to right, rgba(39, 39, 42, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(39, 39, 42, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-text-primary font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- Top Header -->
+<header class="sticky top-0 z-40 bg-canvas/95 backdrop-blur-sm px-margin py-space-md flex items-center justify-between">
+<h1 class="font-display-sm text-display-sm font-extrabold uppercase tracking-wider text-text-primary">
+      COACH IA &amp; HEATMAP 3D
+    </h1>
+<div class="flex items-center gap-2 bg-surface-1 border border-border-subtle rounded-full px-3 py-1.5">
+<span class="w-2 h-2 rounded-full bg-semantic-optimal shadow-[0_0_8px_#22C55E] animate-pulse"></span>
+<span class="font-mono-sm text-mono-sm font-bold text-text-primary tabular-nums">RÉCUP. GLOBALE 82%</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-margin pb-36 flex flex-col gap-space-lg">
+<!-- Centerpiece Hero Card: 3D Muscle Heatmap -->
+<section class="relative bg-surface-1 border border-border-subtle rounded-full overflow-hidden tactical-grid flex flex-col justify-between">
+<!-- Top Bar Inside Card -->
+<div class="relative z-10 flex items-center justify-between px-3 pt-3">
+<!-- Segmented Toggle Pill -->
+<div class="inline-flex bg-surface-2 border border-border-subtle rounded-lg p-0.5">
+<button class="px-3.5 py-1.5 rounded bg-rarity-mythic text-on-secondary font-mono-sm text-mono-sm font-bold transition-transform active:scale-95" id="btn-face" onclick="setView('face')">
+            FACE
+          </button>
+<button class="px-3.5 py-1.5 rounded bg-surface-2 text-text-secondary font-mono-sm text-mono-sm font-medium transition-transform active:scale-95" id="btn-dos" onclick="setView('dos')">
+            DOS
+          </button>
+</div>
+<!-- 360° Interactive Badge -->
+<div class="flex items-center gap-1.5 bg-surface-2 border border-border-subtle rounded-lg px-2.5 py-1.5">
+<span class="material-symbols-outlined text-[14px] text-text-secondary" data-icon="3d_rotation">3d_rotation</span>
+<span class="font-mono-sm text-mono-sm text-text-secondary">360° INTERACTIF</span>
+</div>
+</div>
+<!-- Center 3D Physique Visual + Leader Callout Tags -->
+<div class="relative w-full h-[360px] flex items-center justify-center my-1">
+<img alt="3D Muscle Heatmap" class="h-full w-auto object-contain select-none pointer-events-none" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKe8oKPDEI5R-knRg6gjA2D9PLt0M3TmwmgUtnesIyPqCgqO6-vShXjIGzQ9k5MHCpQXYaQT-ZoBSFNwRaKUY52oQUUCt905gPkWvxnjykpTXiaW7se8QRU1C5RetpGq6Ybxls25FnLy5Wg79p4VJqS5_ZJLzofeEO7GOiaDtOx-cZLVm98titxA8iCuiq1rEVLKfaaID9pGxsvxDyOq-aEVOqqmW1uA4_idIB9WHTmuDVr8jpCKBJIoh3vYKj3Q"/>
+<!-- Callout: PECS · 28% -->
+<div class="absolute top-[22%] left-3 flex items-center gap-1.5">
+<div class="bg-canvas/90 border border-border-subtle rounded-lg px-2 py-1 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-semantic-fatigue"></span>
+<span class="font-mono-sm text-mono-sm font-bold text-text-primary tabular-nums">PECS · 28%</span>
+</div>
+<div class="w-6 h-px bg-semantic-fatigue/70"></div>
+</div>
+<!-- Callout: ÉPAULES · 64% -->
+<div class="absolute top-[18%] right-3 flex items-center gap-1.5">
+<div class="w-5 h-px bg-semantic-strain/70"></div>
+<div class="bg-canvas/90 border border-border-subtle rounded-lg px-2 py-1 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-semantic-strain"></span>
+<span class="font-mono-sm text-mono-sm font-bold text-text-primary tabular-nums">ÉPAULES · 64%</span>
+</div>
+</div>
+<!-- Callout: ABDOS · 91% -->
+<div class="absolute top-[46%] right-3 flex items-center gap-1.5">
+<div class="w-7 h-px bg-semantic-optimal/70"></div>
+<div class="bg-canvas/90 border border-border-subtle rounded-lg px-2 py-1 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-semantic-optimal"></span>
+<span class="font-mono-sm text-mono-sm font-bold text-text-primary tabular-nums">ABDOS · 91%</span>
+</div>
+</div>
+<!-- Callout: QUADS · 94% -->
+<div class="absolute bottom-[18%] left-3 flex items-center gap-1.5">
+<div class="bg-canvas/90 border border-border-subtle rounded-lg px-2 py-1 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-semantic-optimal"></span>
+<span class="font-mono-sm text-mono-sm font-bold text-text-primary tabular-nums">QUADS · 94%</span>
+</div>
+<div class="w-6 h-px bg-semantic-optimal/70"></div>
+</div>
+</div>
+<!-- Minimal 3-Dot Legend Strip -->
+<div class="relative z-10 flex items-center justify-center gap-4 px-3 py-2.5 bg-canvas/70 border-t border-border-subtle">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-semantic-fatigue"></span>
+<span class="font-body-sm text-body-sm text-text-secondary">Fatigué</span>
+</div>
+<span class="text-text-muted">·</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-semantic-strain"></span>
+<span class="font-body-sm text-body-sm text-text-secondary">Modéré</span>
+</div>
+<span class="text-text-muted">·</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-semantic-optimal"></span>
+<span class="font-body-sm text-body-sm text-text-secondary">Prêt</span>
+</div>
+</div>
+</section>
+<!-- Coach IA Tactique Brief Card -->
+<section class="bg-surface-1 border border-border-subtle border-l-[3px] border-l-rarity-mythic rounded-full p-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-mono-sm text-mono-sm font-bold text-rarity-mythic tracking-wide">
+          BRIEF TACTIQUE IA · 20 DÉC
+        </span>
+<span class="material-symbols-outlined text-[18px] text-rarity-mythic" data-icon="bolt">bolt</span>
+</div>
+<h2 class="font-display-sm text-display-sm font-bold uppercase text-text-primary tracking-wide">
+        PRÊT POUR DOS &amp; BICEPS
+      </h2>
+<ul class="flex flex-col gap-2 mt-1">
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-semantic-fatigue mt-2 shrink-0"></span>
+<p class="font-body-md text-body-md text-text-secondary leading-snug">
+<span class="text-text-primary font-medium">Pectoraux/triceps encore à 28%</span> : évite les presses lourdes 48h.
+          </p>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-semantic-optimal mt-2 shrink-0"></span>
+<p class="font-body-md text-body-md text-text-secondary leading-snug">
+<span class="text-text-primary font-medium">Volume dos optimal disponible</span> (+2 séries de tirage vertical).
+          </p>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-1.5 h-1.5 rounded-full bg-rarity-mythic mt-2 shrink-0"></span>
+<p class="font-body-md text-body-md text-text-secondary leading-snug">
+            Sommeil moyen <span class="font-mono-sm text-mono-sm text-text-primary tabular-nums">7h42</span> · Hydratation recommandée : <span class="font-mono-sm text-mono-sm text-text-primary tabular-nums">3,1 L</span>.
+          </p>
+</li>
+</ul>
+</section>
+<!-- Bottom Quick-Prompt Horizontal Chip Row -->
+<section class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+<button class="shrink-0 bg-surface-1 border border-border-subtle hover:border-border-active rounded-full px-3.5 py-2 font-body-sm text-body-sm font-medium text-text-primary transition-colors active:scale-95" onclick="fillPrompt('Adapter ma séance')">
+        Adapter ma séance
+      </button>
+<button class="shrink-0 bg-surface-1 border border-border-subtle hover:border-border-active rounded-full px-3.5 py-2 font-body-sm text-body-sm font-medium text-text-primary transition-colors active:scale-95" onclick="fillPrompt('Expliquer fatigue pecs')">
+        Expliquer fatigue pecs
+      </button>
+<button class="shrink-0 bg-surface-1 border border-border-subtle hover:border-border-active rounded-full px-3.5 py-2 font-body-sm text-body-sm font-medium text-text-primary transition-colors active:scale-95" onclick="fillPrompt('Plan sèche')">
+        Plan sèche
+      </button>
+</section>
+</main>
+<!-- Docked Prompt Input Bar (Above BottomNavBar) -->
+<div class="fixed bottom-[64px] left-0 w-full z-40 bg-canvas/95 backdrop-blur-sm px-margin py-2">
+<div class="flex items-center gap-2">
+<input class="flex-1 h-12 bg-surface-2 border border-border-active focus:border-rarity-mythic focus:ring-0 rounded-xl px-3.5 font-body-md text-body-md text-text-primary placeholder:text-text-muted outline-none" id="coach-input" placeholder="Demander au Coach IA..." type="text"/>
+<button aria-label="Envoyer" class="w-12 h-12 shrink-0 bg-rarity-mythic hover:bg-primary-active text-on-secondary rounded-xl flex items-center justify-center transition-transform active:scale-95" onclick="sendPrompt()">
+<span class="material-symbols-outlined text-[22px] font-bold" data-icon="arrow_upward">arrow_upward</span>
+</button>
+</div>
+</div>
+<!-- Bottom Navigation Bar (5 Tabs) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-1 border-t border-border-subtle flex justify-around items-center px-2 py-2 h-[64px]">
+<a class="flex flex-col items-center justify-center text-text-muted hover:text-text-primary px-3 py-1 transition-transform active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="home">home</span>
+<span class="font-body-sm text-body-sm mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-muted hover:text-text-primary px-3 py-1 transition-transform active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="fitness_center">fitness_center</span>
+<span class="font-body-sm text-body-sm mt-0.5">Séance</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-muted hover:text-text-primary px-3 py-1 transition-transform active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="restaurant">restaurant</span>
+<span class="font-body-sm text-body-sm mt-0.5">Nutrition</span>
+</a>
+<a class="flex flex-col items-center justify-center text-rarity-mythic px-3 py-1 transition-transform active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="psychology" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span class="font-body-sm text-body-sm font-semibold mt-0.5">Coach</span>
+<span class="w-1 h-1 rounded-full bg-rarity-mythic mt-0.5"></span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-muted hover:text-text-primary px-3 py-1 transition-transform active:scale-95" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="person">person</span>
+<span class="font-body-sm text-body-sm mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    function setView(view) {
+      const btnFace = document.getElementById('btn-face');
+      const btnDos = document.getElementById('btn-dos');
+      if (view === 'face') {
+        btnFace.className = 'px-3.5 py-1.5 rounded bg-rarity-mythic text-on-secondary font-mono-sm text-mono-sm font-bold transition-transform active:scale-95';
+        btnDos.className = 'px-3.5 py-1.5 rounded bg-surface-2 text-text-secondary font-mono-sm text-mono-sm font-medium transition-transform active:scale-95';
+      } else {
+        btnDos.className = 'px-3.5 py-1.5 rounded bg-rarity-mythic text-on-secondary font-mono-sm text-mono-sm font-bold transition-transform active:scale-95';
+        btnFace.className = 'px-3.5 py-1.5 rounded bg-surface-2 text-text-secondary font-mono-sm text-mono-sm font-medium transition-transform active:scale-95';
+      }
+    }
+
+    function fillPrompt(text) {
+      const input = document.getElementById('coach-input');
+      input.value = text;
+      input.focus();
+    }
+
+    function sendPrompt() {
+      const input = document.getElementById('coach-input');
+      if (input.value.trim() !== '') {
+        input.value = '';
+        input.placeholder = 'Analyse tactique en cours...';
+        setTimeout(() => {
+          input.placeholder = 'Demander au Coach IA...';
+        }, 1800);
+      }
+    }
+  </script>
+</body></html>

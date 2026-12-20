@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>App_Muscu — IRON TELEMETRY | Live Workout</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#202016",
+            "surface-container-low": "#1c1c13",
+            "surface-2": "#1E1E22",
+            "on-secondary-fixed": "#3a0b00",
+            "semantic-fatigue": "#EF4444",
+            "rarity-silver": "#CBD5E1",
+            "on-primary-container": "#666900",
+            "surface-tint": "#c9ce3c",
+            "plate-10kg": "#22C55E",
+            "border-subtle": "#27272A",
+            "plate-2-5kg": "#FF5A1F",
+            "secondary-container": "#fd591e",
+            "on-primary": "#0A0A0A",
+            "on-primary-fixed": "#1c1d00",
+            "inverse-surface": "#e5e3d3",
+            "tertiary-container": "#c9e8ea",
+            "surface-container-highest": "#36352b",
+            "surface": "#14140b",
+            "primary-container": "#e5ea57",
+            "on-surface": "#e5e3d3",
+            "surface-bright": "#3a3a2f",
+            "rarity-bronze": "#CD7F32",
+            "rarity-mythic": "#FAFF69",
+            "on-secondary": "#5e1700",
+            "inverse-on-surface": "#313126",
+            "on-secondary-fixed-variant": "#852400",
+            "primary-disabled": "#3A3A1F",
+            "plate-15kg": "#FACC15",
+            "canvas": "#0A0A0A",
+            "outline": "#93927c",
+            "plate-1-25kg": "#A1A1AA",
+            "tertiary-fixed": "#c9e8ea",
+            "plate-25kg": "#EF4444",
+            "on-error-container": "#ffdad6",
+            "secondary-active": "#E04A14",
+            "primary-fixed-dim": "#c9ce3c",
+            "secondary-fixed": "#ffdbd0",
+            "on-surface-variant": "#c9c8af",
+            "tertiary-fixed-dim": "#adccce",
+            "rarity-diamond": "#67E8F9",
+            "surface-dim": "#14140b",
+            "semantic-strain": "#F59E0B",
+            "on-background": "#e5e3d3",
+            "primary-fixed": "#e5ea57",
+            "semantic-optimal": "#22C55E",
+            "inverse-primary": "#5f6200",
+            "surface-1": "#141416",
+            "text-muted": "#71717A",
+            "outline-variant": "#484835",
+            "secondary-fixed-dim": "#ffb59e",
+            "on-error": "#690005",
+            "semantic-cyan": "#38BDF8",
+            "error-container": "#93000a",
+            "primary": "#ffffff",
+            "surface-container-lowest": "#0e0f06",
+            "rarity-gold": "#FACC15",
+            "surface-variant": "#36352b",
+            "plate-5kg": "#F5F5F7",
+            "on-primary-fixed-variant": "#484a00",
+            "on-tertiary": "#173537",
+            "surface-container-high": "#2b2b20",
+            "on-secondary-container": "#521300",
+            "error": "#ffb4ab",
+            "text-primary": "#F5F5F7",
+            "on-tertiary-fixed": "#002022",
+            "secondary": "#ffb59e",
+            "on-tertiary-container": "#4c696b",
+            "background": "#14140b",
+            "on-tertiary-fixed-variant": "#2f4b4d",
+            "tertiary": "#ffffff",
+            "plate-20kg": "#38BDF8",
+            "border-active": "#3F3F46",
+            "text-secondary": "#A1A1AA",
+            "primary-active": "#E6EB52"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-2xl": "32px",
+            "space-xs": "4px",
+            "space-xl": "24px",
+            "gutter": "16px",
+            "space-sm": "8px",
+            "space-md": "12px",
+            "margin": "16px",
+            "space-lg": "16px"
+          },
+          "fontFamily": {
+            "display-md": ["Barlow Condensed"],
+            "mono-sm": ["JetBrains Mono"],
+            "display-lg": ["Barlow Condensed"],
+            "body-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "mono-lg": ["JetBrains Mono"],
+            "display-sm": ["Barlow Condensed"],
+            "body-lg": ["Inter"],
+            "mono-md": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "display-md": ["32px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "mono-sm": ["12px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "500" }],
+            "display-lg": ["40px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "800" }],
+            "body-sm": ["12px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "400" }],
+            "mono-lg": ["16px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "700" }],
+            "display-sm": ["24px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "500" }],
+            "mono-md": ["14px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-text-primary antialiased selection:bg-rarity-mythic selection:text-on-primary min-h-screen flex flex-col">
+<!-- 1. COMPACT TOP HEADER -->
+<header class="sticky top-0 z-30 bg-canvas border-b border-border-subtle px-margin py-space-md">
+<div class="max-w-md mx-auto flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<button aria-label="Retour" class="w-12 h-12 -ml-2 flex items-center justify-center rounded-lg bg-surface-1 border border-border-subtle text-text-primary active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-text-primary">arrow_back</span>
+</button>
+<span class="font-mono-sm text-mono-sm text-text-secondary tracking-wider">PUSH A · EXO 1/6</span>
+</div>
+<div class="px-space-md py-space-xs rounded-lg bg-surface-2 border border-border-subtle flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-rarity-mythic animate-pulse"></span>
+<span class="font-mono-md text-mono-md font-bold text-rarity-mythic tabular-nums" id="workout-clock">28:14</span>
+</div>
+</div>
+<h1 class="font-display-lg text-display-lg text-text-primary uppercase tracking-tight">
+        DÉVELOPPÉ COUCHÉ BARRE
+      </h1>
+</div>
+</header>
+<!-- MAIN SCROLLABLE CONTENT -->
+<main class="flex-1 px-margin pt-space-lg pb-44 max-w-md mx-auto w-full flex flex-col gap-space-lg">
+<!-- 2. TACTICAL PROGRESSIVE OVERLOAD HINT BANNER -->
+<section aria-label="Objectif de surcharge" class="bg-surface-2 border border-plate-2-5kg rounded-lg p-space-md flex items-center gap-space-md">
+<span class="material-symbols-outlined text-plate-2-5kg shrink-0">trending_up</span>
+<p class="font-mono-sm text-mono-sm text-text-primary tabular-nums leading-snug">
+        OBJECTIF SURCHARGE : <span class="text-plate-2-5kg font-bold">+2,5 KG</span> OU <span class="text-plate-2-5kg font-bold">+1 REP</span> vs 08/12 — CIBLE <span class="text-rarity-mythic font-bold">82,5 KG × 8</span>
+</p>
+</section>
+<!-- 3. CLEAN SET TRACKING TABLE -->
+<section aria-label="Suivi des séries" class="bg-surface-1 border border-border-subtle rounded-lg overflow-hidden">
+<!-- Table Header -->
+<div class="grid grid-cols-[36px_1fr_76px_68px_52px] items-center gap-space-xs px-space-md py-space-sm border-b border-border-subtle bg-canvas">
+<span class="font-mono-sm text-mono-sm text-text-muted text-center">#</span>
+<span class="font-mono-sm text-mono-sm text-text-muted">PRÉC.</span>
+<span class="font-mono-sm text-mono-sm text-text-muted text-center">KG</span>
+<span class="font-mono-sm text-mono-sm text-text-muted text-center">REPS</span>
+<span class="font-mono-sm text-mono-sm text-text-muted text-center">OK</span>
+</div>
+<!-- Set Rows -->
+<div class="divide-y divide-border-subtle" id="sets-container">
+<!-- Série 1 (Completed) -->
+<div class="grid grid-cols-[36px_1fr_76px_68px_52px] items-center gap-space-xs px-space-md py-space-sm">
+<span class="font-mono-md text-mono-md font-bold text-text-secondary text-center tabular-nums">1</span>
+<span class="font-mono-sm text-mono-sm text-text-muted tabular-nums">80 × 8</span>
+<div class="h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle">
+<span class="font-mono-md text-mono-md font-bold text-text-secondary tabular-nums">82,5</span>
+</div>
+<div class="h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle">
+<span class="font-mono-md text-mono-md font-bold text-text-secondary tabular-nums">8</span>
+</div>
+<button aria-label="Série 1 validée" class="w-12 h-12 flex items-center justify-center rounded-lg bg-semantic-optimal text-on-primary active:scale-95 transition-transform" onclick="toggleSet(this)" type="button">
+<span class="material-symbols-outlined font-bold">check</span>
+</button>
+</div>
+<!-- Série 2 (Completed) -->
+<div class="grid grid-cols-[36px_1fr_76px_68px_52px] items-center gap-space-xs px-space-md py-space-sm">
+<span class="font-mono-md text-mono-md font-bold text-text-secondary text-center tabular-nums">2</span>
+<span class="font-mono-sm text-mono-sm text-text-muted tabular-nums">80 × 8</span>
+<div class="h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle">
+<span class="font-mono-md text-mono-md font-bold text-text-secondary tabular-nums">82,5</span>
+</div>
+<div class="h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle">
+<span class="font-mono-md text-mono-md font-bold text-text-secondary tabular-nums">8</span>
+</div>
+<button aria-label="Série 2 validée" class="w-12 h-12 flex items-center justify-center rounded-lg bg-semantic-optimal text-on-primary active:scale-95 transition-transform" onclick="toggleSet(this)" type="button">
+<span class="material-symbols-outlined font-bold">check</span>
+</button>
+</div>
+<!-- Série 3 (ACTIVE) -->
+<div class="grid grid-cols-[36px_1fr_76px_68px_52px] items-center gap-space-xs px-space-md py-space-sm bg-surface-2 border-l-4 border-l-rarity-mythic" id="active-set-row">
+<span class="font-mono-md text-mono-md font-bold text-rarity-mythic text-center tabular-nums">3</span>
+<span class="font-mono-sm text-mono-sm text-text-muted tabular-nums">80 × 7</span>
+<input aria-label="Poids série 3" class="w-full h-12 text-center rounded-lg bg-canvas border border-rarity-mythic font-mono-md text-mono-md font-bold text-text-primary tabular-nums focus:outline-none focus:ring-1 focus:ring-rarity-mythic" id="active-kg-input" inputmode="decimal" type="text" value="82,5"/>
+<input aria-label="Répétitions série 3" class="w-full h-12 text-center rounded-lg bg-canvas border border-rarity-mythic font-mono-md text-mono-md font-bold text-text-primary tabular-nums focus:outline-none focus:ring-1 focus:ring-rarity-mythic" id="active-reps-input" inputmode="numeric" type="number" value="8"/>
+<button aria-label="Valider série 3" class="w-12 h-12 flex items-center justify-center rounded-lg bg-rarity-mythic text-on-primary active:scale-95 transition-transform" id="active-check-btn" onclick="completeActiveSet()" type="button">
+<span class="material-symbols-outlined font-bold">check</span>
+</button>
+</div>
+<!-- Série 4 (Upcoming) -->
+<div class="grid grid-cols-[36px_1fr_76px_68px_52px] items-center gap-space-xs px-space-md py-space-sm">
+<span class="font-mono-md text-mono-md font-bold text-text-muted text-center tabular-nums">4</span>
+<span class="font-mono-sm text-mono-sm text-text-muted tabular-nums">77,5 × 8</span>
+<div class="h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle">
+<span class="font-mono-md text-mono-md text-text-muted tabular-nums">82,5</span>
+</div>
+<div class="h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle">
+<span class="font-mono-md text-mono-md text-text-muted tabular-nums">8</span>
+</div>
+<button aria-label="Série 4 à faire" class="w-12 h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle text-transparent active:scale-95 transition-transform" onclick="toggleSet(this)" type="button">
+<span class="material-symbols-outlined font-bold">check</span>
+</button>
+</div>
+</div>
+<!-- Compact "+ AJOUTER SÉRIE" button -->
+<div class="p-space-sm border-t border-border-subtle bg-canvas">
+<button class="w-full h-12 flex items-center justify-center gap-space-xs rounded-lg bg-surface-2 border border-border-subtle hover:border-border-active font-mono-sm text-mono-sm font-bold text-text-primary active:scale-95 transition-transform" onclick="addSet()" type="button">
+<span class="material-symbols-outlined text-text-secondary">add</span>
+<span>+ AJOUTER SÉRIE</span>
+</button>
+</div>
+</section>
+<!-- 4. INTERACTIVE VISUAL BARBELL PLATE LOADER CARD -->
+<section aria-label="Calculateur de disques" class="bg-surface-1 border border-border-subtle rounded-lg p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-mono-sm text-mono-sm text-text-secondary">PLATE LOADER · BARRE 20 KG</span>
+<span class="font-mono-lg text-mono-lg text-rarity-mythic tabular-nums" id="loader-total-kg">82,5 KG</span>
+</div>
+<!-- Orthogonal Technical Side-Profile Diagram -->
+<div class="relative w-full h-28 bg-canvas border border-border-subtle rounded-lg flex items-center justify-center px-space-sm overflow-hidden">
+<!-- Center Barbell Shaft -->
+<div class="w-full h-2.5 bg-text-secondary relative flex items-center justify-between">
+<!-- Left Sleeve & Plates -->
+<div class="flex flex-row-reverse items-center gap-[2px] pr-2" id="left-plates">
+<!-- Collar Lock -->
+<div class="w-2 h-6 bg-border-active border border-text-muted rounded-sm"></div>
+<!-- 20kg Ice Cyan -->
+<div class="w-5 h-20 bg-plate-20kg rounded-sm flex items-center justify-center border border-canvas">
+<span class="font-mono-sm text-[10px] font-bold text-on-primary -rotate-90">20</span>
+</div>
+<!-- 10kg Emerald -->
+<div class="w-4 h-16 bg-plate-10kg rounded-sm flex items-center justify-center border border-canvas">
+<span class="font-mono-sm text-[10px] font-bold text-on-primary -rotate-90">10</span>
+</div>
+<!-- 1.25kg Silver -->
+<div class="w-3 h-10 bg-plate-1-25kg rounded-sm flex items-center justify-center border border-canvas">
+<span class="font-mono-sm text-[9px] font-bold text-on-primary -rotate-90">1.25</span>
+</div>
+</div>
+<!-- Center Knurling Mark -->
+<div class="w-12 h-3 bg-border-active border-x border-text-muted"></div>
+<!-- Right Sleeve & Plates -->
+<div class="flex flex-row items-center gap-[2px] pl-2" id="right-plates">
+<!-- Collar Lock -->
+<div class="w-2 h-6 bg-border-active border border-text-muted rounded-sm"></div>
+<!-- 20kg Ice Cyan -->
+<div class="w-5 h-20 bg-plate-20kg rounded-sm flex items-center justify-center border border-canvas">
+<span class="font-mono-sm text-[10px] font-bold text-on-primary -rotate-90">20</span>
+</div>
+<!-- 10kg Emerald -->
+<div class="w-4 h-16 bg-plate-10kg rounded-sm flex items-center justify-center border border-canvas">
+<span class="font-mono-sm text-[10px] font-bold text-on-primary -rotate-90">10</span>
+</div>
+<!-- 1.25kg Silver -->
+<div class="w-3 h-10 bg-plate-1-25kg rounded-sm flex items-center justify-center border border-canvas">
+<span class="font-mono-sm text-[9px] font-bold text-on-primary -rotate-90">1.25</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Legend & Quick Thumb Stepper Buttons -->
+<div class="flex flex-col gap-space-md">
+<p class="font-mono-sm text-mono-sm text-text-secondary text-center tabular-nums" id="loader-legend">
+          Par côté : 20 + 10 + 1,25 kg = 31,25 kg
+        </p>
+<div class="grid grid-cols-2 gap-space-md">
+<button class="h-12 rounded-lg bg-surface-2 border border-border-subtle hover:border-border-active font-mono-md text-mono-md font-bold text-text-primary active:scale-95 transition-transform" onclick="adjustWeight(-2.5)" type="button">
+            -2,5 KG
+          </button>
+<button class="h-12 rounded-lg bg-surface-2 border border-border-subtle hover:border-border-active font-mono-md text-mono-md font-bold text-text-primary active:scale-95 transition-transform" onclick="adjustWeight(2.5)" type="button">
+            +2,5 KG
+          </button>
+</div>
+</div>
+</section>
+</main>
+<!-- 5. BOTTOM ONE-HANDED THUMB ZONE DOCK -->
+<footer class="fixed bottom-0 left-0 right-0 z-40 bg-surface-1 border-t border-border-subtle px-margin pt-space-md pb-space-lg">
+<div class="max-w-md mx-auto flex flex-col gap-space-md">
+<!-- Rest Timer Row -->
+<div class="flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md">
+<!-- Crisp Circular Progress Track -->
+<div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+<svg class="w-12 h-12 -rotate-90" viewbox="0 0 48 48">
+<circle cx="24" cy="24" fill="none" r="20" stroke="#27272A" stroke-width="4"></circle>
+<circle cx="24" cy="24" fill="none" id="timer-ring" r="20" stroke="#FAFF69" stroke-dasharray="125.6" stroke-dashoffset="30" stroke-linecap="butt" stroke-width="4"></circle>
+</svg>
+<span class="material-symbols-outlined text-rarity-mythic text-sm absolute">timer</span>
+</div>
+<div class="flex flex-col">
+<span class="font-mono-sm text-mono-sm text-text-secondary">REPOS ACTIF</span>
+<span class="font-mono-lg text-mono-lg text-rarity-mythic tabular-nums" id="rest-countdown">01:24</span>
+</div>
+</div>
+<!-- Three 48px Touch Buttons -->
+<div class="flex items-center gap-space-xs">
+<button class="h-12 px-space-md rounded-lg bg-surface-2 border border-border-subtle font-mono-sm text-mono-sm font-bold text-text-primary active:scale-95 transition-transform" onclick="adjustRest(-15)" type="button">
+            -15s
+          </button>
+<button class="h-12 px-space-md rounded-lg bg-surface-2 border border-border-subtle font-mono-sm text-mono-sm font-bold text-text-primary active:scale-95 transition-transform" onclick="adjustRest(15)" type="button">
+            +15s
+          </button>
+<button class="h-12 px-space-md rounded-lg bg-surface-2 border border-border-subtle font-mono-sm text-mono-sm font-bold text-text-secondary active:scale-95 transition-transform" onclick="skipRest()" type="button">
+            PASSER
+          </button>
+</div>
+</div>
+<!-- Giant Full-Width 56px Primary CTA Button -->
+<button class="w-full h-14 rounded-lg bg-rarity-mythic text-on-primary font-display-sm text-display-sm font-extrabold uppercase tracking-wider flex items-center justify-center gap-space-sm active:scale-[0.98] transition-transform" id="primary-cta" onclick="completeActiveSet()" type="button">
+<span>VALIDER LA SÉRIE 3</span>
+</button>
+</div>
+</footer>
+<script>
+    let currentWeight = 82.5;
+    let restSeconds = 84;
+    const totalRestSeconds = 120;
+
+    function formatWeight(w) {
+      return w.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1').replace('.', ',');
+    }
+
+    function adjustWeight(delta) {
+      currentWeight = Math.max(20, currentWeight + delta);
+      document.getElementById('loader-total-kg').textContent = formatWeight(currentWeight) + ' KG';
+      const activeInput = document.getElementById('active-kg-input');
+      if (activeInput) activeInput.value = formatWeight(currentWeight);
+      renderPlates(currentWeight);
+    }
+
+    function renderPlates(totalKg) {
+      const perSide = (totalKg - 20) / 2;
+      const available = [
+        { w: 20, cls: 'w-5 h-20 bg-plate-20kg', label: '20' },
+        { w: 15, cls: 'w-4 h-18 bg-plate-15kg', label: '15' },
+        { w: 10, cls: 'w-4 h-16 bg-plate-10kg', label: '10' },
+        { w: 5, cls: 'w-3.5 h-14 bg-plate-5kg', label: '5' },
+        { w: 2.5, cls: 'w-3 h-12 bg-plate-2-5kg', label: '2.5' },
+        { w: 1.25, cls: 'w-3 h-10 bg-plate-1-25kg', label: '1.25' }
+      ];
+
+      let remaining = perSide;
+      const chosen = [];
+      for (const plate of available) {
+        while (remaining >= plate.w - 0.001) {
+          chosen.push(plate);
+          remaining -= plate.w;
+        }
+      }
+
+      const collar = '<div class="w-2 h-6 bg-border-active border border-text-muted rounded-sm"></div>';
+      const platesHtml = chosen.map(p =>
+        `<div class="${p.cls} rounded-sm flex items-center justify-center border border-canvas"><span class="font-mono-sm text-[9px] font-bold text-on-primary -rotate-90">${p.label}</span></div>`
+      ).join('');
+
+      document.getElementById('left-plates').innerHTML = collar + platesHtml;
+      document.getElementById('right-plates').innerHTML = collar + platesHtml;
+
+      const legendParts = chosen.map(p => formatWeight(p.w));
+      document.getElementById('loader-legend').textContent =
+        chosen.length > 0
+          ? `Par côté : ${legendParts.join(' + ')} kg = ${formatWeight(perSide)} kg`
+          : `Par côté : 0 kg (Barre à vide 20 kg)`;
+    }
+
+    function updateRestUI() {
+      const mins = String(Math.floor(restSeconds / 60)).padStart(2, '0');
+      const secs = String(restSeconds % 60).padStart(2, '0');
+      document.getElementById('rest-countdown').textContent = `${mins}:${secs}`;
+      const ring = document.getElementById('timer-ring');
+      const ratio = Math.max(0, Math.min(1, restSeconds / totalRestSeconds));
+      ring.setAttribute('stroke-dashoffset', (125.6 * (1 - ratio)).toFixed(1));
+    }
+
+    function adjustRest(delta) {
+      restSeconds = Math.max(0, restSeconds + delta);
+      updateRestUI();
+    }
+
+    function skipRest() {
+      restSeconds = 0;
+      updateRestUI();
+    }
+
+    function toggleSet(btn) {
+      const isDone = btn.classList.contains('bg-semantic-optimal');
+      if (isDone) {
+        btn.classList.remove('bg-semantic-optimal', 'text-on-primary');
+        btn.classList.add('bg-canvas', 'border', 'border-border-subtle', 'text-transparent');
+      } else {
+        btn.classList.remove('bg-canvas', 'border', 'border-border-subtle', 'text-transparent');
+        btn.classList.add('bg-semantic-optimal', 'text-on-primary');
+      }
+    }
+
+    function completeActiveSet() {
+      const btn = document.getElementById('active-check-btn');
+      btn.classList.remove('bg-rarity-mythic');
+      btn.classList.add('bg-semantic-optimal');
+      const cta = document.getElementById('primary-cta');
+      cta.innerHTML = '<span>SÉRIE 3 VALIDÉE · REPOS LANCÉ</span>';
+      cta.classList.remove('bg-rarity-mythic');
+      cta.classList.add('bg-semantic-optimal');
+      restSeconds = 90;
+      updateRestUI();
+    }
+
+    function addSet() {
+      const container = document.getElementById('sets-container');
+      const count = container.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-[36px_1fr_76px_68px_52px] items-center gap-space-xs px-space-md py-space-sm';
+      row.innerHTML = `
+        <span class="font-mono-md text-mono-md font-bold text-text-muted text-center tabular-nums">${count}</span>
+        <span class="font-mono-sm text-mono-sm text-text-muted tabular-nums">—</span>
+        <div class="h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle">
+          <span class="font-mono-md text-mono-md text-text-muted tabular-nums">${formatWeight(currentWeight)}</span>
+        </div>
+        <div class="h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle">
+          <span class="font-mono-md text-mono-md text-text-muted tabular-nums">8</span>
+        </div>
+        <button type="button" onclick="toggleSet(this)" aria-label="Série ${count} à faire" class="w-12 h-12 flex items-center justify-center rounded-lg bg-canvas border border-border-subtle text-transparent active:scale-95 transition-transform">
+          <span class="material-symbols-outlined font-bold">check</span>
+        </button>
+      `;
+      container.appendChild(row);
+    }
+
+    setInterval(() => {
+      if (restSeconds > 0) {
+        restSeconds--;
+        updateRestUI();
+      }
+    }, 1000);
+  </script>
+</body></html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>App_Muscu — IRON TELEMETRY | PROFIL RPG</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "rarity-silver": "#CBD5E1",
+            "primary-container": "#e5ea57",
+            "secondary-fixed": "#ffdbd0",
+            "text-muted": "#71717A",
+            "on-background": "#e5e3d3",
+            "inverse-surface": "#e5e3d3",
+            "on-tertiary-fixed-variant": "#2f4b4d",
+            "on-tertiary": "#173537",
+            "on-secondary": "#0A0A0A",
+            "primary-fixed-dim": "#c9ce3c",
+            "outline": "#93927c",
+            "plate-25kg": "#EF4444",
+            "rarity-bronze": "#CD7F32",
+            "primary-fixed": "#e5ea57",
+            "error": "#ffb4ab",
+            "on-surface": "#e5e3d3",
+            "plate-5kg": "#F5F5F7",
+            "on-secondary-fixed-variant": "#852400",
+            "surface-variant": "#36352b",
+            "border-subtle": "#27272A",
+            "plate-10kg": "#22C55E",
+            "background": "#14140b",
+            "on-primary-container": "#666900",
+            "primary": "#ffffff",
+            "on-error": "#690005",
+            "inverse-primary": "#5f6200",
+            "tertiary-fixed": "#c9e8ea",
+            "surface-dim": "#14140b",
+            "text-secondary": "#A1A1AA",
+            "text-primary": "#F5F5F7",
+            "border-active": "#3F3F46",
+            "on-error-container": "#ffdad6",
+            "surface-container": "#202016",
+            "plate-20kg": "#38BDF8",
+            "surface-container-highest": "#36352b",
+            "on-primary-fixed-variant": "#484a00",
+            "primary-disabled": "#3A3A1F",
+            "error-container": "#93000a",
+            "semantic-cyan": "#38BDF8",
+            "plate-2-5kg": "#FF5A1F",
+            "surface-tint": "#c9ce3c",
+            "canvas": "#0A0A0A",
+            "on-primary": "#0A0A0A",
+            "secondary": "#ffb59e",
+            "on-tertiary-fixed": "#002022",
+            "inverse-on-surface": "#313126",
+            "surface-container-low": "#1c1c13",
+            "surface-container-high": "#2b2b20",
+            "tertiary-container": "#c9e8ea",
+            "surface-2": "#1E1E22",
+            "surface": "#14140b",
+            "secondary-container": "#fd591e",
+            "primary-active": "#E6EB52",
+            "on-secondary-fixed": "#3a0b00",
+            "tertiary": "#ffffff",
+            "semantic-strain": "#F59E0B",
+            "on-primary-fixed": "#1c1d00",
+            "on-secondary-container": "#521300",
+            "secondary-active": "#E04A14",
+            "semantic-fatigue": "#EF4444",
+            "semantic-optimal": "#22C55E",
+            "on-tertiary-container": "#4c696b",
+            "plate-15kg": "#FACC15",
+            "rarity-mythic": "#FAFF69",
+            "secondary-fixed-dim": "#ffb59e",
+            "surface-1": "#141416",
+            "rarity-diamond": "#67E8F9",
+            "surface-bright": "#3a3a2f",
+            "on-surface-variant": "#c9c8af",
+            "outline-variant": "#484835",
+            "plate-1-25kg": "#A1A1AA",
+            "tertiary-fixed-dim": "#adccce",
+            "surface-container-lowest": "#0e0f06",
+            "rarity-gold": "#FACC15"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "16px",
+            "space-xl": "24px",
+            "space-md": "12px",
+            "margin": "16px",
+            "gutter": "16px",
+            "space-sm": "8px",
+            "space-xs": "4px",
+            "space-2xl": "32px"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "display-lg": ["Barlow Condensed"],
+            "body-md": ["Inter"],
+            "mono-sm": ["JetBrains Mono"],
+            "mono-lg": ["JetBrains Mono"],
+            "mono-md": ["JetBrains Mono"],
+            "display-md": ["Barlow Condensed"],
+            "body-sm": ["Inter"],
+            "display-sm": ["Barlow Condensed"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "500" }],
+            "display-lg": ["40px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "800" }],
+            "body-md": ["14px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "400" }],
+            "mono-sm": ["12px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "500" }],
+            "mono-lg": ["16px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "700" }],
+            "mono-md": ["14px", { "lineHeight": "1.25", "letterSpacing": "0px", "fontWeight": "500" }],
+            "display-md": ["32px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "1.45", "letterSpacing": "0px", "fontWeight": "400" }],
+            "display-sm": ["24px", { "lineHeight": "1.05", "letterSpacing": "0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .carbon-etch {
+      background-color: #141416;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 6px
+      );
+    }
+    .tactical-grid {
+      background-color: #141416;
+      background-image: radial-gradient(#27272A 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .fifa-shield-clip {
+      clip-path: polygon(
+        14px 0%,
+        calc(100% - 14px) 0%,
+        100% 14px,
+        100% calc(100% - 28px),
+        50% 100%,
+        0% calc(100% - 28px),
+        0% 14px
+      );
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-text-primary font-body-md text-body-md antialiased min-h-screen pb-24 selection:bg-rarity-mythic selection:text-on-primary">
+<!-- 1. COMPACT TOP APP BAR -->
+<header class="sticky top-0 z-40 w-full bg-surface-1 dark:bg-surface-1 flex justify-between items-center px-4 py-2">
+<div class="flex items-center gap-3">
+<div class="w-2 h-6 bg-rarity-mythic"></div>
+<h1 class="font-display-sm text-display-sm font-bold text-text-primary dark:text-text-primary tracking-wider">PROFIL RPG</h1>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Partager" class="w-12 h-12 flex items-center justify-center rounded-lg text-text-secondary hover:bg-surface-2 hover:text-text-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">share</span>
+</button>
+<button aria-label="Paramètres" class="w-12 h-12 flex items-center justify-center rounded-lg text-text-secondary hover:bg-surface-2 hover:text-text-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<main class="max-w-md mx-auto px-4 pt-3 space-y-4">
+<!-- 2. HERO COLLECTIBLE — CARTE PR STYLE FIFA (TIER MYTHIQUE) -->
+<section aria-label="Carte PR Style FIFA">
+<div class="relative p-[2px] bg-rarity-mythic fifa-shield-clip">
+<div class="carbon-etch fifa-shield-clip p-4 pb-7 relative">
+<!-- Corner Notches -->
+<div class="flex justify-between items-start mb-2">
+<!-- Top-Left OVR & Role -->
+<div class="flex flex-col">
+<span class="font-display-lg text-display-lg text-rarity-mythic leading-none">89</span>
+<span class="font-mono-sm text-mono-sm text-rarity-mythic tracking-widest mt-0.5">MYTHIQUE</span>
+<span class="mt-1 inline-block w-fit px-1.5 py-0.5 bg-surface-2 border border-border-active font-mono-sm text-mono-sm text-text-primary">PWR</span>
+</div>
+<!-- Right Athletic Crest Silhouette / Torso -->
+<div class="w-28 h-28 bg-surface-2 border border-border-subtle rounded-lg overflow-hidden relative flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Minimalist high-contrast tactical athletic torso silhouette illustration in dark matte charcoal and surgical volt yellow rim lighting, stark OLED black background, sharp geometric lines, sports RPG telemetry crest aesthetic, zero purple or gradients" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYuQgwb2E18UXz4PvArOYKF3xsDOZwRAhgJn2fZVbaCRjmSUdN52zWndMNbuwDpSBYB2xikpQ_npiUnko3j1Llh1FLEVaIjWAP3qiEzUNby78r8RBXZl8255H25D3WIntIgEU8PNrehYnrknjrkI1yhexbDdWqFuROynVfpbh-q1x71KJ1lAwM9AyUEHuJCYBlV7FXBZ-ibeLNKSkfAmDD8xBVmtrSVkMMvB5T_UOoIWico8kIFMbE9NHPSb_epA"/>
+</div>
+</div>
+<!-- Athlete Tag Strip -->
+<div class="border-y border-border-subtle py-1.5 my-2 flex items-center justify-between">
+<span class="font-display-sm text-display-sm text-text-primary tracking-wider">YANIS · TITAN IV</span>
+<span class="font-mono-sm text-mono-sm text-text-secondary">ID #042</span>
+</div>
+<!-- 2x3 FIFA-Style Stat Matrix -->
+<div class="grid grid-cols-2 gap-x-6 gap-y-1.5 py-2 font-mono-md text-mono-md tabular-nums">
+<div class="flex items-center justify-between border-b border-border-subtle pb-1">
+<span class="text-text-primary font-bold">91</span>
+<span class="text-text-secondary">FRC</span>
+</div>
+<div class="flex items-center justify-between border-b border-border-subtle pb-1">
+<span class="text-text-primary font-bold">79</span>
+<span class="text-text-secondary">END</span>
+</div>
+<div class="flex items-center justify-between border-b border-border-subtle pb-1">
+<span class="text-text-primary font-bold">86</span>
+<span class="text-text-secondary">VOL</span>
+</div>
+<div class="flex items-center justify-between border-b border-border-subtle pb-1">
+<span class="text-text-primary font-bold">94</span>
+<span class="text-text-secondary">REG</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-text-primary font-bold">88</span>
+<span class="text-text-secondary">HYP</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-text-primary font-bold">87</span>
+<span class="text-text-secondary">DOT</span>
+</div>
+</div>
+<!-- Bottom PR Strip -->
+<div class="mt-2 pt-2 border-t border-border-active text-center">
+<span class="font-mono-sm text-mono-sm text-rarity-mythic tabular-nums tracking-wide">SQT 150 · BP 110 · DL 185 KG</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. XP & DOTS TELEMETRY STRIP -->
+<section aria-label="Télémétrie XP et DOTS" class="bg-surface-1 border border-border-subtle rounded-lg p-3 flex items-center justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-mono-sm text-mono-sm text-text-primary font-bold">NV. 24 → 25</span>
+<span class="font-mono-sm text-mono-sm text-text-secondary tabular-nums">12 450 / 14 000 XP</span>
+</div>
+<div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+<div class="h-full bg-rarity-mythic" style="width: 88.9%;"></div>
+</div>
+</div>
+<div class="shrink-0 bg-surface-2 border border-border-subtle rounded-lg px-2.5 py-2 flex items-center">
+<span class="font-mono-md text-mono-md text-semantic-optimal font-bold tabular-nums">384,2 DOTS</span>
+</div>
+</section>
+<!-- 4. ARBRE DE COMPÉTENCES PAR MUSCLE -->
+<section aria-label="Arbre de compétences" class="tactical-grid border border-border-subtle rounded-lg p-4">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-display-sm text-display-sm text-text-primary tracking-wider">ARBRE DE COMPÉTENCES</h2>
+<span class="font-mono-sm text-mono-sm text-text-muted">4 NŒUDS</span>
+</div>
+<!-- Muscle Filter Pills -->
+<div class="flex items-center gap-2 mb-5 overflow-x-auto pb-1" id="muscle-filters">
+<button class="filter-btn px-3 py-1.5 rounded-lg font-mono-sm text-mono-sm font-bold bg-primary-fixed text-on-primary-fixed active:scale-95 transition-transform duration-150" data-filter="TOUS" type="button">TOUS</button>
+<button class="filter-btn px-3 py-1.5 rounded-lg font-mono-sm text-mono-sm bg-surface-2 text-text-secondary border border-border-subtle hover:border-border-active active:scale-95 transition-transform duration-150" data-filter="DOS" type="button">DOS</button>
+<button class="filter-btn px-3 py-1.5 rounded-lg font-mono-sm text-mono-sm bg-surface-2 text-text-secondary border border-border-subtle hover:border-border-active active:scale-95 transition-transform duration-150" data-filter="PECS" type="button">PECS</button>
+<button class="filter-btn px-3 py-1.5 rounded-lg font-mono-sm text-mono-sm bg-surface-2 text-text-secondary border border-border-subtle hover:border-border-active active:scale-95 transition-transform duration-150" data-filter="JAMBES" type="button">JAMBES</button>
+</div>
+<!-- Vertical / Branching Node Graph -->
+<div class="relative pl-5 space-y-4" id="skill-tree">
+<!-- Main Orthogonal Spine -->
+<div class="absolute left-2 top-3 bottom-3 w-px bg-border-subtle"></div>
+<!-- Node 1: Unlocked Diamond -->
+<div class="skill-node relative" data-muscle="DOS">
+<div class="absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-px bg-rarity-diamond"></div>
+<div class="absolute -left-3.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-rarity-diamond"></div>
+<div class="bg-surface-1 border border-rarity-diamond rounded-lg p-3 flex items-center justify-between">
+<div>
+<p class="font-mono-sm text-mono-sm text-rarity-diamond font-bold">DOS · RANG DIAMANT · NV. 10</p>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5">Rowing Barre 110 kg validé</p>
+</div>
+<span class="material-symbols-outlined text-rarity-diamond">check_circle</span>
+</div>
+</div>
+<!-- Node 2: Unlocked Gold -->
+<div class="skill-node relative" data-muscle="PECS">
+<div class="absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-px bg-rarity-gold"></div>
+<div class="absolute -left-3.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-rarity-gold"></div>
+<div class="bg-surface-1 border border-rarity-gold rounded-lg p-3 flex items-center justify-between">
+<div>
+<p class="font-mono-sm text-mono-sm text-rarity-gold font-bold">PECTORAUX · RANG OR · NV. 8</p>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5">Développé Couché 110 kg validé</p>
+</div>
+<span class="material-symbols-outlined text-rarity-gold">check_circle</span>
+</div>
+</div>
+<!-- Node 3: Active In-Progress -->
+<div class="skill-node relative" data-muscle="JAMBES">
+<div class="absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-px bg-plate-2-5kg"></div>
+<div class="absolute -left-3.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-plate-2-5kg"></div>
+<div class="bg-surface-1 border border-plate-2-5kg rounded-lg p-3">
+<div class="flex items-center justify-between mb-1.5">
+<p class="font-mono-sm text-mono-sm text-plate-2-5kg font-bold">JAMBES · 72%</p>
+<span class="font-mono-sm text-mono-sm text-text-primary">Squat 160 kg</span>
+</div>
+<div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+<div class="h-full bg-plate-2-5kg" style="width: 72%;"></div>
+</div>
+</div>
+</div>
+<!-- Node 4: Locked -->
+<div class="skill-node relative" data-muscle="DOS">
+<div class="absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-px bg-border-active"></div>
+<div class="absolute -left-3.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-border-active"></div>
+<div class="bg-surface-1 border border-border-active rounded-lg p-3 flex items-center justify-between opacity-75">
+<div>
+<p class="font-mono-sm text-mono-sm text-text-muted font-bold">TRACTION LESTÉE +30 KG</p>
+<p class="font-body-sm text-body-sm text-text-muted mt-0.5">Requiert DOS NV. 12</p>
+</div>
+<span class="material-symbols-outlined text-text-muted">lock</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 5. BOTTOM NAVIGATION BAR -->
+<nav aria-label="Navigation principale" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-1 dark:bg-surface-1">
+<a class="flex flex-col items-center justify-center text-text-secondary dark:text-text-secondary px-3 py-1.5 hover:bg-surface-2 dark:hover:bg-surface-2 hover:text-text-primary dark:hover:text-text-primary active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-body-sm text-body-sm mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-secondary dark:text-text-secondary px-3 py-1.5 hover:bg-surface-2 dark:hover:bg-surface-2 hover:text-text-primary dark:hover:text-text-primary active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">fitness_center</span>
+<span class="font-body-sm text-body-sm mt-0.5">Séance</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-secondary dark:text-text-secondary px-3 py-1.5 hover:bg-surface-2 dark:hover:bg-surface-2 hover:text-text-primary dark:hover:text-text-primary active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">restaurant</span>
+<span class="font-body-sm text-body-sm mt-0.5">Nutrition</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-secondary dark:text-text-secondary px-3 py-1.5 hover:bg-surface-2 dark:hover:bg-surface-2 hover:text-text-primary dark:hover:text-text-primary active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span class="font-body-sm text-body-sm mt-0.5">Coach</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed dark:bg-primary-fixed text-on-primary-fixed dark:text-on-primary-fixed rounded-lg px-3 py-1.5 active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-body-sm text-body-sm font-semibold mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const skillNodes = document.querySelectorAll('.skill-node');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-primary-fixed', 'text-on-primary-fixed', 'font-bold');
+          b.classList.add('bg-surface-2', 'text-text-secondary', 'border', 'border-border-subtle');
+        });
+
+        btn.classList.remove('bg-surface-2', 'text-text-secondary', 'border', 'border-border-subtle');
+        btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed', 'font-bold');
+
+        skillNodes.forEach(node => {
+          if (filter === 'TOUS' || node.getAttribute('data-muscle') === filter) {
+            node.classList.remove('hidden');
+          } else {
+            node.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
+</body></html>

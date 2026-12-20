@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>App_Muscu — Profil</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline": "#77767b",
+            "outline-variant": "#c7c6ca",
+            "on-tertiary-fixed-variant": "#4c4544",
+            "primary": "#030304",
+            "inverse-surface": "#313030",
+            "on-background": "#1c1b1b",
+            "on-surface-variant": "#46464a",
+            "surface-pill": "#F2F2F7",
+            "semantic-strain": "#FF9500",
+            "surface-card": "#FFFFFF",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#fdf8f8",
+            "secondary-container": "#e0dfe4",
+            "surface-dim": "#ddd9d9",
+            "primary-fixed-dim": "#c8c6c8",
+            "surface-container-highest": "#e5e2e1",
+            "on-primary": "#ffffff",
+            "semantic-align": "#0071E3",
+            "accent-action-soft": "#FFF1EC",
+            "surface-container-high": "#ebe7e7",
+            "inverse-primary": "#c8c6c8",
+            "on-secondary-fixed": "#1a1b1f",
+            "semantic-avoid": "#FF3B30",
+            "semantic-strain-soft": "#FFF5E6",
+            "semantic-avoid-soft": "#FFECEB",
+            "on-primary-fixed-variant": "#474649",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#c7c6cb",
+            "inverse-on-surface": "#f4f0ef",
+            "on-tertiary": "#ffffff",
+            "on-secondary-container": "#626267",
+            "on-secondary-fixed-variant": "#46464b",
+            "ink-muted": "#AEAEB2",
+            "semantic-feel-soft": "#EAF9EE",
+            "ink-primary": "#1D1D1F",
+            "surface-container": "#f1edec",
+            "on-cta-primary": "#FFFFFF",
+            "on-tertiary-fixed": "#1f1a19",
+            "primary-container": "#1d1d1f",
+            "surface-variant": "#e5e2e1",
+            "on-primary-container": "#868587",
+            "on-tertiary-container": "#8c8382",
+            "accent-action": "#FF5A1F",
+            "semantic-feel": "#34C759",
+            "canvas": "#F5F5F7",
+            "secondary-fixed": "#e3e2e7",
+            "tertiary": "#040302",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-container": "#211c1b",
+            "border-hairline": "#E5E5EA",
+            "surface": "#fdf8f8",
+            "tertiary-fixed-dim": "#cec4c2",
+            "error": "#ba1a1a",
+            "cta-primary": "#1D1D1F",
+            "ink-secondary": "#6E6E73",
+            "background": "#fdf8f8",
+            "tertiary-fixed": "#ebe0de",
+            "surface-tint": "#5f5e60",
+            "surface-container-low": "#f7f3f2",
+            "on-primary-fixed": "#1b1b1d",
+            "primary-fixed": "#e4e2e4",
+            "surface-studio": "#EFEFF4",
+            "secondary": "#5e5e63",
+            "semantic-align-soft": "#EBF4FF",
+            "on-surface": "#1c1b1b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "32px",
+            "space-md": "16px",
+            "margin": "20px",
+            "gutter": "16px",
+            "space-xs": "8px",
+            "space-lg": "24px",
+            "space-sm": "12px"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "numeric-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "numeric-lg": ["Inter"],
+            "label": ["Inter"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["15px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "1.15", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "numeric-md": ["18px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "body-lg": ["17px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "numeric-lg": ["28px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "label": ["12px", { "lineHeight": "1.3", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "1.12", "fontWeight": "700" }],
+            "body-sm": ["13px", { "lineHeight": "1.4", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    .titanium-sheen {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.07) 100%);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink-primary font-body-md antialiased min-h-screen pb-28 md:pb-12">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-canvas/80 backdrop-blur-md w-full">
+<div class="max-w-3xl mx-auto flex justify-between items-center px-margin py-space-sm">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-ink-primary tracking-tight">Profil</h1>
+</div>
+<!-- Desktop Navigation Cluster -->
+<nav class="hidden md:flex items-center gap-space-xs">
+<a class="font-label text-label text-ink-secondary hover:bg-surface-pill hover:text-ink-primary px-space-sm py-space-xs rounded-full transition-all duration-200" href="#">Accueil</a>
+<a class="font-label text-label text-ink-secondary hover:bg-surface-pill hover:text-ink-primary px-space-sm py-space-xs rounded-full transition-all duration-200" href="#">Séance</a>
+<a class="font-label text-label text-ink-secondary hover:bg-surface-pill hover:text-ink-primary px-space-sm py-space-xs rounded-full transition-all duration-200" href="#">Nutrition</a>
+<a class="font-label text-label text-ink-secondary hover:bg-surface-pill hover:text-ink-primary px-space-sm py-space-xs rounded-full transition-all duration-200" href="#">Studio 3D</a>
+<a class="font-label text-label bg-surface-pill text-ink-primary font-semibold px-space-sm py-space-xs rounded-full transition-all duration-200" href="#">Profil</a>
+</nav>
+<!-- Top Right Action Circles -->
+<div class="flex items-center gap-space-xs">
+<button aria-label="Partager" class="w-10 h-10 rounded-full bg-surface-card text-ink-primary flex items-center justify-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] hover:bg-surface-pill active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]">ios_share</span>
+</button>
+<button aria-label="Paramètres" class="w-10 h-10 rounded-full bg-surface-card text-ink-primary flex items-center justify-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] hover:bg-surface-pill active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="max-w-3xl mx-auto px-margin pt-space-xs space-y-space-lg">
+<!-- 2. HERO COLLECTIBLE: CARTE PR STYLE FIFA (ÉDITION APPLE TITANIUM) -->
+<section aria-label="Carte PR Apple Titanium">
+<div class="relative overflow-hidden rounded-[24px] bg-primary-container text-on-primary border border-outline-variant/40 shadow-[0_16px_40px_rgba(0,0,0,0.08)] p-space-lg">
+<!-- Subtle brushed titanium metallic satin sheen -->
+<div class="pointer-events-none absolute inset-0 titanium-sheen"></div>
+<div class="relative z-10 flex flex-col gap-space-lg">
+<!-- Card Top Row -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-lg text-[44px] leading-none font-bold tracking-tight tabular-nums text-on-primary">89</span>
+<span class="inline-flex items-center px-space-sm py-1 rounded-full bg-accent-action text-on-cta-primary font-label text-label font-semibold">
+                Mythique · PWR
+              </span>
+</div>
+<!-- Minimalist silver athletic silhouette emblem -->
+<div class="w-11 h-11 rounded-full bg-on-primary/10 border border-on-primary/15 flex items-center justify-center text-inverse-primary">
+<span class="material-symbols-outlined text-[22px]">sports_gymnastics</span>
+</div>
+</div>
+<!-- Athlete Identity -->
+<div>
+<h2 class="font-headline-md text-headline-md text-on-primary tracking-tight">Yanis · Titan IV</h2>
+</div>
+<!-- 2x3 FIFA-style Attribute Grid -->
+<div class="grid grid-cols-2 gap-x-space-xl gap-y-space-sm tabular-nums">
+<div class="flex items-baseline justify-between border-b border-on-primary/10 pb-space-xs">
+<span class="font-numeric-md text-numeric-md text-on-primary">91</span>
+<span class="font-label text-label text-ink-muted">FRC</span>
+</div>
+<div class="flex items-baseline justify-between border-b border-on-primary/10 pb-space-xs">
+<span class="font-numeric-md text-numeric-md text-on-primary">79</span>
+<span class="font-label text-label text-ink-muted">END</span>
+</div>
+<div class="flex items-baseline justify-between border-b border-on-primary/10 pb-space-xs">
+<span class="font-numeric-md text-numeric-md text-on-primary">86</span>
+<span class="font-label text-label text-ink-muted">VOL</span>
+</div>
+<div class="flex items-baseline justify-between border-b border-on-primary/10 pb-space-xs">
+<span class="font-numeric-md text-numeric-md text-on-primary">94</span>
+<span class="font-label text-label text-ink-muted">REG</span>
+</div>
+<div class="flex items-baseline justify-between pb-1">
+<span class="font-numeric-md text-numeric-md text-on-primary">88</span>
+<span class="font-label text-label text-ink-muted">HYP</span>
+</div>
+<div class="flex items-baseline justify-between pb-1">
+<span class="font-numeric-md text-numeric-md text-on-primary">87</span>
+<span class="font-label text-label text-ink-muted">DOT</span>
+</div>
+</div>
+<!-- Minimal Bottom PR Hairline Strip -->
+<div class="pt-space-sm border-t border-on-primary/15 flex items-center justify-between">
+<p class="font-body-sm text-body-sm text-ink-muted tabular-nums tracking-tight">
+              Squat 150 · Bench 110 · Deadlift 185 kg
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Airy Niveau & DOTS Card -->
+<section aria-label="Niveau et DOTS">
+<div class="bg-surface-card rounded-[20px] p-space-lg shadow-[0_4px_24px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex-1 space-y-space-xs">
+<div class="flex items-center justify-between sm:justify-start sm:gap-space-md">
+<span class="font-headline-sm text-headline-sm text-ink-primary tabular-nums">Niveau 24 → 25</span>
+</div>
+<!-- Smooth thin #FF5A1F progress bar -->
+<div class="w-full h-1.5 bg-surface-pill rounded-full overflow-hidden">
+<div class="h-full bg-accent-action rounded-full transition-all duration-500" style="width: 88.9%;"></div>
+</div>
+<p class="font-body-sm text-body-sm text-ink-secondary tabular-nums">12 450 / 14 000 XP</p>
+</div>
+<div class="shrink-0">
+<span class="inline-flex items-center px-space-md py-space-xs rounded-full bg-semantic-feel-soft text-semantic-feel font-label text-label font-semibold tabular-nums">
+            384,2 DOTS
+          </span>
+</div>
+</div>
+</section>
+<!-- 4. Spacious Arbre de Compétences Card -->
+<section aria-label="Arbre de compétences">
+<div class="bg-surface-card rounded-[24px] p-space-lg shadow-[0_4px_24px_rgba(0,0,0,0.04)] space-y-space-lg">
+<!-- Header & Filter Pills -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-ink-primary">Arbre de compétences</h2>
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 sm:pb-0" id="skill-filters">
+<button class="filter-pill px-space-sm py-1.5 rounded-full bg-primary-container text-on-primary font-label text-label transition-all duration-200 active:scale-95" data-filter="all" type="button">Tous</button>
+<button class="filter-pill px-space-sm py-1.5 rounded-full bg-surface-pill text-ink-secondary hover:text-ink-primary font-label text-label transition-all duration-200 active:scale-95" data-filter="dos" type="button">Dos</button>
+<button class="filter-pill px-space-sm py-1.5 rounded-full bg-surface-pill text-ink-secondary hover:text-ink-primary font-label text-label transition-all duration-200 active:scale-95" data-filter="pecs" type="button">Pecs</button>
+<button class="filter-pill px-space-sm py-1.5 rounded-full bg-surface-pill text-ink-secondary hover:text-ink-primary font-label text-label transition-all duration-200 active:scale-95" data-filter="jambes" type="button">Jambes</button>
+</div>
+</div>
+<!-- Skill Nodes Timeline -->
+<div class="relative pl-space-lg space-y-space-lg">
+<!-- Delicate 1.5px #E5E5EA vertical line -->
+<div class="absolute left-[11px] top-3 bottom-3 w-[1.5px] bg-border-hairline"></div>
+<!-- Node 1: Dos -->
+<div class="skill-node relative flex items-center justify-between gap-space-md" data-category="dos">
+<div class="flex items-center gap-space-md pl-3">
+<div class="absolute -left-space-lg w-6 h-6 rounded-full bg-semantic-align-soft text-semantic-align flex items-center justify-center ring-4 ring-surface-card">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-medium text-ink-primary">Dos · Diamant (Nv. 10)</p>
+</div>
+</div>
+<span class="shrink-0 px-space-sm py-1 rounded-full bg-semantic-align-soft text-semantic-align font-label text-label font-semibold">
+              Diamant
+            </span>
+</div>
+<!-- Node 2: Pectoraux -->
+<div class="skill-node relative flex items-center justify-between gap-space-md" data-category="pecs">
+<div class="flex items-center gap-space-md pl-3">
+<div class="absolute -left-space-lg w-6 h-6 rounded-full bg-semantic-strain-soft text-semantic-strain flex items-center justify-center ring-4 ring-surface-card">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-medium text-ink-primary">Pectoraux · Or (Nv. 8)</p>
+</div>
+</div>
+<span class="shrink-0 px-space-sm py-1 rounded-full bg-semantic-strain-soft text-semantic-strain font-label text-label font-semibold">
+              Or
+            </span>
+</div>
+<!-- Node 3: Jambes -->
+<div class="skill-node relative flex flex-col gap-space-xs" data-category="jambes">
+<div class="flex items-center justify-between gap-space-md pl-3">
+<div class="flex items-center gap-space-md pl-3">
+<div class="absolute -left-space-lg w-6 h-6 rounded-full bg-accent-action-soft text-accent-action flex items-center justify-center ring-4 ring-surface-card">
+<span class="w-2 h-2 rounded-full bg-accent-action"></span>
+</div>
+<p class="font-body-md text-body-md font-medium text-ink-primary tabular-nums">Jambes · 72%</p>
+</div>
+<span class="font-body-sm text-body-sm text-ink-secondary tabular-nums">Objectif Squat 160 kg</span>
+</div>
+<div class="w-full h-1.5 bg-surface-pill rounded-full overflow-hidden">
+<div class="h-full bg-accent-action rounded-full transition-all duration-500" style="width: 72%;"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 5. Floating Sleek Translucent iOS-Style Bottom Navigation Bar (Mobile) -->
+<nav aria-label="Navigation principale" class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-xs py-space-xs bg-surface-card/85 backdrop-blur-xl rounded-t-3xl shadow-sm">
+<a class="flex flex-col items-center justify-center text-ink-secondary px-space-sm py-space-xs hover:bg-surface-pill/60 hover:text-ink-primary active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="font-label text-label mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-secondary px-space-sm py-space-xs hover:bg-surface-pill/60 hover:text-ink-primary active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">fitness_center</span>
+<span class="font-label text-label mt-0.5">Séance</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-secondary px-space-sm py-space-xs hover:bg-surface-pill/60 hover:text-ink-primary active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">restaurant</span>
+<span class="font-label text-label mt-0.5">Nutrition</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-secondary px-space-sm py-space-xs hover:bg-surface-pill/60 hover:text-ink-primary active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">view_in_ar</span>
+<span class="font-label text-label mt-0.5">Studio 3D</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-surface-pill text-ink-primary rounded-full px-space-sm py-space-xs active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-label text-label font-semibold mt-0.5">Profil</span>
+</a>
+</nav>
+<script>
+    const filterButtons = document.querySelectorAll('.filter-pill');
+    const skillNodes = document.querySelectorAll('.skill-node');
+
+    filterButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const filter = button.getAttribute('data-filter');
+
+        filterButtons.forEach(btn => {
+          btn.classList.remove('bg-primary-container', 'text-on-primary');
+          btn.classList.add('bg-surface-pill', 'text-ink-secondary');
+        });
+        button.classList.remove('bg-surface-pill', 'text-ink-secondary');
+        button.classList.add('bg-primary-container', 'text-on-primary');
+
+        skillNodes.forEach(node => {
+          if (filter === 'all' || node.getAttribute('data-category') === filter) {
+            node.classList.remove('hidden');
+          } else {
+            node.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
+</body></html>

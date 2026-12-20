@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>App_Muscu — APPLE KINETIC</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#fdf8f8",
+            "surface-container-high": "#ebe7e7",
+            "surface-card": "#FFFFFF",
+            "secondary-container": "#e0dfe4",
+            "surface-pill": "#F2F2F7",
+            "inverse-surface": "#313030",
+            "tertiary-container": "#211c1b",
+            "surface-tint": "#5f5e60",
+            "inverse-primary": "#c8c6c8",
+            "ink-muted": "#AEAEB2",
+            "border-hairline": "#E5E5EA",
+            "surface-container": "#f1edec",
+            "outline": "#77767b",
+            "surface-variant": "#e5e2e1",
+            "on-tertiary-container": "#8c8382",
+            "tertiary-fixed-dim": "#cec4c2",
+            "on-tertiary-fixed": "#1f1a19",
+            "cta-primary": "#1D1D1F",
+            "primary": "#030304",
+            "canvas": "#F5F5F7",
+            "semantic-avoid": "#FF3B30",
+            "on-error-container": "#93000a",
+            "surface-studio": "#EFEFF4",
+            "on-cta-primary": "#FFFFFF",
+            "background": "#fdf8f8",
+            "surface-container-low": "#f7f3f2",
+            "secondary-fixed": "#e3e2e7",
+            "on-primary-fixed-variant": "#474649",
+            "inverse-on-surface": "#f4f0ef",
+            "semantic-align": "#0071E3",
+            "on-secondary-fixed": "#1a1b1f",
+            "ink-primary": "#1D1D1F",
+            "on-background": "#1c1b1b",
+            "semantic-strain-soft": "#FFF5E6",
+            "on-primary-container": "#868587",
+            "primary-container": "#1d1d1f",
+            "tertiary-fixed": "#ebe0de",
+            "accent-action-soft": "#FFF1EC",
+            "ink-secondary": "#6E6E73",
+            "on-secondary-container": "#626267",
+            "surface": "#fdf8f8",
+            "on-surface": "#1c1b1b",
+            "semantic-avoid-soft": "#FFECEB",
+            "semantic-strain": "#FF9500",
+            "primary-fixed-dim": "#c8c6c8",
+            "semantic-feel": "#34C759",
+            "primary-fixed": "#e4e2e4",
+            "error": "#ba1a1a",
+            "surface-dim": "#ddd9d9",
+            "on-secondary": "#ffffff",
+            "outline-variant": "#c7c6ca",
+            "secondary-fixed-dim": "#c7c6cb",
+            "on-primary-fixed": "#1b1b1d",
+            "accent-action": "#FF5A1F",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#4c4544",
+            "semantic-align-soft": "#EBF4FF",
+            "on-error": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#46464b",
+            "on-surface-variant": "#46464a",
+            "on-primary": "#ffffff",
+            "tertiary": "#040302",
+            "semantic-feel-soft": "#EAF9EE",
+            "surface-container-highest": "#e5e2e1",
+            "secondary": "#5e5e63",
+            "surface-container-lowest": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "16px",
+            "margin": "20px",
+            "space-lg": "24px",
+            "space-xl": "32px",
+            "space-sm": "12px",
+            "gutter": "16px",
+            "space-xs": "8px"
+          },
+          "fontFamily": {
+            "headline-md": ["Plus Jakarta Sans"],
+            "numeric-md": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "numeric-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "1.15", "fontWeight": "600" }],
+            "numeric-md": ["18px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "body-lg": ["17px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "1.12", "fontWeight": "700" }],
+            "label": ["12px", { "lineHeight": "1.3", "fontWeight": "500" }],
+            "body-md": ["15px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "1.4", "fontWeight": "400" }],
+            "numeric-lg": ["28px", { "lineHeight": "1.2", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .whisper-shadow {
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-ink-primary min-h-screen pb-[104px] selection:bg-accent-action-soft selection:text-accent-action">
+<main class="max-w-md mx-auto px-margin pt-space-xl flex flex-col gap-space-lg">
+<header class="flex items-center justify-between pt-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-ink-primary tracking-tight">Bonjour Yanis</h1>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-1 bg-accent-action-soft text-accent-action px-space-sm py-1.5 rounded-full">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label text-label font-semibold tabular-nums">14j</span>
+</div>
+<img class="w-10 h-10 rounded-full object-cover whisper-shadow" data-alt="Minimalist studio portrait of a young athletic man in his late twenties with short dark hair, wearing a clean heather gray athletic crewneck, soft natural daylight against a pure off-white background, calm confident expression, Apple fitness aesthetic, crisp high-key lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoyg4ll_m-3jyF0RN_ekxv-6Ae6IYLiAQAr6Pl_52ZxviP4KnHvesI71WPO_7vGKS7J1meUn0UoMN9H4BckX0c0lJpqB05hRGyX8KGNzmFZJ9bKOU_kR0lIDH_W9bZBeRYa9qnEj0Zc_Yt_T4iyOU_6g1V31K3gUtraRJyycc1PiN78Tc5IjLZiSUgv1DL6zHQCGWAyKE936EeGckA4FZohC_W2aygd9myzYyGm8n44hS06d1WdXzaUXpyhCj6_3I"/>
+</div>
+</header>
+<button class="w-full h-[56px] bg-surface-card rounded-[18px] whisper-shadow px-space-md flex items-center justify-between active:scale-[0.98] transition-transform duration-200 text-left" type="button">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-accent-action-soft flex items-center justify-center text-accent-action">
+<span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-semibold text-ink-primary leading-tight">Accès Basic-Fit</span>
+<span class="font-body-sm text-body-sm text-ink-secondary leading-tight">Badge QR · République</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-ink-muted text-[20px]">chevron_right</span>
+</button>
+<section aria-label="Calendrier de la semaine" class="flex items-center justify-between px-1 py-space-xs">
+<div class="flex flex-col items-center gap-1.5 py-2 px-2">
+<span class="font-label text-label text-ink-muted">Lun</span>
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">14</span>
+<span class="w-1.5 h-1.5 rounded-full bg-semantic-feel"></span>
+</div>
+<div class="flex flex-col items-center gap-1.5 py-2 px-2">
+<span class="font-label text-label text-ink-muted">Mar</span>
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">15</span>
+<span class="w-1.5 h-1.5 rounded-full bg-semantic-feel"></span>
+</div>
+<div class="flex flex-col items-center gap-1.5 py-2 px-2">
+<span class="font-label text-label text-ink-muted">Mer</span>
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">16</span>
+<span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+</div>
+<div class="flex flex-col items-center gap-1.5 py-2 px-2">
+<span class="font-label text-label text-ink-muted">Jeu</span>
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">17</span>
+<span class="w-1.5 h-1.5 rounded-full bg-semantic-feel"></span>
+</div>
+<div class="flex flex-col items-center gap-1.5 py-2 px-2">
+<span class="font-label text-label text-ink-muted">Ven</span>
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">18</span>
+<span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+</div>
+<div class="flex flex-col items-center gap-1.5 py-2 px-2">
+<span class="font-label text-label text-ink-muted">Sam</span>
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">19</span>
+<span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+</div>
+<div class="flex flex-col items-center gap-1.5 py-2.5 px-3 rounded-full bg-ink-primary text-on-cta-primary whisper-shadow">
+<span class="font-label text-label text-on-cta-primary/80">Dim</span>
+<span class="font-numeric-md text-numeric-md text-on-cta-primary tabular-nums">20</span>
+<span class="w-1.5 h-1.5 rounded-full bg-accent-action"></span>
+</div>
+</section>
+<section class="bg-surface-card rounded-[24px] p-space-lg whisper-shadow flex flex-col gap-space-lg">
+<div class="flex flex-col items-start gap-space-sm">
+<span class="inline-flex items-center px-space-sm py-1 rounded-full bg-accent-action-soft text-accent-action font-label text-label font-semibold">
+          Aujourd'hui · Push A
+        </span>
+<div class="flex flex-col gap-1">
+<h2 class="font-headline-md text-headline-md text-ink-primary">Pectoraux &amp; Triceps</h2>
+<p class="font-body-md text-body-md text-ink-secondary tabular-nums">55 min · 6 exercices</p>
+</div>
+</div>
+<button class="w-full h-[54px] rounded-full bg-cta-primary text-on-cta-primary flex items-center justify-center gap-2 font-body-md text-body-md font-semibold active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span>Démarrer la séance</span>
+</button>
+</section>
+<section class="grid grid-cols-2 gap-gutter">
+<div class="bg-surface-card rounded-[22px] p-space-md whisper-shadow flex flex-col items-start justify-between gap-space-md">
+<span class="font-body-md text-body-md font-semibold text-ink-primary">Nutrition</span>
+<div class="flex items-center gap-space-sm">
+<div class="relative w-12 h-12 flex items-center justify-center">
+<svg class="w-12 h-12 -rotate-90" viewbox="0 0 48 48">
+<circle class="text-surface-pill" cx="24" cy="24" fill="none" r="20" stroke="currentColor" stroke-width="3.5"></circle>
+<circle class="text-semantic-feel" cx="24" cy="24" fill="none" r="20" stroke="currentColor" stroke-dasharray="125.6" stroke-dashoffset="28" stroke-linecap="round" stroke-width="3.5"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">2 420</span>
+<span class="font-label text-label text-ink-secondary">kcal</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-card rounded-[22px] p-space-md whisper-shadow flex flex-col items-start justify-between gap-space-md">
+<span class="font-body-md text-body-md font-semibold text-ink-primary">Récupération</span>
+<div class="flex items-center gap-space-sm">
+<div class="relative w-12 h-12 flex items-center justify-center">
+<svg class="w-12 h-12 -rotate-90" viewbox="0 0 48 48">
+<circle class="text-surface-pill" cx="24" cy="24" fill="none" r="20" stroke="currentColor" stroke-width="3.5"></circle>
+<circle class="text-semantic-align" cx="24" cy="24" fill="none" r="20" stroke="currentColor" stroke-dasharray="125.6" stroke-dashoffset="15" stroke-linecap="round" stroke-width="3.5"></circle>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums">88%</span>
+<span class="font-label text-label text-ink-secondary">Prêt</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-xs py-space-xs bg-surface-card/85 backdrop-blur-xl rounded-t-3xl shadow-sm md:hidden">
+<a class="flex flex-col items-center justify-center bg-surface-pill text-ink-primary rounded-full px-space-sm py-space-xs active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label text-label mt-0.5">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-muted hover:bg-surface-pill/60 hover:text-ink-primary rounded-full px-space-sm py-space-xs active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">fitness_center</span>
+<span class="font-label text-label mt-0.5">Séance</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-muted hover:bg-surface-pill/60 hover:text-ink-primary rounded-full px-space-sm py-space-xs active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">restaurant</span>
+<span class="font-label text-label mt-0.5">Nutrition</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-muted hover:bg-surface-pill/60 hover:text-ink-primary rounded-full px-space-sm py-space-xs active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">view_in_ar</span>
+<span class="font-label text-label mt-0.5">Studio 3D</span>
+</a>
+<a class="flex flex-col items-center justify-center text-ink-muted hover:bg-surface-pill/60 hover:text-ink-primary rounded-full px-space-sm py-space-xs active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="font-label text-label mt-0.5">Profil</span>
+</a>
+</nav>
+</body></html>

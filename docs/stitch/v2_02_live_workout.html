@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>App_Muscu — APPLE KINETIC</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#1a1b1f",
+            "primary-container": "#1d1d1f",
+            "ink-primary": "#1D1D1F",
+            "surface-container-high": "#ebe7e7",
+            "accent-action-soft": "#FFF1EC",
+            "on-tertiary-fixed-variant": "#4c4544",
+            "tertiary-container": "#211c1b",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#8c8382",
+            "inverse-on-surface": "#f4f0ef",
+            "semantic-feel": "#34C759",
+            "surface-container-highest": "#e5e2e1",
+            "primary": "#030304",
+            "semantic-align": "#0071E3",
+            "semantic-avoid": "#FF3B30",
+            "ink-secondary": "#6E6E73",
+            "on-background": "#1c1b1b",
+            "semantic-align-soft": "#EBF4FF",
+            "ink-muted": "#AEAEB2",
+            "on-secondary": "#ffffff",
+            "outline": "#77767b",
+            "inverse-primary": "#c8c6c8",
+            "surface-variant": "#e5e2e1",
+            "semantic-strain-soft": "#FFF5E6",
+            "cta-primary": "#1D1D1F",
+            "surface-card": "#FFFFFF",
+            "surface-pill": "#F2F2F7",
+            "on-secondary-container": "#626267",
+            "surface-container": "#f1edec",
+            "on-secondary-fixed-variant": "#46464b",
+            "on-tertiary-fixed": "#1f1a19",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#e3e2e7",
+            "surface-bright": "#fdf8f8",
+            "inverse-surface": "#313030",
+            "on-error": "#ffffff",
+            "border-hairline": "#E5E5EA",
+            "on-surface-variant": "#46464a",
+            "tertiary-fixed-dim": "#cec4c2",
+            "semantic-feel-soft": "#EAF9EE",
+            "semantic-avoid-soft": "#FFECEB",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed-dim": "#c7c6cb",
+            "tertiary": "#040302",
+            "on-primary": "#ffffff",
+            "surface-container-low": "#f7f3f2",
+            "on-cta-primary": "#FFFFFF",
+            "secondary-container": "#e0dfe4",
+            "on-surface": "#1c1b1b",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#868587",
+            "accent-action": "#FF5A1F",
+            "secondary": "#5e5e63",
+            "surface-studio": "#EFEFF4",
+            "canvas": "#F5F5F7",
+            "on-primary-fixed-variant": "#474649",
+            "tertiary-fixed": "#ebe0de",
+            "on-primary-fixed": "#1b1b1d",
+            "surface-tint": "#5f5e60",
+            "surface": "#fdf8f8",
+            "background": "#fdf8f8",
+            "outline-variant": "#c7c6ca",
+            "primary-fixed": "#e4e2e4",
+            "primary-fixed-dim": "#c8c6c8",
+            "semantic-strain": "#FF9500",
+            "on-error-container": "#93000a",
+            "surface-dim": "#ddd9d9"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "8px",
+            "margin": "20px",
+            "space-sm": "12px",
+            "space-md": "16px",
+            "space-xl": "32px",
+            "space-lg": "24px",
+            "gutter": "16px"
+          },
+          "fontFamily": {
+            "headline-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "numeric-md": ["Inter", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "numeric-lg": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"],
+            "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "numeric-md": ["18px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "body-lg": ["17px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "1.12", "fontWeight": "700" }],
+            "numeric-lg": ["28px", { "lineHeight": "1.2", "fontWeight": "600" }],
+            "label": ["12px", { "lineHeight": "1.3", "fontWeight": "500" }],
+            "body-md": ["15px", { "lineHeight": "1.5", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "1.15", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "1.4", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .whisper-shadow {
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+    }
+    .dock-shadow {
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.05);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink-primary min-h-screen flex justify-center">
+<div class="w-full max-w-[430px] min-h-screen flex flex-col relative pb-[168px]">
+<!-- 1. Minimal Top Bar -->
+<header class="flex items-center justify-between px-margin pt-space-md pb-space-sm sticky top-0 z-30 bg-canvas/85 backdrop-blur-md">
+<button aria-label="Retour" class="w-10 h-10 rounded-full bg-surface-card whisper-shadow flex items-center justify-center text-ink-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">arrow_back_ios_new</span>
+</button>
+<span class="font-body-sm text-body-sm font-medium text-ink-secondary tracking-tight">
+        Push A · 1/6
+      </span>
+<div class="h-9 px-space-sm rounded-full bg-surface-card whisper-shadow flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-action"></span>
+<span class="font-body-sm text-body-sm font-semibold text-ink-primary tabular-nums" id="workout-timer">28:14</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="px-margin flex flex-col mt-space-xs gap-space-sm">
+<!-- 2. Heading & Coaching Pill -->
+<section class="flex flex-col items-start gap-space-xs">
+<h1 class="font-headline-md text-headline-md text-ink-primary tracking-tight">
+          Développé Couché Barre
+        </h1>
+<div class="inline-flex items-center gap-1.5 px-space-sm py-1.5 rounded-full bg-accent-action-soft text-accent-action">
+<span class="material-symbols-outlined text-[15px]">auto_awesome</span>
+<span class="font-label text-label font-medium">
+            Suggestion : +2,5 kg aujourd'hui (82,5 kg × 8)
+          </span>
+</div>
+</section>
+<!-- 3. Spacious Uncluttered Set List Card -->
+<section class="bg-surface-card rounded-[24px] whisper-shadow px-space-md py-space-xs">
+<div class="divide-y divide-surface-pill" id="set-list">
+<!-- Série 1 (Completed) -->
+<div class="set-row min-h-[56px] flex items-center justify-between py-2" data-completed="true" data-set="1">
+<div class="flex items-center gap-space-md">
+<span class="w-5 text-center font-body-md text-body-md font-medium text-ink-muted tabular-nums">1</span>
+<span class="font-body-sm text-body-sm text-ink-muted tabular-nums w-11">80×8</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-3 py-1.5 rounded-full bg-surface-pill font-body-sm text-body-sm font-medium text-ink-secondary tabular-nums">82,5 kg</span>
+<span class="px-3 py-1.5 rounded-full bg-surface-pill font-body-sm text-body-sm font-medium text-ink-secondary tabular-nums">8</span>
+</div>
+<button aria-label="Série 1 validée" class="set-toggle w-9 h-9 rounded-full bg-semantic-feel text-on-primary flex items-center justify-center active:scale-90 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</button>
+</div>
+<!-- Série 2 (Completed) -->
+<div class="set-row min-h-[56px] flex items-center justify-between py-2" data-completed="true" data-set="2">
+<div class="flex items-center gap-space-md">
+<span class="w-5 text-center font-body-md text-body-md font-medium text-ink-muted tabular-nums">2</span>
+<span class="font-body-sm text-body-sm text-ink-muted tabular-nums w-11">80×8</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-3 py-1.5 rounded-full bg-surface-pill font-body-sm text-body-sm font-medium text-ink-secondary tabular-nums">82,5 kg</span>
+<span class="px-3 py-1.5 rounded-full bg-surface-pill font-body-sm text-body-sm font-medium text-ink-secondary tabular-nums">8</span>
+</div>
+<button aria-label="Série 2 validée" class="set-toggle w-9 h-9 rounded-full bg-semantic-feel text-on-primary flex items-center justify-center active:scale-90 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</button>
+</div>
+<!-- Série 3 (ACTIVE) -->
+<div class="set-row min-h-[56px] flex items-center justify-between py-2" data-completed="false" data-set="3">
+<div class="flex items-center gap-space-md">
+<span class="w-5 text-center font-body-md text-body-md font-bold text-ink-primary tabular-nums">3</span>
+<span class="font-body-sm text-body-sm text-ink-secondary tabular-nums w-11">80×7</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="px-3 py-1.5 rounded-full bg-surface-card border border-ink-primary font-body-sm text-body-sm font-semibold text-ink-primary tabular-nums" id="active-weight-pill">82,5 kg</span>
+<span class="px-3 py-1.5 rounded-full bg-surface-card border border-ink-primary font-body-sm text-body-sm font-semibold text-ink-primary tabular-nums">8</span>
+</div>
+<button aria-label="Valider la série 3" class="set-toggle w-9 h-9 rounded-full bg-surface-card border-[1.5px] border-ink-primary text-transparent flex items-center justify-center active:scale-90 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</button>
+</div>
+</div>
+<!-- Add Set Link -->
+<div class="pt-2 pb-2 flex justify-center border-t border-surface-pill">
+<button class="font-body-sm text-body-sm font-medium text-ink-secondary hover:text-ink-primary py-1.5 px-3 rounded-full active:scale-95 transition-all" id="add-set-btn" type="button">
+            + Ajouter une série
+          </button>
+</div>
+</section>
+<!-- 4. Sleek Minimalist Plate Loader Card -->
+<section class="bg-surface-card rounded-[22px] whisper-shadow p-space-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-md font-medium text-ink-secondary">Charge de la barre</span>
+<span class="font-numeric-md text-numeric-md text-ink-primary tabular-nums" id="barbell-total">82,5 kg</span>
+</div>
+<!-- Horizontal Olympic Barbell SVG Illustration -->
+<div class="w-full py-2 flex items-center justify-center">
+<svg aria-label="Illustration de la barre olympique chargée" class="w-full h-[76px]" fill="none" viewbox="0 0 340 84" xmlns="http://www.w3.org/2000/svg">
+<!-- Barbell Shaft -->
+<rect fill="#E5E5EA" height="6" rx="3" width="308" x="16" y="39"></rect>
+<!-- Center Knurling Subtle Mark -->
+<rect fill="#D1D1D6" height="6" width="40" x="150" y="39"></rect>
+<!-- Inner Collars -->
+<rect fill="#AEAEB2" height="18" rx="2" width="6" x="86" y="33"></rect>
+<rect fill="#AEAEB2" height="18" rx="2" width="6" x="248" y="33"></rect>
+<!-- Left Plates (Symmetric) -->
+<!-- 20 kg (#0071E3) -->
+<rect fill="#0071E3" height="64" rx="5" width="18" x="66" y="10"></rect>
+<text fill="#FFFFFF" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" text-anchor="middle" x="75" y="45">20</text>
+<!-- 10 kg (#34C759) -->
+<rect fill="#34C759" height="48" rx="4.5" width="15" x="49" y="18"></rect>
+<text fill="#FFFFFF" font-family="Inter, sans-serif" font-size="8" font-weight="700" text-anchor="middle" x="56.5" y="45">10</text>
+<!-- 1.25 kg (#AEAEB2) -->
+<rect fill="#AEAEB2" height="28" rx="3.5" width="10" x="37" y="28"></rect>
+<text fill="#FFFFFF" font-family="Inter, sans-serif" font-size="6.5" font-weight="700" text-anchor="middle" x="42" y="44.5">1.25</text>
+<!-- Right Plates (Symmetric) -->
+<!-- 20 kg (#0071E3) -->
+<rect fill="#0071E3" height="64" rx="5" width="18" x="256" y="10"></rect>
+<text fill="#FFFFFF" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" text-anchor="middle" x="265" y="45">20</text>
+<!-- 10 kg (#34C759) -->
+<rect fill="#34C759" height="48" rx="4.5" width="15" x="276" y="18"></rect>
+<text fill="#FFFFFF" font-family="Inter, sans-serif" font-size="8" font-weight="700" text-anchor="middle" x="283.5" y="45">10</text>
+<!-- 1.25 kg (#AEAEB2) -->
+<rect fill="#AEAEB2" height="28" rx="3.5" width="10" x="293" y="28"></rect>
+<text fill="#FFFFFF" font-family="Inter, sans-serif" font-size="6.5" font-weight="700" text-anchor="middle" x="298" y="44.5">1.25</text>
+</svg>
+</div>
+<!-- Caption & Steppers -->
+<div class="flex items-center justify-between gap-space-xs">
+<span class="font-label text-label text-ink-secondary" id="per-side-label">
+            Par côté : 20 + 10 + 1,25 kg
+          </span>
+<div class="flex items-center gap-space-xs">
+<button class="px-3 py-1.5 rounded-full bg-surface-pill font-label text-label font-semibold text-ink-primary active:scale-95 transition-transform" id="weight-minus" type="button">
+              -2,5 kg
+            </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-pill font-label text-label font-semibold text-ink-primary active:scale-95 transition-transform" id="weight-plus" type="button">
+              +2,5 kg
+            </button>
+</div>
+</div>
+</section>
+<section aria-label="Assistant IA Séance" class="bg-surface-card rounded-[22px] whisper-shadow p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-pill font-label text-label font-medium text-ink-primary active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[15px]">swap_horiz</span>
+<span>Machine prise</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-pill font-label text-label font-medium text-ink-primary active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[15px]">healing</span>
+<span>Gêne / Douleur</span>
+</button>
+</div>
+<div class="flex items-center h-[46px] rounded-full bg-surface-pill pl-4 pr-1.5 gap-2">
+<input class="w-full bg-transparent border-0 p-0 focus:ring-0 font-body-sm text-body-sm text-ink-primary placeholder:text-ink-muted" placeholder="Ex : banc pris ou gêne épaule..." type="text"/>
+<button aria-label="Envoyer" class="w-9 h-9 shrink-0 rounded-full bg-cta-primary text-on-cta-primary flex items-center justify-center active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+</button>
+</div>
+</section></main>
+<!-- 5. Airy Bottom Thumb-Zone Dock -->
+<div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-surface-card rounded-t-[28px] dock-shadow px-margin pt-space-md pb-space-lg z-40 flex flex-col gap-space-sm">
+<!-- Rest Timer Row -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<!-- Minimal Circular Timer Ring -->
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-11 h-11 -rotate-90" viewbox="0 0 44 44">
+<circle cx="22" cy="22" fill="none" r="19" stroke="#F2F2F7" stroke-width="3"></circle>
+<circle cx="22" cy="22" fill="none" id="rest-ring" r="19" stroke="#FF5A1F" stroke-dasharray="119.38" stroke-dashoffset="35" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+<span class="absolute font-label text-label font-semibold text-ink-primary tabular-nums" id="rest-timer">01:24</span>
+</div>
+<span class="font-body-sm text-body-sm font-medium text-ink-secondary">Repos</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-3 py-1.5 rounded-full bg-surface-pill font-label text-label font-semibold text-ink-primary active:scale-95 transition-transform" id="rest-minus" type="button">
+            -15s
+          </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-pill font-label text-label font-semibold text-ink-primary active:scale-95 transition-transform" id="rest-plus" type="button">
+            +15s
+          </button>
+<button class="px-2 py-1.5 font-label text-label font-medium text-ink-secondary hover:text-ink-primary active:scale-95 transition-all" id="rest-skip" type="button">
+            Passer
+          </button>
+</div>
+</div>
+<!-- Primary CTA Pill -->
+<button class="w-full h-[54px] rounded-full bg-cta-primary text-on-cta-primary font-body-lg text-body-lg font-semibold flex items-center justify-center active:scale-[0.98] transition-transform duration-150" id="validate-cta" type="button">
+        Valider la série 3
+      </button>
+</div>
+</div>
+<script>
+    (function () {
+      let currentWeight = 82.5;
+      let restSeconds = 84; // 01:24
+      const totalRest = 120;
+      const circumference = 119.38;
+
+      const barbellTotalEl = document.getElementById('barbell-total');
+      const activeWeightPill = document.getElementById('active-weight-pill');
+      const restTimerEl = document.getElementById('rest-timer');
+      const restRingEl = document.getElementById('rest-ring');
+      const validateCta = document.getElementById('validate-cta');
+
+      function formatWeight(w) {
+        return w.toFixed(1).replace('.', ',').replace(',0', '') + ' kg';
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, sec);
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function updateRestUI() {
+        restTimerEl.textContent = formatTime(restSeconds);
+        const progress = Math.max(0, Math.min(1, restSeconds / totalRest));
+        restRingEl.style.strokeDashoffset = (circumference * (1 - progress)).toFixed(2);
+      }
+
+      document.getElementById('weight-minus').addEventListener('click', () => {
+        if (currentWeight > 20) {
+          currentWeight -= 2.5;
+          barbellTotalEl.textContent = formatWeight(currentWeight);
+          if (activeWeightPill) activeWeightPill.textContent = formatWeight(currentWeight);
+        }
+      });
+
+      document.getElementById('weight-plus').addEventListener('click', () => {
+        currentWeight += 2.5;
+        barbellTotalEl.textContent = formatWeight(currentWeight);
+        if (activeWeightPill) activeWeightPill.textContent = formatWeight(currentWeight);
+      });
+
+      document.getElementById('rest-minus').addEventListener('click', () => {
+        restSeconds = Math.max(0, restSeconds - 15);
+        updateRestUI();
+      });
+
+      document.getElementById('rest-plus').addEventListener('click', () => {
+        restSeconds = Math.min(totalRest, restSeconds + 15);
+        updateRestUI();
+      });
+
+      document.getElementById('rest-skip').addEventListener('click', () => {
+        restSeconds = 0;
+        updateRestUI();
+      });
+
+      validateCta.addEventListener('click', () => {
+        const activeRow = document.querySelector('.set-row[data-set="3"]');
+        if (activeRow) {
+          const btn = activeRow.querySelector('.set-toggle');
+          btn.classList.remove('bg-surface-card', 'border-[1.5px]', 'border-ink-primary', 'text-transparent');
+          btn.classList.add('bg-semantic-feel', 'text-on-primary');
+          btn.querySelector('span').style.fontVariationSettings = "'FILL' 1";
+          restSeconds = 90;
+          updateRestUI();
+        }
+      });
+    })();
+  </script>
+</body></html>

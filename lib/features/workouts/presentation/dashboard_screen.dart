@@ -1,0 +1,597 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../auth/data/auth_repository.dart';
+import '../application/live_workout_controller.dart';
+import '../data/workout_repository.dart';
+import '../domain/workout_models.dart';
+import 'program_editor_sheet.dart';
+
+/// Main Home / Dashboard screen faithful to `docs/stitch/v2_01_dashboard.png`.
+class DashboardScreen extends ConsumerStatefulWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  DateTime _selectedDate = DateTime.now();
+
+  List<DateTime> get _weekDays {
+    final now = DateTime.now();
+    final monday = now.subtract(Duration(days: now.weekday - 1));
+    return List.generate(7, (i) => monday.add(Duration(days: i)));
+  }
+
+  static const _shortDayNames = [
+    'Lun',
+    'Mar',
+    'Mer',
+    'Jeu',
+    'Ven',
+    'Sam',
+    'Dim',
+  ];
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  Future<void> _openBasicFitApp() async {
+    final uri = Uri.parse('basicfit://');
+    final fallbackWeb = Uri.parse('https://www.basic-fit.com/fr-fr/home');
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        final user = ref.read(authUserProvider).value;
+        if (ref.read(firebaseReadyProvider) && user != null) {
+          await ref
+              .read(authRepositoryProvider)
+              .incrementBasicFitVisit(user.uid);
+        }
+        return;
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text(
+              'Application Basic-Fit non détectée sur cet appareil.',
+            ),
+            action: SnackBarAction(
+              label: 'Site web',
+              textColor: AppColors.accentAction,
+              onPressed: () =>
+                  launchUrl(fallbackWeb, mode: LaunchMode.externalApplication),
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Impossible d\'ouvrir Basic-Fit pour le moment.'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _startOrResumeWorkout({
+    required ProgramDay day,
+    String? programId,
+    required bool hasDraft,
+  }) async {
+    final controller = ref.read(liveWorkoutControllerProvider.notifier);
+    if (hasDraft) {
+      await controller.resumeDraftIfAvailable();
+    } else {
+      await controller.startFromProgramDay(day: day, programId: programId);
+    }
+    if (mounted) {
+      await context.push('/workout/live');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final profile = ref.watch(currentProfileProvider).value;
+    final programs =
+        ref.watch(programsProvider).value ?? buildDefaultPrograms();
+    final recentWorkouts = ref.watch(recentWorkoutsProvider).value ?? const [];
+    final activeDraft = ref.watch(activeDraftProvider).value;
+    final stats = ref.watch(workoutStatsSummaryProvider).value;
+
+    final activeProgram = programs.firstWhere(
+      (p) => p.isActive,
+      orElse: () => programs.first,
+    );
+    final selectedWeekday = _selectedDate.weekday;
+    final daySession = activeProgram.days.firstWhere(
+      (d) => d.scheduledWeekdays.contains(selectedWeekday),
+      orElse: () => activeProgram.days.first,
+    );
+
+    final firstName = (profile?.displayName.trim().isNotEmpty ?? false)
+        ? profile!.displayName.trim().split(' ').first
+        : 'Athlète';
+    final streakDays = math.max(
+      profile?.streakDays ?? 0,
+      stats?.currentStreakDays ?? 0,
+    );
+
+    final completedDates = recentWorkouts
+        .map((w) => DateTime.tryParse(w.startedAt))
+        .whereType<DateTime>()
+        .toList();
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.screenX,
+          16,
+          AppTokens.screenX,
+          120,
+        ),
+        children: [
+          // Header: Greeting + Streak Pill + Avatar
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Bonjour $firstName',
+                  style: textTheme.headlineLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.accentActionSoft,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      color: AppColors.accentAction,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${streakDays}j',
+                      style: AppTypography.numeric(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.accentActionText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Semantics(
+                button: true,
+                label: 'Ouvrir le profil',
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => context.go('/profile'),
+                  child: SizedBox(
+                    width: AppTokens.minTouchTarget,
+                    height: AppTokens.minTouchTarget,
+                    child: Center(
+                      child: CircleAvatar(
+                        radius: 22,
+                        backgroundColor: AppColors.surfaceStudio,
+                        child: Text(
+                          firstName[0].toUpperCase(),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: AppColors.inkPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Basic-Fit Quick Access Pill (NO fake QR code)
+          Material(
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+              onTap: _openBasicFitApp,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+                  boxShadow: AppColors.cardShadow,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.accentActionSoft,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.open_in_new_rounded,
+                        color: AppColors.accentAction,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Accès Basic-Fit', style: textTheme.titleMedium),
+                          Text(
+                            'Ouvrir l\'app officielle',
+                            style: textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.inkMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Clickable Weekly Calendar Strip
+          Row(
+            children: [
+              for (final day in _weekDays)
+                Expanded(
+                  child: _CalendarDayItem(
+                    label: _shortDayNames[day.weekday - 1],
+                    dayNumber: day.day,
+                    isSelected: _isSameDay(day, _selectedDate),
+                    isCompleted: completedDates.any((d) => _isSameDay(d, day)),
+                    isPlanned: activeProgram.days.any(
+                      (pd) => pd.scheduledWeekdays.contains(day.weekday),
+                    ),
+                    onTap: () => setState(() => _selectedDate = day),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          // Today's Workout Card (matching v2_01_dashboard.png)
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+              boxShadow: AppColors.cardShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.accentActionSoft,
+                          borderRadius: BorderRadius.circular(
+                            AppTokens.radiusPill,
+                          ),
+                        ),
+                        child: Text(
+                          activeDraft != null
+                              ? 'En cours · ${activeDraft.programDayName}'
+                              : '${_isSameDay(_selectedDate, DateTime.now()) ? "Aujourd'hui" : _shortDayNames[_selectedDate.weekday - 1]} · ${daySession.name}',
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.accentActionText,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Créer ou modifier un programme',
+                      constraints: const BoxConstraints(
+                        minWidth: AppTokens.minTouchTarget,
+                        minHeight: AppTokens.minTouchTarget,
+                      ),
+                      icon: const Icon(
+                        Icons.tune_rounded,
+                        color: AppColors.inkSecondary,
+                        size: 20,
+                      ),
+                      onPressed: () {
+                        showModalBottomSheet<WorkoutProgram>(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (_) =>
+                              ProgramEditorSheet(existing: activeProgram),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(daySession.focusLabel, style: textTheme.headlineMedium),
+                const SizedBox(height: 6),
+                Text(
+                  '${daySession.estimatedMinutes} min · ${daySession.exercises.length} exercices · ${activeProgram.name}',
+                  style: textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 22),
+                ElevatedButton.icon(
+                  onPressed: () => _startOrResumeWorkout(
+                    day: daySession,
+                    programId: activeProgram.id,
+                    hasDraft: activeDraft != null,
+                  ),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                  label: Text(
+                    activeDraft != null
+                        ? 'Reprendre la séance'
+                        : 'Démarrer la séance',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Two Rings Row: Nutrition & Récupération
+          Row(
+            children: [
+              Expanded(
+                child: _SummaryRingCard(
+                  title: 'Nutrition',
+                  value: '2 420',
+                  subtitle: 'kcal',
+                  progress: 0.72,
+                  color: AppColors.semanticFeel,
+                  onTap: () => context.go('/nutrition'),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: _SummaryRingCard(
+                  title: 'Récupération',
+                  value: '88%',
+                  subtitle: 'Prêt',
+                  progress: 0.88,
+                  color: AppColors.semanticAlign,
+                  onTap: () => context.go('/studio3d'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CalendarDayItem extends StatelessWidget {
+  const _CalendarDayItem({
+    required this.label,
+    required this.dayNumber,
+    required this.isSelected,
+    required this.isCompleted,
+    required this.isPlanned,
+    required this.onTap,
+  });
+
+  final String label;
+  final int dayNumber;
+  final bool isSelected;
+  final bool isCompleted;
+  final bool isPlanned;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dotColor = isCompleted
+        ? AppColors.semanticFeel
+        : (isSelected && isPlanned
+              ? AppColors.accentAction
+              : Colors.transparent);
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '$label $dayNumber',
+      child: Material(
+        color: isSelected ? AppColors.inkPrimary : Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: 74,
+              minWidth: AppTokens.minTouchTarget,
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: isSelected ? Colors.white70 : AppColors.inkSecondary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '$dayNumber',
+                  style: AppTypography.numeric(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: isSelected ? Colors.white : AppColors.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryRingCard extends StatelessWidget {
+  const _SummaryRingCard({
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.progress,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String title;
+  final String value;
+  final String subtitle;
+  final double progress;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Material(
+      color: AppColors.surfaceCard,
+      borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+            boxShadow: AppColors.cardShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: textTheme.titleMedium),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  RepaintBoundary(
+                    child: SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: CustomPaint(
+                        painter: _RingPainter(progress: progress, color: color),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          value,
+                          style: AppTypography.numeric(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(subtitle, style: textTheme.bodySmall),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.progress, required this.color});
+
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.width / 2) - 4;
+    final track = Paint()
+      ..color = AppColors.surfacePill
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5;
+    final active = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 5;
+
+    canvas.drawCircle(center, radius, track);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      math.pi * 2 * progress.clamp(0.0, 1.0),
+      false,
+      active,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingPainter oldDelegate) {
+    return oldDelegate.progress != progress || oldDelegate.color != color;
+  }
+}
