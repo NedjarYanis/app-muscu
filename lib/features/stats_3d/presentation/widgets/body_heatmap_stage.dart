@@ -5,12 +5,12 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/engines/recovery_engine.dart';
 import '../../domain/models/muscle_group.dart';
+import '../studio_3d_bridge.dart';
+import 'studio_3d_glb_view.dart';
 
-/// Interactive 60 FPS anatomical Body Heatmap (`Face` / `Dos`) colored by the
-/// 48–72 h exponential fatigue engine.
-///
-/// Architected alongside `GlbSceneBridge` so future Blender/Colab `.glb` files
-/// with named materials (`muscle_chest`, `muscle_back`, ...) drop straight in.
+/// Interactive real 3D anatomical Body Heatmap (`Face` / `Dos` + free `360°`
+/// orbit + tap-to-select muscle via `materialFromPoint`) powered by Draco `.glb`
+/// (`anatomy_male.glb` / `anatomy_female.glb`) and live `muscle_*` 3DOM colors.
 class BodyHeatmapStage extends StatefulWidget {
   const BodyHeatmapStage({
     super.key,
@@ -30,7 +30,10 @@ class BodyHeatmapStage extends StatefulWidget {
 }
 
 class _BodyHeatmapStageState extends State<BodyHeatmapStage> {
+  static const String _viewerId = 'heatmapStudioViewer';
+
   bool _showBack = false;
+  int _orbitNonce = 0;
 
   static Color colorForState(MuscleRecoveryState state) => switch (state) {
     MuscleRecoveryState.ready => AppColors.semanticFeel,
@@ -44,6 +47,13 @@ class _BodyHeatmapStageState extends State<BodyHeatmapStage> {
     MuscleRecoveryState.fatigued => AppColors.semanticAvoidText,
   };
 
+  void _setView({required bool showBack}) {
+    setState(() {
+      _showBack = showBack;
+      _orbitNonce++;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final visibleMuscles = MuscleGroup.values
@@ -51,6 +61,19 @@ class _BodyHeatmapStageState extends State<BodyHeatmapStage> {
         .toList();
     final globalScore = widget.recovery.globalScorePercent.round();
     final globalColor = textColorForState(widget.recovery.globalState);
+    final assetPath = Studio3dModelRegistry.bodyGlbFor(
+      isFemale: widget.isFemale,
+    );
+    final materialScript = GlbSceneBridge.buildHeatmapMaterialScript(
+      viewerId: _viewerId,
+      recovery: widget.recovery,
+      selectedMuscle: widget.selectedMuscle,
+    );
+    final orbit = GlbSceneBridge.formatCameraOrbit(
+      thetaDeg: _showBack ? 180 : 0,
+      phiDeg: 80,
+      radiusPercent: 108,
+    );
 
     return Column(
       children: [
@@ -86,30 +109,17 @@ class _BodyHeatmapStageState extends State<BodyHeatmapStage> {
                 ),
               ),
               Positioned.fill(
-                child: RepaintBoundary(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return GestureDetector(
-                        onTapDown: (details) {
-                          final hit = _AnatomicalBodyPainter.hitTestMuscle(
-                            localPosition: details.localPosition,
-                            size: constraints.biggest,
-                            showBack: _showBack,
-                            isFemale: widget.isFemale,
-                          );
-                          if (hit != null) widget.onSelectMuscle(hit);
-                        },
-                        child: CustomPaint(
-                          painter: _AnatomicalBodyPainter(
-                            recovery: widget.recovery,
-                            showBack: _showBack,
-                            isFemale: widget.isFemale,
-                            selectedMuscle: widget.selectedMuscle,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                child: Studio3dGlbView(
+                  viewerId: _viewerId,
+                  assetPath: assetPath,
+                  materialScript: materialScript,
+                  cameraOrbit: orbit,
+                  cameraTarget: '0m 0.90m 0m',
+                  fieldOfView: '34deg',
+                  orbitNonce: _orbitNonce,
+                  onMuscleTapped: widget.onSelectMuscle,
+                  semanticLabel:
+                      'Corps humain 3D en récupération (${_showBack ? "Dos" : "Face"})',
                 ),
               ),
               // Top bar: Face / Dos toggle + Global Recovery Pill
@@ -133,12 +143,12 @@ class _BodyHeatmapStageState extends State<BodyHeatmapStage> {
                           _ViewToggleChip(
                             label: 'Face',
                             selected: !_showBack,
-                            onTap: () => setState(() => _showBack = false),
+                            onTap: () => _setView(showBack: false),
                           ),
                           _ViewToggleChip(
                             label: 'Dos',
                             selected: _showBack,
-                            onTap: () => setState(() => _showBack = true),
+                            onTap: () => _setView(showBack: true),
                           ),
                         ],
                       ),
@@ -181,40 +191,43 @@ class _BodyHeatmapStageState extends State<BodyHeatmapStage> {
                   ],
                 ),
               ),
-              // Legend + drop-in .glb ready caption
+              // Legend + real 3D badge
               Positioned(
                 left: 14,
                 right: 14,
                 bottom: 12,
-                child: Row(
-                  children: [
-                    const _LegendDot(
-                      color: AppColors.semanticFeel,
-                      label: 'Prêt',
-                    ),
-                    const SizedBox(width: 10),
-                    const _LegendDot(
-                      color: AppColors.semanticStrain,
-                      label: 'Modéré',
-                    ),
-                    const SizedBox(width: 10),
-                    const _LegendDot(
-                      color: AppColors.semanticAvoid,
-                      label: 'Fatigué',
-                    ),
-                    const Spacer(),
-                    Flexible(
-                      child: Text(
-                        'Vectoriel 60 FPS · Prêt .glb',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.inkMutedText,
-                          fontSize: 11,
+                child: IgnorePointer(
+                  child: Row(
+                    children: [
+                      const _LegendDot(
+                        color: AppColors.semanticFeel,
+                        label: 'Prêt',
+                      ),
+                      const SizedBox(width: 10),
+                      const _LegendDot(
+                        color: AppColors.semanticStrain,
+                        label: 'Modéré',
+                      ),
+                      const SizedBox(width: 10),
+                      const _LegendDot(
+                        color: AppColors.semanticAvoid,
+                        label: 'Fatigué',
+                      ),
+                      const Spacer(),
+                      Flexible(
+                        child: Text(
+                          '3D Temps Réel · .glb',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: AppColors.inkMutedText,
+                                fontSize: 11,
+                              ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -375,305 +388,5 @@ class _MusclePillButton extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _AnatomicalBodyPainter extends CustomPainter {
-  const _AnatomicalBodyPainter({
-    required this.recovery,
-    required this.showBack,
-    required this.isFemale,
-    required this.selectedMuscle,
-  });
-
-  final RecoveryOverview recovery;
-  final bool showBack;
-  final bool isFemale;
-  final MuscleGroup selectedMuscle;
-
-  static List<(MuscleGroup, Rect)> _regions(
-    Size size, {
-    required bool showBack,
-    required bool isFemale,
-  }) {
-    final cx = size.width / 2;
-    final sw = isFemale ? 42.0 : 50.0;
-    final hw = isFemale ? 38.0 : 34.0;
-    if (!showBack) {
-      return [
-        // Shoulders (L/R)
-        (
-          MuscleGroup.shoulders,
-          Rect.fromCenter(center: Offset(cx - sw, 118), width: 28, height: 34),
-        ),
-        (
-          MuscleGroup.shoulders,
-          Rect.fromCenter(center: Offset(cx + sw, 118), width: 28, height: 34),
-        ),
-        // Chest
-        (
-          MuscleGroup.chest,
-          Rect.fromCenter(center: Offset(cx, 128), width: sw * 1.4, height: 36),
-        ),
-        // Abs
-        (
-          MuscleGroup.abs,
-          Rect.fromCenter(center: Offset(cx, 174), width: 42, height: 48),
-        ),
-        // Biceps
-        (
-          MuscleGroup.biceps,
-          Rect.fromCenter(
-            center: Offset(cx - sw - 12, 158),
-            width: 22,
-            height: 40,
-          ),
-        ),
-        (
-          MuscleGroup.biceps,
-          Rect.fromCenter(
-            center: Offset(cx + sw + 12, 158),
-            width: 22,
-            height: 40,
-          ),
-        ),
-        // Forearms
-        (
-          MuscleGroup.forearms,
-          Rect.fromCenter(
-            center: Offset(cx - sw - 18, 202),
-            width: 18,
-            height: 42,
-          ),
-        ),
-        (
-          MuscleGroup.forearms,
-          Rect.fromCenter(
-            center: Offset(cx + sw + 18, 202),
-            width: 18,
-            height: 42,
-          ),
-        ),
-        // Quads
-        (
-          MuscleGroup.quads,
-          Rect.fromCenter(
-            center: Offset(cx - hw * 0.56, 248),
-            width: 30,
-            height: 68,
-          ),
-        ),
-        (
-          MuscleGroup.quads,
-          Rect.fromCenter(
-            center: Offset(cx + hw * 0.56, 248),
-            width: 30,
-            height: 68,
-          ),
-        ),
-        // Calves
-        (
-          MuscleGroup.calves,
-          Rect.fromCenter(
-            center: Offset(cx - hw * 0.56, 316),
-            width: 20,
-            height: 46,
-          ),
-        ),
-        (
-          MuscleGroup.calves,
-          Rect.fromCenter(
-            center: Offset(cx + hw * 0.56, 316),
-            width: 20,
-            height: 46,
-          ),
-        ),
-      ];
-    }
-
-    return [
-      // Shoulders
-      (
-        MuscleGroup.shoulders,
-        Rect.fromCenter(center: Offset(cx - sw, 118), width: 28, height: 34),
-      ),
-      (
-        MuscleGroup.shoulders,
-        Rect.fromCenter(center: Offset(cx + sw, 118), width: 28, height: 34),
-      ),
-      // Upper/Mid Back
-      (
-        MuscleGroup.back,
-        Rect.fromCenter(center: Offset(cx, 134), width: sw * 1.38, height: 50),
-      ),
-      // Lower Back
-      (
-        MuscleGroup.lowerBack,
-        Rect.fromCenter(center: Offset(cx, 178), width: 42, height: 30),
-      ),
-      // Triceps
-      (
-        MuscleGroup.triceps,
-        Rect.fromCenter(
-          center: Offset(cx - sw - 12, 158),
-          width: 22,
-          height: 40,
-        ),
-      ),
-      (
-        MuscleGroup.triceps,
-        Rect.fromCenter(
-          center: Offset(cx + sw + 12, 158),
-          width: 22,
-          height: 40,
-        ),
-      ),
-      // Forearms
-      (
-        MuscleGroup.forearms,
-        Rect.fromCenter(
-          center: Offset(cx - sw - 18, 202),
-          width: 18,
-          height: 42,
-        ),
-      ),
-      (
-        MuscleGroup.forearms,
-        Rect.fromCenter(
-          center: Offset(cx + sw + 18, 202),
-          width: 18,
-          height: 42,
-        ),
-      ),
-      // Glutes
-      (
-        MuscleGroup.glutes,
-        Rect.fromCenter(center: Offset(cx, 212), width: hw * 1.9, height: 32),
-      ),
-      // Hamstrings
-      (
-        MuscleGroup.hamstrings,
-        Rect.fromCenter(
-          center: Offset(cx - hw * 0.56, 260),
-          width: 28,
-          height: 54,
-        ),
-      ),
-      (
-        MuscleGroup.hamstrings,
-        Rect.fromCenter(
-          center: Offset(cx + hw * 0.56, 260),
-          width: 28,
-          height: 54,
-        ),
-      ),
-      // Calves
-      (
-        MuscleGroup.calves,
-        Rect.fromCenter(
-          center: Offset(cx - hw * 0.56, 316),
-          width: 22,
-          height: 48,
-        ),
-      ),
-      (
-        MuscleGroup.calves,
-        Rect.fromCenter(
-          center: Offset(cx + hw * 0.56, 316),
-          width: 22,
-          height: 48,
-        ),
-      ),
-    ];
-  }
-
-  static MuscleGroup? hitTestMuscle({
-    required Offset localPosition,
-    required Size size,
-    required bool showBack,
-    required bool isFemale,
-  }) {
-    final list = _regions(size, showBack: showBack, isFemale: isFemale);
-    for (final (muscle, rect) in list.reversed) {
-      if (rect.inflate(6).contains(localPosition)) {
-        return muscle;
-      }
-    }
-    return null;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-
-    // Soft base silhouette
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, 350), width: 120, height: 18),
-      Paint()
-        ..color = const Color(0x18000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
-    );
-
-    // Head + neck
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, 74), width: 32, height: 40),
-      Paint()..color = const Color(0xFFDCDCE2),
-    );
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(cx, 100), width: 16, height: 16),
-      Paint()..color = const Color(0xFFDCDCE2),
-    );
-
-    // Subtle porcelain spine/torso shell
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(cx, 158),
-          width: isFemale ? 72 : 84,
-          height: 112,
-        ),
-        const Radius.circular(28),
-      ),
-      Paint()..color = const Color(0xFFE5E5EA),
-    );
-
-    // Paint each canonical muscle group region
-    for (final (muscle, rect) in _regions(
-      size,
-      showBack: showBack,
-      isFemale: isFemale,
-    )) {
-      final detail = recovery.detailFor(muscle);
-      final fillColor = _BodyHeatmapStageState.colorForState(detail.state);
-      final intensityAlpha = switch (detail.state) {
-        MuscleRecoveryState.ready => 0.62,
-        MuscleRecoveryState.moderate => 0.78,
-        MuscleRecoveryState.fatigued => 0.88,
-      };
-      final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(14));
-      canvas.drawRRect(
-        rrect,
-        Paint()..color = fillColor.withValues(alpha: intensityAlpha),
-      );
-
-      final isSelected = muscle == selectedMuscle;
-      canvas.drawRRect(
-        rrect,
-        Paint()
-          ..color = isSelected
-              ? AppColors.inkPrimary
-              : Colors.white.withValues(alpha: 0.75)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = isSelected ? 2.4 : 1.0,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _AnatomicalBodyPainter oldDelegate) {
-    return oldDelegate.recovery != recovery ||
-        oldDelegate.showBack != showBack ||
-        oldDelegate.isFemale != isFemale ||
-        oldDelegate.selectedMuscle != selectedMuscle;
   }
 }

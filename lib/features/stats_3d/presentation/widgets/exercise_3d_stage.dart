@@ -1,21 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../workouts/domain/exercise_definition.dart';
-import '../../domain/models/muscle_group.dart';
-import '../../domain/muscle_normalizer.dart';
+import '../studio_3d_bridge.dart';
+import 'studio_3d_glb_view.dart';
 
-/// Interactive Apple Kinetic Studio 3D Exercise Cyclorama matching
-/// `docs/stitch/v2_04_studio_3d_exercise.png`.
-///
-/// Renders a sculptural porcelain/alabaster mannequin (`CustomPainter`, 60 FPS,
-/// `RepaintBoundary`) adapting proportions to user sex, with `360°` rotation,
-/// `Zoom 2×`, `0,5× Ralenti` / `1×` play-pause, semantic cue callouts
-/// (green feel / red avoid / blue alignment), and 4-phase stepper.
+/// Interactive Apple Kinetic Studio 3D Exercise Cyclorama powered by real
+/// Blender/glTF Draco-compressed human mannequins (`exercises_male.glb` /
+/// `exercises_female.glb`) and 26 animated exercise clips via `<model-viewer>`.
 class Exercise3dStage extends StatefulWidget {
   const Exercise3dStage({
     super.key,
@@ -38,81 +32,50 @@ class Exercise3dStage extends StatefulWidget {
   State<Exercise3dStage> createState() => _Exercise3dStageState();
 }
 
-class _Exercise3dStageState extends State<Exercise3dStage>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animController;
+class _Exercise3dStageState extends State<Exercise3dStage> {
+  static const String _viewerId = 'exerciseStudioViewer';
+
   bool _isPlaying = true;
   bool _isSlowMo = true;
   bool _isZoomed = false;
   bool _autoRotate = false;
-  double _yawRad = -0.35;
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5600),
-    )..repeat();
-  }
+  int _seekNonce = 0;
+  double? _seekSeconds;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context) && _isPlaying) {
-      _animController.stop();
       _isPlaying = false;
     }
   }
 
   @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
-
-  void _togglePlay() {
-    setState(() {
-      _isPlaying = !_isPlaying;
-      if (_isPlaying) {
-        _animController.duration = Duration(
-          milliseconds: _isSlowMo ? 5600 : 2800,
-        );
-        _animController.repeat();
-      } else {
-        _animController.stop();
-      }
-    });
-  }
-
-  void _toggleSpeed() {
-    setState(() {
-      _isSlowMo = !_isSlowMo;
-      _animController.duration = Duration(
-        milliseconds: _isSlowMo ? 5600 : 2800,
+  void didUpdateWidget(covariant Exercise3dStage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.exercise.id != widget.exercise.id) {
+      _seekSeconds = Studio3dModelRegistry.phaseTimestampSeconds(
+        widget.activePhaseIndex,
       );
-      if (_isPlaying) {
-        _animController.repeat();
-      }
-    });
+      _seekNonce++;
+    }
   }
 
-  void _toggleAutoRotate() {
-    setState(() => _autoRotate = !_autoRotate);
-  }
+  void _togglePlay() => setState(() => _isPlaying = !_isPlaying);
 
-  void _toggleZoom() {
-    setState(() => _isZoomed = !_isZoomed);
-  }
+  void _toggleSpeed() => setState(() => _isSlowMo = !_isSlowMo);
+
+  void _toggleAutoRotate() => setState(() => _autoRotate = !_autoRotate);
+
+  void _toggleZoom() => setState(() => _isZoomed = !_isZoomed);
 
   void _jumpToPhase(int index) {
     widget.onPhaseChanged(index);
-    final phaseValue = (index.clamp(0, 3) + 0.1) / 4.0;
-    _animController.value = phaseValue;
-    if (_isPlaying) {
-      _animController.stop();
-      setState(() => _isPlaying = false);
-    }
+    setState(() {
+      _isPlaying = false;
+      _seekSeconds = Studio3dModelRegistry.phaseTimestampSeconds(index);
+      _seekNonce++;
+    });
   }
 
   Future<void> _openExercisePicker() async {
@@ -222,10 +185,6 @@ class _Exercise3dStageState extends State<Exercise3dStage>
               ? ex.alignmentCues.first
               : 'Dos neutre')
         : 'Dos neutre';
-    final muscleGroups = MuscleNormalizer.resolveExerciseMuscleWeights(
-      primaryMuscles: ex.primaryMuscles,
-      secondaryMuscles: ex.secondaryMuscles,
-    ).keys.toSet();
     final phases = ex.phases.length >= 4
         ? ex.phases.take(4).toList()
         : const [
@@ -263,6 +222,14 @@ class _Exercise3dStageState extends State<Exercise3dStage>
             ),
           ];
 
+    final assetPath = Studio3dModelRegistry.exercisesGlbFor(
+      isFemale: widget.isFemale,
+    );
+    final materialScript = GlbSceneBridge.buildExerciseMaterialScript(
+      viewerId: _viewerId,
+      exercise: ex,
+    );
+
     return Container(
       height: 452,
       decoration: BoxDecoration(
@@ -279,7 +246,7 @@ class _Exercise3dStageState extends State<Exercise3dStage>
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Soft studio cyclorama radial gradient
+          // Soft Apple Kinetic cyclorama radial gradient (#EFEFF4)
           const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -296,52 +263,23 @@ class _Exercise3dStageState extends State<Exercise3dStage>
             ),
           ),
 
-          // Interactive 3D mannequin canvas (drag 360°, pinch/toggle zoom)
+          // Real interactive Blender/glTF 3D human mannequin
           Positioned.fill(
-            child: Semantics(
-              image: true,
-              label:
+            child: Studio3dGlbView(
+              viewerId: _viewerId,
+              assetPath: assetPath,
+              materialScript: materialScript,
+              animationName: ex.id,
+              isPlaying: _isPlaying,
+              timeScale: _isSlowMo ? 0.5 : 1.0,
+              seekSeconds: _seekSeconds,
+              seekNonce: _seekNonce,
+              cameraOrbit: '-32deg 78deg 112%',
+              cameraTarget: '0m 0.88m 0m',
+              fieldOfView: _isZoomed ? '22deg' : '34deg',
+              autoRotate: _autoRotate,
+              semanticLabel:
                   'Mannequin 3D de ${ex.nameFr}, phase ${widget.activePhaseIndex + 1} sur ${phases.length}',
-              child: GestureDetector(
-                onHorizontalDragUpdate: (details) {
-                  setState(() {
-                    _autoRotate = false;
-                    _yawRad += details.delta.dx * 0.012;
-                  });
-                },
-                child: RepaintBoundary(
-                  child: AnimatedScale(
-                    scale: _isZoomed ? 1.85 : 1.0,
-                    duration: const Duration(milliseconds: 280),
-                    curve: Curves.easeOutCubic,
-                    child: AnimatedBuilder(
-                      animation: _animController,
-                      builder: (context, _) {
-                        final t = _animController.value;
-                        final effectiveYaw = _autoRotate
-                            ? _yawRad + (t * math.pi * 2)
-                            : _yawRad;
-                        // 0..1 smooth cycle synced to 4 phases
-                        final phaseProgress = _isPlaying
-                            ? t
-                            : ((widget.activePhaseIndex.clamp(0, 3)) / 3.0) *
-                                      0.5 +
-                                  0.15;
-                        return CustomPaint(
-                          painter: _SculpturalMannequinPainter(
-                            exerciseId: ex.id,
-                            equipment: ex.equipment,
-                            phaseProgress: phaseProgress,
-                            yawRad: effectiveYaw,
-                            isFemale: widget.isFemale,
-                            highlightedGroups: muscleGroups,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
             ),
           ),
 
@@ -386,25 +324,31 @@ class _Exercise3dStageState extends State<Exercise3dStage>
           Positioned(
             right: 14,
             top: 170,
-            child: _SemanticBadgePill(
-              dotColor: AppColors.semanticAlign,
-              label: 'Alignement : $alignShort',
+            child: IgnorePointer(
+              child: _SemanticBadgePill(
+                dotColor: AppColors.semanticAlign,
+                label: 'Alignement : $alignShort',
+              ),
             ),
           ),
           Positioned(
             left: 14,
             bottom: 158,
-            child: _SemanticBadgePill(
-              dotColor: AppColors.semanticFeel,
-              label: 'À sentir : $primaryLabel',
+            child: IgnorePointer(
+              child: _SemanticBadgePill(
+                dotColor: AppColors.semanticFeel,
+                label: 'À sentir : $primaryLabel',
+              ),
             ),
           ),
           Positioned(
             left: 14,
             bottom: 118,
-            child: _SemanticBadgePill(
-              dotColor: AppColors.semanticAvoid,
-              label: 'À éviter : $avoidShort',
+            child: IgnorePointer(
+              child: _SemanticBadgePill(
+                dotColor: AppColors.semanticAvoid,
+                label: 'À éviter : $avoidShort',
+              ),
             ),
           ),
 
@@ -522,7 +466,7 @@ class _FrostedPillButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           onTap: onTap,
           child: Container(
-            constraints: BoxConstraints(
+            constraints: const BoxConstraints(
               minHeight: AppTokens.minTouchTarget,
               minWidth: AppTokens.minTouchTarget,
             ),
@@ -649,339 +593,5 @@ class _PhasePill extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// Sculptural porcelain/alabaster mannequin renderer responding smoothly to
-/// yaw (`360°`), biological sex proportions, exercise archetype, and phase cycle.
-class _SculpturalMannequinPainter extends CustomPainter {
-  const _SculpturalMannequinPainter({
-    required this.exerciseId,
-    required this.equipment,
-    required this.phaseProgress,
-    required this.yawRad,
-    required this.isFemale,
-    required this.highlightedGroups,
-  });
-
-  final String exerciseId;
-  final String equipment;
-  final double phaseProgress;
-  final double yawRad;
-  final bool isFemale;
-  final Set<MuscleGroup> highlightedGroups;
-
-  bool get _isSquatLike =>
-      exerciseId.contains('squat') ||
-      exerciseId.contains('leg_press') ||
-      exerciseId.contains('calf');
-
-  bool get _isHingeLike =>
-      exerciseId.contains('deadlift') || exerciseId.contains('row');
-
-  bool get _isPressLike =>
-      exerciseId.contains('press') ||
-      exerciseId.contains('dips') ||
-      exerciseId.contains('raise');
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width * 0.52;
-    final groundY = size.height * 0.80;
-    final depth = 0.5 - 0.5 * math.cos(phaseProgress * math.pi * 2);
-    final sideScale = math.cos(yawRad).abs().clamp(0.45, 1.0);
-    final facing = math.sin(yawRad) >= 0 ? 1.0 : -1.0;
-
-    // Floor ambient shadow
-    final shadowPaint = Paint()
-      ..color = const Color(0x1E000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(cx, groundY + 4), width: 148, height: 22),
-      shadowPaint,
-    );
-
-    // Kinematic pose angles (simple biomechanical curve)
-    final hipDrop = _isSquatLike
-        ? depth * 56.0
-        : (_isHingeLike ? depth * 18.0 : 0.0);
-    final torsoLean = _isSquatLike
-        ? (0.14 + depth * 0.34) * facing
-        : (_isHingeLike ? (0.18 + depth * 0.72) * facing : 0.04 * facing);
-    final kneeFwd = _isSquatLike
-        ? (14.0 + depth * 32.0) * facing
-        : 4.0 * facing;
-
-    final shoulderWidth = isFemale ? 17.0 : 21.0;
-    final hipWidth = isFemale ? 18.0 : 15.0;
-
-    final ankle = Offset(cx, groundY - 4);
-    final knee = Offset(
-      cx + kneeFwd * sideScale,
-      groundY - 68 + hipDrop * 0.25,
-    );
-    final hip = Offset(
-      cx - (12.0 + depth * 28.0) * facing * sideScale,
-      groundY - 134 + hipDrop,
-    );
-    final shoulder = Offset(
-      hip.dx + math.sin(torsoLean) * 84 * sideScale,
-      hip.dy - math.cos(torsoLean) * 84,
-    );
-    final head = Offset(
-      shoulder.dx + math.sin(torsoLean) * 32 * sideScale,
-      shoulder.dy - 30,
-    );
-
-    // Arm kinematics
-    final Offset elbow;
-    final Offset wrist;
-    if (_isPressLike) {
-      final armLift = _isPressLike ? (1.0 - depth) * 58.0 : 20.0;
-      elbow = Offset(
-        shoulder.dx + 22 * facing * sideScale,
-        shoulder.dy + 16 - armLift * 0.55,
-      );
-      wrist = Offset(
-        shoulder.dx + 28 * facing * sideScale,
-        shoulder.dy - 14 - armLift,
-      );
-    } else if (_isHingeLike) {
-      elbow = Offset(
-        shoulder.dx + (18 - depth * 6) * facing * sideScale,
-        shoulder.dy + 32 + depth * 12,
-      );
-      wrist = Offset(
-        shoulder.dx + 14 * facing * sideScale,
-        shoulder.dy + 64 + depth * 26,
-      );
-    } else {
-      elbow = Offset(shoulder.dx - 16 * facing * sideScale, shoulder.dy + 22);
-      wrist = Offset(shoulder.dx + 4 * facing * sideScale, shoulder.dy - 12);
-    }
-
-    // Helper for sculptural matte alabaster limb
-    void drawLimb(
-      Offset a,
-      Offset b,
-      double thickness, {
-      bool highlight = false,
-    }) {
-      final basePaint = Paint()
-        ..color = highlight ? const Color(0xFFD6EBD9) : const Color(0xFFE7E7EC)
-        ..strokeWidth = thickness
-        ..strokeCap = StrokeCap.round
-        ..style = PaintingStyle.stroke;
-      final specularPaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.72)
-        ..strokeWidth = thickness * 0.34
-        ..strokeCap = StrokeCap.round
-        ..style = PaintingStyle.stroke;
-      final rimPaint = Paint()
-        ..color = const Color(0xFFC7C7CC)
-        ..strokeWidth = thickness + 1.5
-        ..strokeCap = StrokeCap.round
-        ..style = PaintingStyle.stroke;
-      canvas.drawLine(a, b, rimPaint);
-      canvas.drawLine(a, b, basePaint);
-      canvas.drawLine(
-        Offset(a.dx - 2.2, a.dy - 2.0),
-        Offset(b.dx - 2.2, b.dy - 2.0),
-        specularPaint,
-      );
-    }
-
-    final legsHighlighted =
-        highlightedGroups.contains(MuscleGroup.quads) ||
-        highlightedGroups.contains(MuscleGroup.hamstrings) ||
-        highlightedGroups.contains(MuscleGroup.glutes);
-    final upperHighlighted =
-        highlightedGroups.contains(MuscleGroup.chest) ||
-        highlightedGroups.contains(MuscleGroup.back) ||
-        highlightedGroups.contains(MuscleGroup.shoulders);
-    final armsHighlighted =
-        highlightedGroups.contains(MuscleGroup.biceps) ||
-        highlightedGroups.contains(MuscleGroup.triceps);
-
-    // Back leg / arm offset for subtle 3D depth
-    final depthDx = -18.0 * facing * (1.0 - sideScale * 0.45);
-    drawLimb(
-      Offset(hip.dx + depthDx, hip.dy),
-      Offset(knee.dx + depthDx, knee.dy),
-      isFemale ? 21 : 23,
-      highlight: legsHighlighted,
-    );
-    drawLimb(
-      Offset(knee.dx + depthDx, knee.dy),
-      Offset(ankle.dx + depthDx, ankle.dy),
-      15,
-    );
-    drawLimb(
-      Offset(shoulder.dx + depthDx * 0.8, shoulder.dy),
-      Offset(elbow.dx + depthDx * 0.8, elbow.dy),
-      14,
-      highlight: armsHighlighted,
-    );
-
-    // Sculptural Torso
-    final torsoPath = Path()
-      ..moveTo(shoulder.dx - shoulderWidth, shoulder.dy)
-      ..lineTo(shoulder.dx + shoulderWidth, shoulder.dy)
-      ..quadraticBezierTo(
-        hip.dx + hipWidth * 1.15,
-        (shoulder.dy + hip.dy) * 0.55,
-        hip.dx + hipWidth,
-        hip.dy,
-      )
-      ..lineTo(hip.dx - hipWidth, hip.dy)
-      ..quadraticBezierTo(
-        hip.dx - hipWidth * 1.15,
-        (shoulder.dy + hip.dy) * 0.55,
-        shoulder.dx - shoulderWidth,
-        shoulder.dy,
-      )
-      ..close();
-
-    final torsoShader = LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: upperHighlighted
-          ? const [Color(0xFFFFFFFF), Color(0xFFDCEEE0), Color(0xFFC8D8CC)]
-          : const [Color(0xFFFFFFFF), Color(0xFFE5E5EA), Color(0xFFD1D1D6)],
-    ).createShader(torsoPath.getBounds());
-    canvas.drawPath(torsoPath, Paint()..shader = torsoShader);
-    canvas.drawPath(
-      torsoPath,
-      Paint()
-        ..color = const Color(0xFFBDBDC2)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-
-    // Semantic Green Feel glow on primary target zone
-    final feelCenter = legsHighlighted
-        ? Offset((hip.dx + knee.dx) * 0.52, (hip.dy + knee.dy) * 0.54)
-        : (upperHighlighted
-              ? Offset(
-                  (shoulder.dx + hip.dx) * 0.5,
-                  shoulder.dy + (hip.dy - shoulder.dy) * 0.34,
-                )
-              : elbow);
-    canvas.drawCircle(
-      feelCenter,
-      36,
-      Paint()
-        ..color = AppColors.semanticFeel.withValues(alpha: 0.30)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
-    );
-
-    // Semantic Red Avoid glow on lumbar / caution zone
-    final lumbarPos = Offset(
-      hip.dx + (shoulder.dx - hip.dx) * 0.32,
-      hip.dy + (shoulder.dy - hip.dy) * 0.32,
-    );
-    canvas.drawCircle(
-      lumbarPos,
-      20,
-      Paint()
-        ..color = AppColors.semanticAvoid.withValues(alpha: 0.28)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
-    );
-
-    // Foreground leg
-    drawLimb(hip, knee, isFemale ? 23 : 26, highlight: legsHighlighted);
-    drawLimb(knee, ankle, 16);
-    // Foot
-    canvas.drawLine(
-      ankle,
-      Offset(ankle.dx + 22 * facing, ankle.dy + 2),
-      Paint()
-        ..color = const Color(0xFFD6D6DC)
-        ..strokeWidth = 12
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Foreground arm
-    drawLimb(shoulder, elbow, 15, highlight: armsHighlighted);
-    drawLimb(elbow, wrist, 12.5, highlight: armsHighlighted);
-
-    // Sculptural Head
-    final headPaint = Paint()
-      ..shader = const RadialGradient(
-        center: Alignment(-0.3, -0.35),
-        radius: 0.9,
-        colors: [Color(0xFFFFFFFF), Color(0xFFE3E3E8), Color(0xFFC9C9CE)],
-      ).createShader(Rect.fromCircle(center: head, radius: 19));
-    canvas.drawOval(
-      Rect.fromCenter(center: head, width: 32, height: 38),
-      headPaint,
-    );
-
-    // Barbell / Equipment prop
-    if (equipment == 'barre') {
-      final barAnchor = _isSquatLike
-          ? Offset(shoulder.dx - 4 * facing, shoulder.dy - 6)
-          : wrist;
-      final barDx = 68.0;
-      canvas.drawLine(
-        Offset(barAnchor.dx - barDx, barAnchor.dy + 4),
-        Offset(barAnchor.dx + barDx, barAnchor.dy - 4),
-        Paint()
-          ..color = const Color(0xFF48484A)
-          ..strokeWidth = 6
-          ..strokeCap = StrokeCap.round,
-      );
-      for (final side in [-1.0, 1.0]) {
-        final px = barAnchor.dx + side * (barDx - 12);
-        final py = barAnchor.dy - side * 3;
-        canvas.drawOval(
-          Rect.fromCenter(center: Offset(px, py), width: 16, height: 52),
-          Paint()..color = const Color(0xFF2C2C2E),
-        );
-        canvas.drawOval(
-          Rect.fromCenter(center: Offset(px, py), width: 16, height: 52),
-          Paint()
-            ..color = const Color(0xFF636366)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4,
-        );
-      }
-    } else if (equipment == 'haltères') {
-      canvas.drawLine(
-        Offset(wrist.dx - 11, wrist.dy),
-        Offset(wrist.dx + 11, wrist.dy),
-        Paint()
-          ..color = const Color(0xFF2C2C2E)
-          ..strokeWidth = 9
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-    // Blue neutral spine alignment curve (#0071E3)
-    final alignPath = Path()
-      ..moveTo(head.dx - 4 * facing, shoulder.dy - 10)
-      ..quadraticBezierTo(
-        lumbarPos.dx - 4 * facing,
-        lumbarPos.dy,
-        hip.dx - 4 * facing,
-        hip.dy + 6,
-      );
-    canvas.drawPath(
-      alignPath,
-      Paint()
-        ..color = AppColors.semanticAlign
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.6
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _SculpturalMannequinPainter oldDelegate) {
-    return oldDelegate.exerciseId != exerciseId ||
-        oldDelegate.phaseProgress != phaseProgress ||
-        oldDelegate.yawRad != yawRad ||
-        oldDelegate.isFemale != isFemale ||
-        oldDelegate.highlightedGroups != highlightedGroups;
   }
 }
