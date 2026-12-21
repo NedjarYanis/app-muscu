@@ -8,10 +8,11 @@ import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/nutrition/presentation/nutrition_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
+import '../../features/stats_3d/application/stats_3d_controller.dart';
+import '../../features/stats_3d/presentation/studio_3d_screen.dart';
 import '../../features/workouts/presentation/dashboard_screen.dart';
 import '../../features/workouts/presentation/live_workout_screen.dart';
 import '../../features/workouts/presentation/workout_hub_screen.dart';
-import '../theme/app_colors.dart';
 
 class LocalSessionNotifier extends Notifier<bool> {
   @override
@@ -73,6 +74,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const LiveWorkoutScreen(),
       ),
+      GoRoute(
+        path: '/studio3d/exercise/:exerciseId',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => Studio3dScreen(
+          initialExerciseId: state.pathParameters['exerciseId'],
+          initialTab: Studio3dTab.exercise3d,
+          isStandalone: true,
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(navigationShell: navigationShell);
@@ -106,19 +116,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/studio3d',
-                builder: (context, state) => const PhasePlaceholderScreen(
-                  title: 'Studio 3D',
-                  phaseLabel: 'Phase 3',
-                  subtitle: 'Laboratoire biomécanique interactif au ralenti 0,5× avec rotation 360° et heatmap de récupération.',
-                  icon: Icons.view_in_ar_rounded,
-                  accentColor: AppColors.semanticAlign,
-                  accentSoftColor: AppColors.semanticAlignSoft,
-                  highlights: [
-                    'Mannequin 3D sculptural par phases posturales',
-                    'Repères À sentir, À éviter et Alignement',
-                    'Bascule Exercice 3D ↔ Heatmap Corps',
-                  ],
-                ),
+                builder: (context, state) {
+                  final tabParam = state.uri.queryParameters['tab'];
+                  final initialTab = switch (tabParam) {
+                    'heatmap' => Studio3dTab.heatmap,
+                    'stats' => Studio3dTab.stats,
+                    _ => Studio3dTab.exercise3d,
+                  };
+                  return Studio3dScreen(
+                    initialTab: initialTab,
+                    initialExerciseId: state.uri.queryParameters['exerciseId'],
+                  );
+                },
               ),
             ],
           ),

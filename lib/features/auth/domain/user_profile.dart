@@ -51,6 +51,9 @@ abstract class UserProfile with _$UserProfile {
     required ActivityLevel activityLevel,
     @Default(0) int streakDays,
     @Default(0) int basicFitVisits,
+    @Default(<String, double>{}) Map<String, double> muscleFatigue,
+    String? muscleFatigueUpdatedAt,
+    @Default(1) int muscleFatigueVersion,
     required String createdAt,
     required String updatedAt,
   }) = _UserProfile;

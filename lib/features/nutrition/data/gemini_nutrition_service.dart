@@ -6,31 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
+import '../../../core/ai/gemini_interactions_client.dart';
 import '../../../core/security/byok_key_storage.dart';
 import '../../auth/domain/user_profile.dart';
 import '../domain/nutrition_models.dart';
 
-/// Thrown when the user triggers a Gemini AI feature without a saved BYOK key.
-class MissingByokKeyException implements Exception {
-  const MissingByokKeyException([
-    this.message = 'Ajoute ta clé API Gemini gratuite dans Profil pour utiliser cette fonctionnalité.',
-  ]);
+export '../../../core/ai/gemini_interactions_client.dart'
+    show MissingByokKeyException;
 
-  final String message;
-
-  @override
-  String toString() => message;
-}
-
-/// Thrown when the Gemini API returns an error or invalid JSON output.
-class GeminiNutritionException implements Exception {
-  const GeminiNutritionException(this.message, {this.statusCode});
-
-  final String message;
-  final int? statusCode;
-
-  @override
-  String toString() => message;
+/// Thrown when the Gemini API returns an error or invalid nutrition output.
+class GeminiNutritionException extends GeminiApiException {
+  const GeminiNutritionException(super.message, {super.statusCode});
 }
 
 /// Structured result extracted by Gemini from a meal or nutrition label photo.
@@ -95,21 +81,25 @@ class NutritionPromptContext {
 typedef ImageCompressor = Future<Uint8List> Function(Uint8List bytes);
 
 /// Client for Gemini Interactions API v1 (`gemini-4-hydrogen`) using the
-/// user's BYOK key stored in `flutter_secure_storage` (0 € / zero keys in Git).
+/// shared [GeminiInteractionsClient] BYOK core (0 € / zero keys in Git).
 class GeminiNutritionService {
   GeminiNutritionService({
-    required this._keyStorage,
+    ByokKeyStorage? keyStorage,
+    GeminiInteractionsClient? apiClient,
     http.Client? client,
     ImageCompressor? compressor,
-  }) : _client = client ?? http.Client(),
-       _ownsClient = client == null,
+  }) : assert(
+         apiClient != null || keyStorage != null,
+         'Provide either apiClient or keyStorage',
+       ),
+       _apiClient =
+           apiClient ??
+           GeminiInteractionsClient(keyStorage: keyStorage!, client: client),
+       _ownsApiClient = apiClient == null,
        _compressor = compressor ?? _defaultCompress;
 
   /// Verified current balanced multimodal model from `gemini-api-dev`.
-  static const String model = 'gemini-4-hydrogen';
-  static final Uri _interactionsEndpoint = Uri.parse(
-    'https://generativelanguage.googleapis.com/v1/interactions',
-  );
+  static const String model = GeminiInteractionsClient.defaultModel;
 
   static const Map<String, Object?> _foodSchema = {
     'type': 'object',
@@ -165,14 +155,13 @@ class GeminiNutritionService {
     ],
   };
 
-  final ByokKeyStorage _keyStorage;
-  final http.Client _client;
-  final bool _ownsClient;
+  final GeminiInteractionsClient _apiClient;
+  final bool _ownsApiClient;
   final ImageCompressor _compressor;
 
   void dispose() {
-    if (_ownsClient) {
-      _client.close();
+    if (_ownsApiClient) {
+      _apiClient.dispose();
     }
   }
 
@@ -199,8 +188,7 @@ class GeminiNutritionService {
     required Uint8List imageBytes,
     String? barcodeHint,
   }) async {
-    final apiKey = await _keyStorage.readGeminiKey();
-    if (apiKey == null || apiKey.isEmpty) {
+    if (!await _apiClient.hasApiKey()) {
       throw const MissingByokKeyException();
     }
     if (imageBytes.isEmpty) {
@@ -214,15 +202,13 @@ class GeminiNutritionService {
         ? ' Code-barres associé : ${barcodeHint.trim()}.'
         : '';
 
-    final payload = {
-      'model': model,
-      'store': false,
-      'system_instruction':
+    final rawText = await _runInteraction(
+      systemInstruction:
           'Tu es un diététicien sportif précis. Analyse la photo (étiquette '
           'nutritionnelle ou assiette) et retourne STRICTEMENT les valeurs '
           'nutritionnelles pour 100 g et le poids estimé de la portion visible '
           'en JSON conforme au schéma fourni.',
-      'input': [
+      input: [
         {
           'type': 'text',
           'text':
@@ -231,14 +217,8 @@ class GeminiNutritionService {
         },
         {'type': 'image', 'data': base64Image, 'mime_type': 'image/jpeg'},
       ],
-      'response_format': {
-        'type': 'text',
-        'mime_type': 'application/json',
-        'schema': _foodSchema,
-      },
-    };
-
-    final rawText = await _postInteraction(apiKey: apiKey, payload: payload);
+      responseSchema: _foodSchema,
+    );
     return _parseFoodDraft(rawText, barcodeHint: barcodeHint);
   }
 
@@ -247,8 +227,7 @@ class GeminiNutritionService {
     required String prompt,
     required NutritionPromptContext context,
   }) async {
-    final apiKey = await _keyStorage.readGeminiKey();
-    if (apiKey == null || apiKey.isEmpty) {
+    if (!await _apiClient.hasApiKey()) {
       throw const MissingByokKeyException();
     }
     final cleanPrompt = prompt.trim();
@@ -256,15 +235,13 @@ class GeminiNutritionService {
       throw const GeminiNutritionException('Saisis une question nutrition.');
     }
 
-    final payload = {
-      'model': model,
-      'store': false,
-      'system_instruction':
+    return _runInteraction(
+      systemInstruction:
           'Tu es le coach nutrition d\'App Muscu. Réponds en français, de '
           'façon directe, pratique et concise (4 à 6 lignes max, sans blabla). '
           'Respecte strictement les calories et macros restantes fournies. '
           'Ne donne jamais de diagnostic médical.',
-      'input': [
+      input: [
         {
           'type': 'text',
           'text':
@@ -273,97 +250,32 @@ class GeminiNutritionService {
               'Demande utilisateur : $cleanPrompt',
         },
       ],
-    };
-
-    return _postInteraction(apiKey: apiKey, payload: payload);
+    );
   }
 
-  Future<String> _postInteraction({
-    required String apiKey,
-    required Map<String, Object?> payload,
+  Future<String> _runInteraction({
+    required String systemInstruction,
+    required List<Map<String, Object?>> input,
+    Map<String, Object?>? responseSchema,
   }) async {
-    http.Response response;
     try {
-      response = await _client
-          .post(
-            _interactionsEndpoint,
-            headers: {
-              'x-goog-api-key': apiKey,
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode(payload),
-          )
-          .timeout(const Duration(seconds: 25));
-    } catch (_) {
-      throw const GeminiNutritionException(
-        'Connexion à Gemini impossible. Vérifie ton réseau.',
+      return await _apiClient.createInteraction(
+        model: model,
+        systemInstruction: systemInstruction,
+        input: input,
+        responseSchema: responseSchema,
       );
+    } on MissingByokKeyException {
+      rethrow;
+    } on GeminiApiException catch (e) {
+      throw GeminiNutritionException(e.message, statusCode: e.statusCode);
     }
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      if (response.statusCode == 401 || response.statusCode == 403) {
-        throw GeminiNutritionException(
-          'Clé API Gemini invalide ou refusée. Vérifie-la dans Profil.',
-          statusCode: response.statusCode,
-        );
-      }
-      if (response.statusCode == 429) {
-        throw GeminiNutritionException(
-          'Quota gratuit Gemini temporairement atteint. Réessaie dans un instant.',
-          statusCode: response.statusCode,
-        );
-      }
-      throw GeminiNutritionException(
-        'Erreur Gemini (${response.statusCode}). Réessaie.',
-        statusCode: response.statusCode,
-      );
-    }
-
-    final decoded = jsonDecode(response.body);
-    if (decoded is! Map<String, dynamic>) {
-      throw const GeminiNutritionException('Réponse Gemini inattendue.');
-    }
-
-    final text = extractOutputText(decoded);
-    if (text == null || text.trim().isEmpty) {
-      throw const GeminiNutritionException('Réponse Gemini vide.');
-    }
-    return text.trim();
   }
 
   /// Extracts concatenated text from trailing `model_output` steps in
   /// Gemini Interactions API v1 responses.
-  static String? extractOutputText(Map<String, dynamic> interactionJson) {
-    final steps = interactionJson['steps'];
-    if (steps is! List || steps.isEmpty) return null;
-
-    final buffer = StringBuffer();
-    for (var i = steps.length - 1; i >= 0; i--) {
-      final step = steps[i];
-      if (step is! Map) continue;
-      if (step['type'] != 'model_output') {
-        if (buffer.isNotEmpty) break;
-        continue;
-      }
-      final content = step['content'];
-      if (content is! List) continue;
-      final stepBuffer = StringBuffer();
-      for (final item in content) {
-        if (item is Map && item['type'] == 'text' && item['text'] is String) {
-          stepBuffer.write(item['text'] as String);
-        }
-      }
-      if (stepBuffer.isNotEmpty) {
-        final combined = stepBuffer.toString() + buffer.toString();
-        buffer
-          ..clear()
-          ..write(combined);
-      }
-    }
-
-    final result = buffer.toString().trim();
-    return result.isEmpty ? null : result;
-  }
+  static String? extractOutputText(Map<String, dynamic> interactionJson) =>
+      GeminiInteractionsClient.extractOutputText(interactionJson);
 
   static ScannedFoodDraft _parseFoodDraft(
     String rawJson, {
@@ -433,7 +345,7 @@ class GeminiNutritionService {
 
 final geminiNutritionServiceProvider = Provider<GeminiNutritionService>((ref) {
   final service = GeminiNutritionService(
-    keyStorage: ref.watch(byokKeyStorageProvider),
+    apiClient: ref.watch(geminiInteractionsClientProvider),
   );
   ref.onDispose(service.dispose);
   return service;

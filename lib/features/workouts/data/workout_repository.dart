@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/offline/workout_draft_store.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../stats_3d/domain/engines/recovery_engine.dart';
+import '../../stats_3d/domain/stats_config.dart';
+import '../domain/exercise_definition.dart';
 import '../domain/workout_models.dart';
 
 /// Default starter programs (PPL + Full Body) so users can train immediately.
@@ -369,8 +372,11 @@ class WorkoutRepository {
     required WorkoutSession draft,
     required bool syncToCloud,
     bool hasCloudUserProfile = false,
+    Map<String, ExerciseDefinition>? exerciseCatalog,
+    MuscleFatigueSnapshot? previousFatigue,
   }) async {
     final now = DateTime.now();
+    final nowUtc = now.toUtc();
     final completedAt = now.toIso8601String();
     final totalVolume = computeSessionVolume(draft);
     final completed = draft.copyWith(
@@ -384,7 +390,21 @@ class WorkoutRepository {
       return completed;
     }
 
+    MuscleFatigueSnapshot? nextFatigue;
+    if (exerciseCatalog != null && exerciseCatalog.isNotEmpty) {
+      final baseline =
+          previousFatigue ?? await _draftStore.loadLocalMuscleFatigue();
+      nextFatigue = RecoveryEngine.applyWorkout(
+        previous: baseline,
+        workout: completed,
+        catalogById: exerciseCatalog,
+        completedAtUtc: nowUtc,
+      );
+      await _draftStore.saveLocalMuscleFatigue(nextFatigue);
+    }
+
     await _draftStore.saveLastPerformances(completed);
+    await _draftStore.saveLocalCompletedWorkout(completed);
     await _draftStore.markWorkoutCommitted(completed.id);
     await _draftStore.clearDraft();
 
@@ -424,10 +444,16 @@ class WorkoutRepository {
       }, SetOptions(merge: true));
 
       if (hasCloudUserProfile) {
-        batch.update(userRef, {
+        final userUpdate = <String, Object?>{
           'streakDays': nextStreak,
           'updatedAt': latestTimestamp,
-        });
+          if (nextFatigue != null && !isOlderSync) ...{
+            'muscleFatigue': nextFatigue.toFirestoreMap(),
+            'muscleFatigueUpdatedAt': nowUtc.toIso8601String(),
+            'muscleFatigueVersion': StatsConfig.recoveryVersion,
+          },
+        };
+        batch.update(userRef, userUpdate);
       }
 
       try {
@@ -509,13 +535,27 @@ final recentWorkoutsProvider = FutureProvider<List<WorkoutSession>>((
 ) async {
   final ready = ref.watch(firebaseReadyProvider);
   final user = ref.watch(authUserProvider).value;
-  if (!ready || user == null) return const [];
+  final draftStore = ref.watch(workoutDraftStoreProvider);
+  final localHistory = await draftStore.loadLocalCompletedWorkouts();
+
+  if (!ready || user == null) return localHistory;
   try {
-    return await ref
+    final cloudHistory = await ref
         .watch(workoutRepositoryProvider)
-        .fetchRecentWorkouts(user.uid);
+        .fetchRecentWorkouts(user.uid, limit: 30);
+    final byId = <String, WorkoutSession>{
+      for (final w in localHistory) w.id: w,
+      for (final w in cloudHistory) w.id: w,
+    };
+    final merged = byId.values.toList()
+      ..sort(
+        (a, b) => (b.completedAt ?? b.startedAt).compareTo(
+          a.completedAt ?? a.startedAt,
+        ),
+      );
+    return merged;
   } catch (_) {
-    return const [];
+    return localHistory;
   }
 });
 

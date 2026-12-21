@@ -11,6 +11,8 @@ import '../../../core/theme/app_typography.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../nutrition/application/nutrition_controller.dart';
 import '../../nutrition/presentation/nutrition_screen.dart';
+import '../../stats_3d/application/stats_3d_controller.dart';
+import '../../stats_3d/domain/engines/recovery_engine.dart';
 import '../application/live_workout_controller.dart';
 import '../data/workout_repository.dart';
 import '../domain/workout_models.dart';
@@ -123,6 +125,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final nutritionSubtitle = dailyTargetKcal > 0
         ? 'sur ${formatFrenchInt(dailyTargetKcal)}'
         : 'kcal';
+
+    final statsOverview = ref.watch(statsOverviewProvider).value;
+    final recovery = statsOverview?.recovery;
+    final recoveryPct = recovery?.globalScorePercent.round() ?? 100;
+    final recoveryProgress = (recoveryPct / 100.0).clamp(0.0, 1.0);
+    final recoverySubtitle = recovery == null
+        ? 'Prêt'
+        : recovery.globalState.labelFr;
+    final recoveryColor = switch (recovery?.globalState) {
+      MuscleRecoveryState.fatigued => AppColors.semanticAvoidText,
+      MuscleRecoveryState.moderate => AppColors.semanticStrainText,
+      _ => AppColors.semanticAlignText,
+    };
 
     final activeProgram = programs.firstWhere(
       (p) => p.isActive,
@@ -397,8 +412,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   subtitle: nutritionSubtitle,
                   progress: nutritionProgress,
                   color: consumedKcal > dailyTargetKcal && dailyTargetKcal > 0
-                      ? AppColors.semanticAvoid
-                      : AppColors.semanticFeel,
+                      ? AppColors.semanticAvoidText
+                      : AppColors.semanticFeelText,
                   onTap: () => context.go('/nutrition'),
                 ),
               ),
@@ -406,11 +421,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               Expanded(
                 child: _SummaryRingCard(
                   title: 'Récupération',
-                  value: '88%',
-                  subtitle: 'Prêt',
-                  progress: 0.88,
-                  color: AppColors.semanticAlign,
-                  onTap: () => context.go('/studio3d'),
+                  value: '$recoveryPct%',
+                  subtitle: recoverySubtitle,
+                  progress: recoveryProgress,
+                  color: recoveryColor,
+                  onTap: () => context.go('/studio3d?tab=heatmap'),
                 ),
               ),
             ],
@@ -520,55 +535,63 @@ class _SummaryRingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Material(
-      color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-      child: InkWell(
+    return Semantics(
+      button: true,
+      label: '$title : $value, $subtitle',
+      excludeSemantics: true,
+      child: Material(
+        color: AppColors.surfaceCard,
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-            boxShadow: AppColors.cardShadow,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: textTheme.titleMedium),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  RepaintBoundary(
-                    child: SizedBox(
-                      width: 52,
-                      height: 52,
-                      child: CustomPaint(
-                        painter: _RingPainter(progress: progress, color: color),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+              boxShadow: AppColors.cardShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: textTheme.titleMedium),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    RepaintBoundary(
+                      child: SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: CustomPaint(
+                          painter: _RingPainter(
+                            progress: progress,
+                            color: color,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          value,
-                          style: AppTypography.numeric(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            value,
+                            style: AppTypography.numeric(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(subtitle, style: textTheme.bodySmall),
-                      ],
+                          Text(subtitle, style: textTheme.bodySmall),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

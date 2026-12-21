@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/stats_3d/domain/engines/recovery_engine.dart';
+import '../../features/stats_3d/domain/stats_config.dart';
 import '../../features/workouts/domain/workout_models.dart';
 
 /// Structured local persistence for the active workout draft.
@@ -16,6 +18,8 @@ class WorkoutDraftStore {
   static const String _draftKey = 'active_workout_draft_v1';
   static const String _lastPerfKey = 'exercise_last_perf_v1';
   static const String _committedIdsKey = 'committed_workout_ids_v1';
+  static const String _completedHistoryKey = 'completed_workouts_history_v1';
+  static const String _muscleFatigueKey = 'muscle_fatigue_snapshot_v1';
 
   SharedPreferences? _prefs;
 
@@ -110,6 +114,73 @@ class WorkoutDraftStore {
       return result;
     } catch (_) {
       return {};
+    }
+  }
+
+  /// Stores a bounded ring-buffer (50 max) of completed workouts locally so
+  /// offline / local-preview mode still drives Stats, 1RM & Heatmap.
+  Future<void> saveLocalCompletedWorkout(WorkoutSession session) async {
+    final prefs = await _getPrefs();
+    final existing = await loadLocalCompletedWorkouts();
+    final filtered = existing.where((w) => w.id != session.id).toList();
+    final next = [session.copyWith(isDraft: false), ...filtered];
+    next.sort(
+      (a, b) => (b.completedAt ?? b.startedAt).compareTo(
+        a.completedAt ?? a.startedAt,
+      ),
+    );
+    final bounded = next.take(50).toList();
+    await prefs.setString(
+      _completedHistoryKey,
+      jsonEncode([for (final w in bounded) w.toJson()]),
+    );
+  }
+
+  Future<List<WorkoutSession>> loadLocalCompletedWorkouts() async {
+    final prefs = await _getPrefs();
+    final raw = prefs.getString(_completedHistoryKey);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map((m) => WorkoutSession.fromJson(m.map(MapEntry.new)))
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Persists the latest canonical muscle fatigue snapshot locally.
+  Future<void> saveLocalMuscleFatigue(MuscleFatigueSnapshot snapshot) async {
+    final prefs = await _getPrefs();
+    await prefs.setString(
+      _muscleFatigueKey,
+      jsonEncode({
+        'scores': snapshot.toFirestoreMap(),
+        'updatedAt': snapshot.updatedAtUtc.toIso8601String(),
+        'version': snapshot.version,
+      }),
+    );
+  }
+
+  Future<MuscleFatigueSnapshot?> loadLocalMuscleFatigue() async {
+    final prefs = await _getPrefs();
+    final raw = prefs.getString(_muscleFatigueKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final scores = map['scores'] as Map<String, dynamic>?;
+      final updatedAt = map['updatedAt'] as String?;
+      final version =
+          (map['version'] as num?)?.toInt() ?? StatsConfig.recoveryVersion;
+      return MuscleFatigueSnapshot.fromFirestoreMap(
+        scores?.map(MapEntry.new),
+        updatedAt,
+        version: version,
+      );
+    } catch (_) {
+      return null;
     }
   }
 }

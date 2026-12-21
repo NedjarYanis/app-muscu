@@ -6,6 +6,8 @@ import 'package:uuid/uuid.dart';
 import '../../../core/offline/workout_draft_store.dart';
 import '../../../core/utils/haptics_and_notifications.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../stats_3d/application/stats_3d_controller.dart';
+import '../../stats_3d/domain/engines/recovery_engine.dart';
 import '../data/exercise_catalog_repository.dart';
 import '../data/workout_repository.dart';
 import '../domain/exercise_definition.dart';
@@ -366,6 +368,87 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
         .findAlternativesFor(current.exerciseId, limit: limit);
   }
 
+  /// Applies a 1-tap `-15 %` deload to uncompleted working sets, rounded to
+  /// the nearest `1.25 kg` plate increment.
+  Future<void> applyDeload15({bool allRemainingExercises = false}) async {
+    final session = state.session;
+    if (session == null || session.exercises.isEmpty) return;
+
+    final startIdx = session.currentExerciseIndex.clamp(
+      0,
+      session.exercises.length - 1,
+    );
+    final updatedExercises = [...session.exercises];
+    for (var i = startIdx; i < updatedExercises.length; i++) {
+      if (!allRemainingExercises && i != startIdx) break;
+      final ex = updatedExercises[i];
+      final updatedSets = ex.sets.map((s) {
+        if (s.isCompleted || s.isWarmup || s.weightKg <= 0) return s;
+        final reduced = (s.weightKg * 0.85 / 1.25).round() * 1.25;
+        return s.copyWith(weightKg: reduced.clamp(0.0, 600.0).toDouble());
+      }).toList();
+      updatedExercises[i] = ex.copyWith(sets: updatedSets);
+    }
+
+    final updatedSession = session.copyWith(exercises: updatedExercises);
+    state = state.copyWith(session: updatedSession);
+    await ref.read(restNotificationServiceProvider).selectionTick();
+    await _persistDraft(updatedSession);
+  }
+
+  /// Compacts the remaining workout into a ~35-minute express format:
+  /// - Keeps completed exercises + at most 4 exercises from current onward.
+  /// - Caps uncompleted working sets on remaining exercises to 3 sets.
+  /// - Caps rest duration at 60 s.
+  Future<void> applyExpress35Min() async {
+    final session = state.session;
+    if (session == null || session.exercises.isEmpty) return;
+
+    final currentIdx = session.currentExerciseIndex.clamp(
+      0,
+      session.exercises.length - 1,
+    );
+    final keptBefore = session.exercises
+        .take(currentIdx)
+        .where((ex) => ex.sets.any((s) => s.isCompleted))
+        .toList();
+    final remaining = session.exercises.skip(currentIdx).take(4).map((ex) {
+      final completedSets = ex.sets.where((s) => s.isCompleted).toList();
+      final uncompletedSets = ex.sets
+          .where((s) => !s.isCompleted)
+          .take((3 - completedSets.length).clamp(1, 3))
+          .toList();
+      final trimmedSets = [...completedSets, ...uncompletedSets];
+      final renumbered = [
+        for (var idx = 0; idx < trimmedSets.length; idx++)
+          trimmedSets[idx].copyWith(setNumber: idx + 1),
+      ];
+      return ex.copyWith(
+        sets: renumbered.isEmpty ? ex.sets : renumbered,
+        targetSets: renumbered.isEmpty ? ex.targetSets : renumbered.length,
+        restSeconds: ex.restSeconds > 60 ? 60 : ex.restSeconds,
+      );
+    }).toList();
+
+    final merged = [...keptBefore, ...remaining];
+    if (merged.isEmpty) return;
+    final nextIdx = keptBefore.length.clamp(0, merged.length - 1);
+    final updatedSession = session.copyWith(
+      exercises: merged,
+      currentExerciseIndex: nextIdx,
+    );
+    final nextRest = merged[nextIdx].restSeconds;
+    state = state.copyWith(
+      session: updatedSession,
+      restTotalSeconds: nextRest,
+      restSecondsRemaining: state.isRestTimerActive
+          ? state.restSecondsRemaining.clamp(0, nextRest)
+          : 0,
+    );
+    await ref.read(restNotificationServiceProvider).selectionTick();
+    await _persistDraft(updatedSession);
+  }
+
   void startRestTimer({required int seconds, String? exerciseName}) {
     _restTimer?.cancel();
     final safeSeconds = seconds.clamp(15, 600);
@@ -450,17 +533,44 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
       final syncToCloud =
           ref.read(firebaseReadyProvider) &&
           ref.read(authUserProvider).value != null;
-      final hasCloudProfile = ref.read(currentProfileProvider).value != null;
+      final profile = ref.read(currentProfileProvider).value;
+      final hasCloudProfile = profile != null;
+
+      Map<String, ExerciseDefinition>? catalogById;
+      try {
+        final catalog = await ref
+            .read(exerciseCatalogRepositoryProvider)
+            .loadAll();
+        catalogById = {for (final ex in catalog) ex.id: ex};
+      } catch (_) {
+        catalogById = null;
+      }
+
+      final previousFatigue =
+          profile != null &&
+              profile.muscleFatigue.isNotEmpty &&
+              profile.muscleFatigueUpdatedAt != null
+          ? MuscleFatigueSnapshot.fromFirestoreMap(
+              profile.muscleFatigue,
+              profile.muscleFatigueUpdatedAt,
+              version: profile.muscleFatigueVersion,
+            )
+          : null;
+
       final completed = await ref
           .read(workoutRepositoryProvider)
           .commitCompletedWorkout(
             draft: session.copyWith(durationSeconds: state.elapsedSeconds),
             syncToCloud: syncToCloud,
             hasCloudUserProfile: hasCloudProfile,
+            exerciseCatalog: catalogById,
+            previousFatigue: previousFatigue,
           );
       ref.invalidate(activeDraftProvider);
       ref.invalidate(recentWorkoutsProvider);
       ref.invalidate(workoutStatsSummaryProvider);
+      ref.invalidate(statsOverviewProvider);
+      ref.invalidate(currentProfileProvider);
       state = const LiveWorkoutState();
       return completed;
     } catch (_) {

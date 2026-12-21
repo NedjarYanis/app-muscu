@@ -1,10 +1,10 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model (Phase 1 & 2 — App Muscu / Apple Kinetic)
+// Assumed Data Model (Phase 1, 2 & 3 — App Muscu / Apple Kinetic)
 // ===============================================================
 //
-// Strict Phase 1 + Phase 2 scope (Firebase Spark Plan 0 €, zero anonymous access).
+// Strict Phase 1 + Phase 2 + Phase 3 scope (Firebase Spark Plan 0 €, zero anonymous access).
 // Future collections (guilds, activity_feed) are intentionally blocked by the
 // default deny-all fallback until Phase 4.
 //
@@ -35,6 +35,10 @@ rules_version = '2';
 //   - activityLevel: string (required, 'sedentary' | 'light' | 'moderate' | 'active' | 'athlete')
 //   - streakDays: number (required, 0..36500; compatible with FieldValue.increment(1))
 //   - basicFitVisits: number (required, 0..100000; compatible with FieldValue.increment(1))
+//   - muscleFatigue: map | null (optional, Phase 3; keys strict subset of the 12 canonical
+//       'muscle_*' keys, each value finite number 0..100)
+//   - muscleFatigueUpdatedAt: timestamp | ISO-8601 string | null (optional, Phase 3)
+//   - muscleFatigueVersion: number | null (optional, Phase 3, 1..10)
 //   - createdAt: timestamp | ISO-8601 string | null (optional, immutable once non-null)
 //   - updatedAt: timestamp | ISO-8601 string | null (optional)
 //
@@ -280,6 +284,43 @@ service cloud.firestore {
              isNumberInRange(macros.fatG, 0, 1000);
     }
 
+    // Validate an optional canonical muscle entry inside users.muscleFatigue.
+    function isValidMuscleFatigueEntry(fatigue, key) {
+      return !(key in fatigue) || isNumberInRange(fatigue[key], 0, 100);
+    }
+
+    // Validate users.muscleFatigue map (Phase 3): strict subset of the 12
+    // canonical Blender/Firestore muscle keys, each finite number in [0, 100].
+    function isValidMuscleFatigueMap(fatigue) {
+      return fatigue is map &&
+             fatigue.keys().hasOnly([
+               'muscle_chest',
+               'muscle_back',
+               'muscle_quads',
+               'muscle_hamstrings',
+               'muscle_glutes',
+               'muscle_shoulders',
+               'muscle_biceps',
+               'muscle_triceps',
+               'muscle_calves',
+               'muscle_abs',
+               'muscle_lower_back',
+               'muscle_forearms'
+             ]) &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_chest') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_back') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_quads') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_hamstrings') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_glutes') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_shoulders') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_biceps') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_triceps') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_calves') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_abs') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_lower_back') &&
+             isValidMuscleFatigueEntry(fatigue, 'muscle_forearms');
+    }
+
     // ===============================================================
     // Domain Validators (called in BOTH create AND update)
     // ===============================================================
@@ -298,6 +339,9 @@ service cloud.firestore {
                'activityLevel',
                'streakDays',
                'basicFitVisits',
+               'muscleFatigue',
+               'muscleFatigueUpdatedAt',
+               'muscleFatigueVersion',
                'createdAt',
                'updatedAt'
              ]) &&
@@ -326,6 +370,9 @@ service cloud.firestore {
              data.activityLevel in ['sedentary', 'light', 'moderate', 'active', 'athlete'] &&
              isNumberInRange(data.streakDays, 0, 36500) &&
              isNumberInRange(data.basicFitVisits, 0, 100000) &&
+             (!('muscleFatigue' in data) || data.muscleFatigue == null || isValidMuscleFatigueMap(data.muscleFatigue)) &&
+             isValidOptionalTimestampOrIso(data, 'muscleFatigueUpdatedAt') &&
+             isValidOptionalNumber(data, 'muscleFatigueVersion', 1, 10) &&
              isValidOptionalTimestampOrIso(data, 'createdAt') &&
              isValidOptionalTimestampOrIso(data, 'updatedAt');
     }
@@ -509,7 +556,7 @@ service cloud.firestore {
     }
 
     // ===============================================================
-    // Collection Rules (Phase 1 & 2 Strict Scope)
+    // Collection Rules (Phase 1, 2 & 3 Strict Scope)
     // ===============================================================
 
     // Private user profile containing PII (email, biometrics).

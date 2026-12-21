@@ -1,27 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/security/byok_key_storage.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../auth/data/auth_repository.dart';
+import '../../../coach_ai/data/gemini_coach_service.dart';
+import '../../../coach_ai/domain/coach_context_builder.dart';
+import '../../../coach_ai/domain/coach_models.dart';
+import '../../../nutrition/data/nutrition_repository.dart';
+import '../../../stats_3d/application/stats_3d_controller.dart';
+import '../../data/exercise_catalog_repository.dart';
+import '../../data/workout_repository.dart';
 import '../../domain/exercise_definition.dart';
+import '../../domain/workout_models.dart';
 
 /// Contextual Live Workout AI Assistant card matching `v2_02_live_workout.png`.
 ///
-/// Works offline immediately in Phase 1 using local catalog alternatives
-/// (`assets/data/exercises.json`) when no BYOK Gemini key is configured, and
-/// reads `hasGeminiKeyProvider` ready for Phase 3 Gemini integration.
+/// Connected to the real Gemini BYOK Coach IA service with compact 30-day RAG
+/// context and 1-tap structured actions (*Swap exercice*, *Deload -15 %*,
+/// *Séance Express 35 min*), while keeping an instant intelligent local fallback
+/// when offline or without a BYOK key (plus a clear link to Profil).
 class WorkoutAiAssistantCard extends ConsumerStatefulWidget {
   const WorkoutAiAssistantCard({
     super.key,
     required this.currentExerciseName,
     required this.loadAlternatives,
     required this.onSwapExercise,
+    this.currentExerciseId,
+    this.activeSession,
+    this.onApplyDeload15,
+    this.onApplyExpress35Min,
+    this.onOpenProfileForKey,
   });
 
   final String currentExerciseName;
+  final String? currentExerciseId;
+  final WorkoutSession? activeSession;
   final Future<List<ExerciseDefinition>> Function() loadAlternatives;
   final ValueChanged<ExerciseDefinition> onSwapExercise;
+  final Future<void> Function()? onApplyDeload15;
+  final Future<void> Function()? onApplyExpress35Min;
+  final VoidCallback? onOpenProfileForKey;
 
   @override
   ConsumerState<WorkoutAiAssistantCard> createState() =>
@@ -32,8 +51,8 @@ class _WorkoutAiAssistantCardState
     extends ConsumerState<WorkoutAiAssistantCard> {
   final _promptController = TextEditingController();
   bool _loading = false;
-  String? _responseMessage;
-  List<ExerciseDefinition> _suggestions = const [];
+  CoachReply? _reply;
+  List<ExerciseDefinition> _cachedCandidates = const [];
 
   @override
   void dispose() {
@@ -41,38 +60,102 @@ class _WorkoutAiAssistantCardState
     super.dispose();
   }
 
-  Future<void> _runLocalSuggestion(
-    String query, {
-    bool painMode = false,
-  }) async {
-    setState(() => _loading = true);
+  Future<void> _askCoach(String query) async {
+    setState(() {
+      _loading = true;
+      _reply = null;
+    });
     try {
       final alternatives = await widget.loadAlternatives();
-      final hasKey = await ref.read(byokKeyStorageProvider).hasGeminiKey();
-      final lower = query.toLowerCase();
-      final isPain =
-          painMode ||
-          lower.contains('mal') ||
-          lower.contains('gêne') ||
-          lower.contains('douleur') ||
-          lower.contains('épaule') ||
-          lower.contains('genou') ||
-          lower.contains('dos');
+      _cachedCandidates = alternatives;
+      final catalog = await ref
+          .read(exerciseCatalogRepositoryProvider)
+          .loadAll();
+      final activeDef = widget.currentExerciseId == null
+          ? null
+          : catalog.cast<ExerciseDefinition?>().firstWhere(
+              (e) => e?.id == widget.currentExerciseId,
+              orElse: () => null,
+            );
+      final profile = ref.read(currentProfileProvider).value;
+      final workouts = ref.read(recentWorkoutsProvider).value ?? const [];
+      final stats = ref.read(statsOverviewProvider).value;
+      final logs = await ref
+          .read(nutritionRepositoryProvider)
+          .loadRecentLogs(limit: 10);
 
-      final message = hasKey
-          ? 'Clé Gemini BYOK détectée (connexion IA live activée en Phase 3). Alternatives locales prêtes :'
-          : isPain
-          ? 'Gêne signalée sur ${widget.currentExerciseName}. Réduis l\'amplitude ou remplace par une variante plus douce :'
-          : 'Poste occupé ? Remplace ${widget.currentExerciseName} en 1 tap par un équivalent du même muscle :';
+      final compactContext = CoachContextBuilder.buildCompactJson(
+        nowUtc: DateTime.now().toUtc(),
+        profile: profile,
+        recentWorkouts: workouts,
+        stats: stats,
+        recentNutritionLogs: logs,
+        activeSession: widget.activeSession,
+        activeExercise: activeDef,
+        swapCandidates: alternatives,
+      );
+
+      final reply = await ref
+          .read(geminiCoachServiceProvider)
+          .askCoach(
+            prompt: query,
+            mode: CoachMode.liveWorkout,
+            compactContextJson: compactContext,
+            catalog: catalog,
+            activeExercise: activeDef,
+            swapCandidates: alternatives,
+          );
 
       if (mounted) {
-        setState(() {
-          _responseMessage = message;
-          _suggestions = alternatives;
-        });
+        setState(() => _reply = reply);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _handleAction(CoachAction action) async {
+    switch (action.type) {
+      case CoachActionType.swapExercise:
+        final targetId = action.targetExerciseId;
+        if (targetId == null) return;
+        ExerciseDefinition? match = _cachedCandidates
+            .cast<ExerciseDefinition?>()
+            .firstWhere((e) => e?.id == targetId, orElse: () => null);
+        match ??= await ref
+            .read(exerciseCatalogRepositoryProvider)
+            .findById(targetId);
+        if (match == null) return;
+        widget.onSwapExercise(match);
+        if (mounted) {
+          setState(() {
+            _reply = CoachReply(
+              message: 'Remplacé par ${match!.nameFr}. Bon entraînement !',
+            );
+          });
+        }
+      case CoachActionType.deload15:
+        if (widget.onApplyDeload15 != null) {
+          await widget.onApplyDeload15!();
+        }
+        if (mounted) {
+          setState(() {
+            _reply = const CoachReply(
+              message: 'Deload -15 % appliqué sur les séries restantes (arrondi au 1,25 kg).',
+            );
+          });
+        }
+      case CoachActionType.express35Min:
+        if (widget.onApplyExpress35Min != null) {
+          await widget.onApplyExpress35Min!();
+        }
+        if (mounted) {
+          setState(() {
+            _reply = const CoachReply(
+              message: 'Séance Express 35 min appliquée : exos condensés et repos à 60 s.',
+            );
+          });
+        }
     }
   }
 
@@ -97,13 +180,22 @@ class _WorkoutAiAssistantCardState
               _QuickActionChip(
                 icon: Icons.swap_horiz_rounded,
                 label: 'Machine prise',
-                onTap: () => _runLocalSuggestion('Machine prise'),
+                onTap: () => _askCoach('Machine prise'),
               ),
               _QuickActionChip(
                 icon: Icons.healing_outlined,
                 label: 'Gêne / Douleur',
-                onTap: () =>
-                    _runLocalSuggestion('Gêne / Douleur', painMode: true),
+                onTap: () => _askCoach('Gêne / Douleur'),
+              ),
+              _QuickActionChip(
+                icon: Icons.trending_down_rounded,
+                label: 'Deload -15 %',
+                onTap: () => _askCoach('Deload -15 % fatigue'),
+              ),
+              _QuickActionChip(
+                icon: Icons.bolt_rounded,
+                label: 'Express 35 min',
+                onTap: () => _askCoach('Séance Express 35 min'),
               ),
             ],
           ),
@@ -134,7 +226,7 @@ class _WorkoutAiAssistantCardState
                     ),
                     onSubmitted: (value) {
                       if (value.trim().isEmpty) return;
-                      _runLocalSuggestion(value.trim());
+                      _askCoach(value.trim());
                       _promptController.clear();
                     },
                   ),
@@ -149,9 +241,7 @@ class _WorkoutAiAssistantCardState
                       customBorder: const CircleBorder(),
                       onTap: () {
                         final text = _promptController.text.trim();
-                        _runLocalSuggestion(
-                          text.isEmpty ? 'Machine prise' : text,
-                        );
+                        _askCoach(text.isEmpty ? 'Machine prise' : text);
                         _promptController.clear();
                       },
                       child: const SizedBox(
@@ -173,46 +263,69 @@ class _WorkoutAiAssistantCardState
             const SizedBox(height: 12),
             const LinearProgressIndicator(minHeight: 2),
           ],
-          if (_responseMessage != null) ...[
+          if (_reply != null) ...[
             const SizedBox(height: 12),
             Semantics(
               container: true,
               liveRegion: true,
-              child: Text(
-                _responseMessage!,
-                style: textTheme.bodySmall?.copyWith(
-                  color: AppColors.inkSecondary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final alt in _suggestions)
-                  ActionChip(
-                    backgroundColor: AppColors.accentActionSoft,
-                    side: BorderSide.none,
-                    shape: const StadiumBorder(),
-                    label: Text(
-                      'Remplacer · ${alt.nameFr}',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_reply!.errorMessage != null) ...[
+                    Text(
+                      _reply!.errorMessage!,
                       style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.accentActionText,
+                        color: AppColors.semanticAvoidText,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    onPressed: () {
-                      widget.onSwapExercise(alt);
-                      setState(() {
-                        _responseMessage =
-                            'Remplacé par ${alt.nameFr}. Bon entraînement !';
-                        _suggestions = const [];
-                      });
-                    },
+                    const SizedBox(height: 4),
+                  ],
+                  Text(
+                    _reply!.message,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.inkSecondary,
+                    ),
                   ),
-              ],
+                ],
+              ),
             ),
+            if (_reply!.actions.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final action in _reply!.actions)
+                    ActionChip(
+                      backgroundColor: AppColors.accentActionSoft,
+                      side: BorderSide.none,
+                      shape: const StadiumBorder(),
+                      label: Text(
+                        action.label,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.accentActionText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onPressed: () => _handleAction(action),
+                    ),
+                ],
+              ),
+            ],
+            if (_reply!.missingByokKey &&
+                widget.onOpenProfileForKey != null) ...[
+              const SizedBox(height: 4),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, AppTokens.minTouchTarget),
+                ),
+                onPressed: widget.onOpenProfileForKey,
+                icon: const Icon(Icons.key_rounded, size: 16),
+                label: const Text('Ajouter ma clé Gemini dans Profil'),
+              ),
+            ],
           ],
         ],
       ),

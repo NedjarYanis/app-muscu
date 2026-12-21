@@ -19,6 +19,13 @@ _UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => _UserProfile(
   activityLevel: $enumDecode(_$ActivityLevelEnumMap, json['activityLevel']),
   streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
   basicFitVisits: (json['basicFitVisits'] as num?)?.toInt() ?? 0,
+  muscleFatigue:
+      (json['muscleFatigue'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, (e as num).toDouble()),
+      ) ??
+      const <String, double>{},
+  muscleFatigueUpdatedAt: json['muscleFatigueUpdatedAt'] as String?,
+  muscleFatigueVersion: (json['muscleFatigueVersion'] as num?)?.toInt() ?? 1,
   createdAt: json['createdAt'] as String,
   updatedAt: json['updatedAt'] as String,
 );
@@ -37,6 +44,9 @@ Map<String, dynamic> _$UserProfileToJson(_UserProfile instance) =>
       'activityLevel': _$ActivityLevelEnumMap[instance.activityLevel]!,
       'streakDays': instance.streakDays,
       'basicFitVisits': instance.basicFitVisits,
+      'muscleFatigue': instance.muscleFatigue,
+      'muscleFatigueUpdatedAt': instance.muscleFatigueUpdatedAt,
+      'muscleFatigueVersion': instance.muscleFatigueVersion,
       'createdAt': instance.createdAt,
       'updatedAt': instance.updatedAt,
     };

@@ -270,14 +270,43 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
                 24,
               ),
               children: [
-                // Exercise Title + Info/Swap actions
+                // Exercise Title (tap opens Studio 3D) + Info/Swap actions
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
-                        currentEx.exerciseName,
-                        style: textTheme.headlineMedium,
+                      child: Semantics(
+                        button: true,
+                        label:
+                            'Ouvrir la fiche Studio 3D pour ${currentEx.exerciseName}',
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => context.push(
+                            '/studio3d/exercise/${currentEx.exerciseId}',
+                          ),
+                          child: Container(
+                            constraints: const BoxConstraints(
+                              minHeight: AppTokens.minTouchTarget,
+                            ),
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    currentEx.exerciseName,
+                                    style: textTheme.headlineMedium,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.view_in_ar_rounded,
+                                  size: 18,
+                                  color: AppColors.semanticAlignText,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     IconButton.filledTonal(
@@ -426,11 +455,16 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Live AI Assistant Card (instant local fallback + BYOK ready)
+                // Live AI Assistant Card (connected Gemini BYOK + offline fallback)
                 WorkoutAiAssistantCard(
                   currentExerciseName: currentEx.exerciseName,
+                  currentExerciseId: currentEx.exerciseId,
+                  activeSession: session,
                   loadAlternatives: controller.getAlternativesForCurrent,
                   onSwapExercise: controller.swapCurrentExercise,
+                  onApplyDeload15: () => controller.applyDeload15(),
+                  onApplyExpress35Min: controller.applyExpress35Min,
+                  onOpenProfileForKey: () => context.go('/profile'),
                 ),
                 const SizedBox(height: 10),
                 Center(
@@ -698,7 +732,7 @@ class _SetRow extends StatelessWidget {
               style: AppTypography.numeric(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w500,
-                color: AppColors.inkMuted,
+                color: AppColors.inkMutedText,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -706,31 +740,37 @@ class _SetRow extends StatelessWidget {
           ),
           const Spacer(),
           // Weight pill
-          Material(
-            color: AppColors.surfacePill,
-            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-            child: InkWell(
+          Semantics(
+            button: true,
+            excludeSemantics: true,
+            label:
+                'Série ${set.setNumber}, charge ${PlateLoadResult.formatWeightFr(set.weightKg)} kg. Modifier',
+            child: Material(
+              color: AppColors.surfacePill,
               borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-              onTap: onTapWeight,
-              child: Container(
-                constraints: const BoxConstraints(
-                  minWidth: 82,
-                  minHeight: AppTokens.minTouchTarget,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: set.isCompleted
-                      ? AppColors.surfacePill
-                      : AppColors.surfaceCard,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                  border: pillBorder,
-                ),
-                child: Text(
-                  '${PlateLoadResult.formatWeightFr(set.weightKg)} kg',
-                  style: AppTypography.numeric(
-                    fontSize: 14.5,
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                onTap: onTapWeight,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 82,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: set.isCompleted
+                        ? AppColors.surfacePill
+                        : AppColors.surfaceCard,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    border: pillBorder,
+                  ),
+                  child: Text(
+                    '${PlateLoadResult.formatWeightFr(set.weightKg)} kg',
+                    style: AppTypography.numeric(
+                      fontSize: 14.5,
+                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -738,31 +778,36 @@ class _SetRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           // Reps pill
-          Material(
-            color: AppColors.surfacePill,
-            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-            child: InkWell(
+          Semantics(
+            button: true,
+            excludeSemantics: true,
+            label: 'Série ${set.setNumber}, ${set.reps} répétitions. Modifier',
+            child: Material(
+              color: AppColors.surfacePill,
               borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-              onTap: onTapWeight,
-              child: Container(
-                constraints: const BoxConstraints(
-                  minWidth: 48,
-                  minHeight: AppTokens.minTouchTarget,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: set.isCompleted
-                      ? AppColors.surfacePill
-                      : AppColors.surfaceCard,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                  border: pillBorder,
-                ),
-                child: Text(
-                  '${set.reps}',
-                  style: AppTypography.numeric(
-                    fontSize: 14.5,
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                onTap: onTapWeight,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: AppTokens.minTouchTarget,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: set.isCompleted
+                        ? AppColors.surfacePill
+                        : AppColors.surfaceCard,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    border: pillBorder,
+                  ),
+                  child: Text(
+                    '${set.reps}',
+                    style: AppTypography.numeric(
+                      fontSize: 14.5,
+                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserProfile {
 
- String get uid; String get email; String get displayName; double get weightKg; double get heightCm; int get age; BiologicalSex get sex; double? get bodyFatPercent; FitnessGoal get goal; ActivityLevel get activityLevel; int get streakDays; int get basicFitVisits; String get createdAt; String get updatedAt;
+ String get uid; String get email; String get displayName; double get weightKg; double get heightCm; int get age; BiologicalSex get sex; double? get bodyFatPercent; FitnessGoal get goal; ActivityLevel get activityLevel; int get streakDays; int get basicFitVisits; Map<String, double> get muscleFatigue; String? get muscleFatigueUpdatedAt; int get muscleFatigueVersion; String get createdAt; String get updatedAt;
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $UserProfileCopyWith<UserProfile> get copyWith => _$UserProfileCopyWithImpl<User
 @override
 bool operator ==(Object other) {
   final _this = this as UserProfile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserProfile&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.weightKg, _this.weightKg) || other.weightKg == _this.weightKg)&&(identical(other.heightCm, _this.heightCm) || other.heightCm == _this.heightCm)&&(identical(other.age, _this.age) || other.age == _this.age)&&(identical(other.sex, _this.sex) || other.sex == _this.sex)&&(identical(other.bodyFatPercent, _this.bodyFatPercent) || other.bodyFatPercent == _this.bodyFatPercent)&&(identical(other.goal, _this.goal) || other.goal == _this.goal)&&(identical(other.activityLevel, _this.activityLevel) || other.activityLevel == _this.activityLevel)&&(identical(other.streakDays, _this.streakDays) || other.streakDays == _this.streakDays)&&(identical(other.basicFitVisits, _this.basicFitVisits) || other.basicFitVisits == _this.basicFitVisits)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserProfile&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.weightKg, _this.weightKg) || other.weightKg == _this.weightKg)&&(identical(other.heightCm, _this.heightCm) || other.heightCm == _this.heightCm)&&(identical(other.age, _this.age) || other.age == _this.age)&&(identical(other.sex, _this.sex) || other.sex == _this.sex)&&(identical(other.bodyFatPercent, _this.bodyFatPercent) || other.bodyFatPercent == _this.bodyFatPercent)&&(identical(other.goal, _this.goal) || other.goal == _this.goal)&&(identical(other.activityLevel, _this.activityLevel) || other.activityLevel == _this.activityLevel)&&(identical(other.streakDays, _this.streakDays) || other.streakDays == _this.streakDays)&&(identical(other.basicFitVisits, _this.basicFitVisits) || other.basicFitVisits == _this.basicFitVisits)&&const DeepCollectionEquality().equals(other.muscleFatigue, _this.muscleFatigue)&&(identical(other.muscleFatigueUpdatedAt, _this.muscleFatigueUpdatedAt) || other.muscleFatigueUpdatedAt == _this.muscleFatigueUpdatedAt)&&(identical(other.muscleFatigueVersion, _this.muscleFatigueVersion) || other.muscleFatigueVersion == _this.muscleFatigueVersion)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UserProfile;
-  return Object.hash(runtimeType,_this.uid,_this.email,_this.displayName,_this.weightKg,_this.heightCm,_this.age,_this.sex,_this.bodyFatPercent,_this.goal,_this.activityLevel,_this.streakDays,_this.basicFitVisits,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.uid,_this.email,_this.displayName,_this.weightKg,_this.heightCm,_this.age,_this.sex,_this.bodyFatPercent,_this.goal,_this.activityLevel,_this.streakDays,_this.basicFitVisits,const DeepCollectionEquality().hash(_this.muscleFatigue),_this.muscleFatigueUpdatedAt,_this.muscleFatigueVersion,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as UserProfile;
-  return 'UserProfile(uid: ${_this.uid}, email: ${_this.email}, displayName: ${_this.displayName}, weightKg: ${_this.weightKg}, heightCm: ${_this.heightCm}, age: ${_this.age}, sex: ${_this.sex}, bodyFatPercent: ${_this.bodyFatPercent}, goal: ${_this.goal}, activityLevel: ${_this.activityLevel}, streakDays: ${_this.streakDays}, basicFitVisits: ${_this.basicFitVisits}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'UserProfile(uid: ${_this.uid}, email: ${_this.email}, displayName: ${_this.displayName}, weightKg: ${_this.weightKg}, heightCm: ${_this.heightCm}, age: ${_this.age}, sex: ${_this.sex}, bodyFatPercent: ${_this.bodyFatPercent}, goal: ${_this.goal}, activityLevel: ${_this.activityLevel}, streakDays: ${_this.streakDays}, basicFitVisits: ${_this.basicFitVisits}, muscleFatigue: ${_this.muscleFatigue}, muscleFatigueUpdatedAt: ${_this.muscleFatigueUpdatedAt}, muscleFatigueVersion: ${_this.muscleFatigueVersion}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $UserProfileCopyWith<$Res>  {
   factory $UserProfileCopyWith(UserProfile value, $Res Function(UserProfile) _then) = _$UserProfileCopyWithImpl;
 @useResult
 $Res call({
- String uid, String email, String displayName, double weightKg, double heightCm, int age, BiologicalSex sex, double? bodyFatPercent, FitnessGoal goal, ActivityLevel activityLevel, int streakDays, int basicFitVisits, String createdAt, String updatedAt
+ String uid, String email, String displayName, double weightKg, double heightCm, int age, BiologicalSex sex, double? bodyFatPercent, FitnessGoal goal, ActivityLevel activityLevel, int streakDays, int basicFitVisits, Map<String, double> muscleFatigue, String? muscleFatigueUpdatedAt, int muscleFatigueVersion, String createdAt, String updatedAt
 });
 
 
@@ -71,7 +71,7 @@ class _$UserProfileCopyWithImpl<$Res>
 
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? email = null,Object? displayName = null,Object? weightKg = null,Object? heightCm = null,Object? age = null,Object? sex = null,Object? bodyFatPercent = freezed,Object? goal = null,Object? activityLevel = null,Object? streakDays = null,Object? basicFitVisits = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? email = null,Object? displayName = null,Object? weightKg = null,Object? heightCm = null,Object? age = null,Object? sex = null,Object? bodyFatPercent = freezed,Object? goal = null,Object? activityLevel = null,Object? streakDays = null,Object? basicFitVisits = null,Object? muscleFatigue = null,Object? muscleFatigueUpdatedAt = freezed,Object? muscleFatigueVersion = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(UserProfile(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -85,6 +85,9 @@ as double?,goal: null == goal ? _self.goal : goal // ignore: cast_nullable_to_no
 as FitnessGoal,activityLevel: null == activityLevel ? _self.activityLevel : activityLevel // ignore: cast_nullable_to_non_nullable
 as ActivityLevel,streakDays: null == streakDays ? _self.streakDays : streakDays // ignore: cast_nullable_to_non_nullable
 as int,basicFitVisits: null == basicFitVisits ? _self.basicFitVisits : basicFitVisits // ignore: cast_nullable_to_non_nullable
+as int,muscleFatigue: null == muscleFatigue ? _self.muscleFatigue : muscleFatigue // ignore: cast_nullable_to_non_nullable
+as Map<String, double>,muscleFatigueUpdatedAt: freezed == muscleFatigueUpdatedAt ? _self.muscleFatigueUpdatedAt : muscleFatigueUpdatedAt // ignore: cast_nullable_to_non_nullable
+as String?,muscleFatigueVersion: null == muscleFatigueVersion ? _self.muscleFatigueVersion : muscleFatigueVersion // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as String,
@@ -172,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String email,  String displayName,  double weightKg,  double heightCm,  int age,  BiologicalSex sex,  double? bodyFatPercent,  FitnessGoal goal,  ActivityLevel activityLevel,  int streakDays,  int basicFitVisits,  String createdAt,  String updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String email,  String displayName,  double weightKg,  double heightCm,  int age,  BiologicalSex sex,  double? bodyFatPercent,  FitnessGoal goal,  ActivityLevel activityLevel,  int streakDays,  int basicFitVisits,  Map<String, double> muscleFatigue,  String? muscleFatigueUpdatedAt,  int muscleFatigueVersion,  String createdAt,  String updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserProfile() when $default != null:
-return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.heightCm,_that.age,_that.sex,_that.bodyFatPercent,_that.goal,_that.activityLevel,_that.streakDays,_that.basicFitVisits,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.heightCm,_that.age,_that.sex,_that.bodyFatPercent,_that.goal,_that.activityLevel,_that.streakDays,_that.basicFitVisits,_that.muscleFatigue,_that.muscleFatigueUpdatedAt,_that.muscleFatigueVersion,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -193,10 +196,10 @@ return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.hei
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String email,  String displayName,  double weightKg,  double heightCm,  int age,  BiologicalSex sex,  double? bodyFatPercent,  FitnessGoal goal,  ActivityLevel activityLevel,  int streakDays,  int basicFitVisits,  String createdAt,  String updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String email,  String displayName,  double weightKg,  double heightCm,  int age,  BiologicalSex sex,  double? bodyFatPercent,  FitnessGoal goal,  ActivityLevel activityLevel,  int streakDays,  int basicFitVisits,  Map<String, double> muscleFatigue,  String? muscleFatigueUpdatedAt,  int muscleFatigueVersion,  String createdAt,  String updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _UserProfile():
-return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.heightCm,_that.age,_that.sex,_that.bodyFatPercent,_that.goal,_that.activityLevel,_that.streakDays,_that.basicFitVisits,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.heightCm,_that.age,_that.sex,_that.bodyFatPercent,_that.goal,_that.activityLevel,_that.streakDays,_that.basicFitVisits,_that.muscleFatigue,_that.muscleFatigueUpdatedAt,_that.muscleFatigueVersion,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +216,10 @@ return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.hei
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String email,  String displayName,  double weightKg,  double heightCm,  int age,  BiologicalSex sex,  double? bodyFatPercent,  FitnessGoal goal,  ActivityLevel activityLevel,  int streakDays,  int basicFitVisits,  String createdAt,  String updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String email,  String displayName,  double weightKg,  double heightCm,  int age,  BiologicalSex sex,  double? bodyFatPercent,  FitnessGoal goal,  ActivityLevel activityLevel,  int streakDays,  int basicFitVisits,  Map<String, double> muscleFatigue,  String? muscleFatigueUpdatedAt,  int muscleFatigueVersion,  String createdAt,  String updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _UserProfile() when $default != null:
-return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.heightCm,_that.age,_that.sex,_that.bodyFatPercent,_that.goal,_that.activityLevel,_that.streakDays,_that.basicFitVisits,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.heightCm,_that.age,_that.sex,_that.bodyFatPercent,_that.goal,_that.activityLevel,_that.streakDays,_that.basicFitVisits,_that.muscleFatigue,_that.muscleFatigueUpdatedAt,_that.muscleFatigueVersion,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -228,7 +231,7 @@ return $default(_that.uid,_that.email,_that.displayName,_that.weightKg,_that.hei
 @JsonSerializable()
 
 class _UserProfile implements UserProfile {
-  const _UserProfile({required this.uid, required this.email, required this.displayName, required this.weightKg, required this.heightCm, required this.age, required this.sex, this.bodyFatPercent, required this.goal, required this.activityLevel, this.streakDays = 0, this.basicFitVisits = 0, required this.createdAt, required this.updatedAt});
+  const _UserProfile({required this.uid, required this.email, required this.displayName, required this.weightKg, required this.heightCm, required this.age, required this.sex, this.bodyFatPercent, required this.goal, required this.activityLevel, this.streakDays = 0, this.basicFitVisits = 0,  Map<String, double> muscleFatigue = const <String, double>{}, this.muscleFatigueUpdatedAt, this.muscleFatigueVersion = 1, required this.createdAt, required this.updatedAt}): _muscleFatigue = muscleFatigue;
   factory _UserProfile.fromJson(Map<String, dynamic> json) => _$UserProfileFromJson(json);
 
 @override final  String uid;
@@ -243,6 +246,15 @@ class _UserProfile implements UserProfile {
 @override final  ActivityLevel activityLevel;
 @override@JsonKey() final  int streakDays;
 @override@JsonKey() final  int basicFitVisits;
+ final  Map<String, double> _muscleFatigue;
+@override@JsonKey() Map<String, double> get muscleFatigue {
+  if (_muscleFatigue is EqualUnmodifiableMapView) return _muscleFatigue;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_muscleFatigue);
+}
+
+@override final  String? muscleFatigueUpdatedAt;
+@override@JsonKey() final  int muscleFatigueVersion;
 @override final  String createdAt;
 @override final  String updatedAt;
 
@@ -259,18 +271,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserProfile&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.weightKg, weightKg) || other.weightKg == weightKg)&&(identical(other.heightCm, heightCm) || other.heightCm == heightCm)&&(identical(other.age, age) || other.age == age)&&(identical(other.sex, sex) || other.sex == sex)&&(identical(other.bodyFatPercent, bodyFatPercent) || other.bodyFatPercent == bodyFatPercent)&&(identical(other.goal, goal) || other.goal == goal)&&(identical(other.activityLevel, activityLevel) || other.activityLevel == activityLevel)&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.basicFitVisits, basicFitVisits) || other.basicFitVisits == basicFitVisits)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserProfile&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.weightKg, weightKg) || other.weightKg == weightKg)&&(identical(other.heightCm, heightCm) || other.heightCm == heightCm)&&(identical(other.age, age) || other.age == age)&&(identical(other.sex, sex) || other.sex == sex)&&(identical(other.bodyFatPercent, bodyFatPercent) || other.bodyFatPercent == bodyFatPercent)&&(identical(other.goal, goal) || other.goal == goal)&&(identical(other.activityLevel, activityLevel) || other.activityLevel == activityLevel)&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.basicFitVisits, basicFitVisits) || other.basicFitVisits == basicFitVisits)&&const DeepCollectionEquality().equals(other.muscleFatigue, _muscleFatigue)&&(identical(other.muscleFatigueUpdatedAt, muscleFatigueUpdatedAt) || other.muscleFatigueUpdatedAt == muscleFatigueUpdatedAt)&&(identical(other.muscleFatigueVersion, muscleFatigueVersion) || other.muscleFatigueVersion == muscleFatigueVersion)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,uid,email,displayName,weightKg,heightCm,age,sex,bodyFatPercent,goal,activityLevel,streakDays,basicFitVisits,createdAt,updatedAt);
+    return Object.hash(runtimeType,uid,email,displayName,weightKg,heightCm,age,sex,bodyFatPercent,goal,activityLevel,streakDays,basicFitVisits,const DeepCollectionEquality().hash(_muscleFatigue),muscleFatigueUpdatedAt,muscleFatigueVersion,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'UserProfile(uid: $uid, email: $email, displayName: $displayName, weightKg: $weightKg, heightCm: $heightCm, age: $age, sex: $sex, bodyFatPercent: $bodyFatPercent, goal: $goal, activityLevel: $activityLevel, streakDays: $streakDays, basicFitVisits: $basicFitVisits, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserProfile(uid: $uid, email: $email, displayName: $displayName, weightKg: $weightKg, heightCm: $heightCm, age: $age, sex: $sex, bodyFatPercent: $bodyFatPercent, goal: $goal, activityLevel: $activityLevel, streakDays: $streakDays, basicFitVisits: $basicFitVisits, muscleFatigue: $muscleFatigue, muscleFatigueUpdatedAt: $muscleFatigueUpdatedAt, muscleFatigueVersion: $muscleFatigueVersion, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -281,7 +293,7 @@ abstract mixin class _$UserProfileCopyWith<$Res> implements $UserProfileCopyWith
   factory _$UserProfileCopyWith(_UserProfile value, $Res Function(_UserProfile) _then) = __$UserProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String uid, String email, String displayName, double weightKg, double heightCm, int age, BiologicalSex sex, double? bodyFatPercent, FitnessGoal goal, ActivityLevel activityLevel, int streakDays, int basicFitVisits, String createdAt, String updatedAt
+ String uid, String email, String displayName, double weightKg, double heightCm, int age, BiologicalSex sex, double? bodyFatPercent, FitnessGoal goal, ActivityLevel activityLevel, int streakDays, int basicFitVisits, Map<String, double> muscleFatigue, String? muscleFatigueUpdatedAt, int muscleFatigueVersion, String createdAt, String updatedAt
 });
 
 
@@ -298,7 +310,7 @@ class __$UserProfileCopyWithImpl<$Res>
 
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? email = null,Object? displayName = null,Object? weightKg = null,Object? heightCm = null,Object? age = null,Object? sex = null,Object? bodyFatPercent = freezed,Object? goal = null,Object? activityLevel = null,Object? streakDays = null,Object? basicFitVisits = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? email = null,Object? displayName = null,Object? weightKg = null,Object? heightCm = null,Object? age = null,Object? sex = null,Object? bodyFatPercent = freezed,Object? goal = null,Object? activityLevel = null,Object? streakDays = null,Object? basicFitVisits = null,Object? muscleFatigue = null,Object? muscleFatigueUpdatedAt = freezed,Object? muscleFatigueVersion = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_UserProfile(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -312,6 +324,9 @@ as double?,goal: null == goal ? _self.goal : goal // ignore: cast_nullable_to_no
 as FitnessGoal,activityLevel: null == activityLevel ? _self.activityLevel : activityLevel // ignore: cast_nullable_to_non_nullable
 as ActivityLevel,streakDays: null == streakDays ? _self.streakDays : streakDays // ignore: cast_nullable_to_non_nullable
 as int,basicFitVisits: null == basicFitVisits ? _self.basicFitVisits : basicFitVisits // ignore: cast_nullable_to_non_nullable
+as int,muscleFatigue: null == muscleFatigue ? _self._muscleFatigue : muscleFatigue // ignore: cast_nullable_to_non_nullable
+as Map<String, double>,muscleFatigueUpdatedAt: freezed == muscleFatigueUpdatedAt ? _self.muscleFatigueUpdatedAt : muscleFatigueUpdatedAt // ignore: cast_nullable_to_non_nullable
+as String?,muscleFatigueVersion: null == muscleFatigueVersion ? _self.muscleFatigueVersion : muscleFatigueVersion // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as String,
