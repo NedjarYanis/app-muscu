@@ -1,18 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/router/app_router.dart';
-import '../../../core/security/byok_key_storage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../auth/data/auth_repository.dart';
-import '../../auth/domain/user_profile.dart';
-import '../../workouts/data/workout_repository.dart';
+import '../../rpg_social/application/rpg_social_controller.dart';
+import '../../rpg_social/domain/dots_engine.dart';
+import '../../rpg_social/domain/rpg_engine.dart';
+import '../../rpg_social/domain/rpg_models.dart';
+import '../../rpg_social/presentation/widgets/competition_guild_section.dart';
+import '../../rpg_social/presentation/widgets/skill_tree_card.dart';
+import '../../rpg_social/presentation/widgets/titanium_pr_card.dart';
+import 'widgets/profile_settings_sheet.dart';
 
-/// Profile & Security tab featuring morphological summary and BYOK Gemini key
-/// management (`flutter_secure_storage`, zero keys in Git).
+enum _ProfileSectionTab { skills, guild }
+
+/// Profile RPG, Apple Titanium PR Card & Social Podium screen faithful to
+/// `docs/stitch/v2_05_profile_rpg.png` and `DESIGN.md` V2 (Apple Kinetic).
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -21,153 +26,130 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  final _keyController = TextEditingController();
-  bool _savingKey = false;
-  bool _obscureKey = true;
+  final _cardRepaintKey = GlobalKey();
+  _ProfileSectionTab _activeTab = _ProfileSectionTab.skills;
+  bool _sharing = false;
 
-  @override
-  void dispose() {
-    _keyController.dispose();
-    super.dispose();
+  String _formatSpacedInt(int value) {
+    final raw = value.toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < raw.length; i++) {
+      final posFromEnd = raw.length - i;
+      buffer.write(raw[i]);
+      if (posFromEnd > 1 && posFromEnd % 3 == 1) {
+        buffer.write(' ');
+      }
+    }
+    return buffer.toString();
   }
 
-  Future<void> _saveGeminiKey() async {
-    final value = _keyController.text.trim();
-    if (value.isEmpty) return;
-    setState(() => _savingKey = true);
-    try {
-      await ref.read(byokKeyStorageProvider).saveGeminiKey(value);
-      _keyController.clear();
-      ref.invalidate(hasGeminiKeyProvider);
-      if (mounted) {
+  Future<void> _shareTitaniumCard(RpgProfileSnapshot snapshot) async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    final dots = DotsEngine.formatDotsFr(snapshot.dotsScore);
+    final ok = await captureAndShareTitaniumCard(
+      repaintKey: _cardRepaintKey,
+      context: context,
+      shareText:
+          'Ma carte Titanium App Muscu : ${snapshot.overallRating} (${snapshot.tierLabelFr}) · $dots DOTS',
+    );
+    if (mounted) {
+      setState(() => _sharing = false);
+      if (!ok) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Clé Gemini enregistrée dans le coffre sécurisé.'),
+            content: Text('Impossible de partager la carte pour le moment.'),
           ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _savingKey = false);
     }
   }
 
-  Future<void> _deleteGeminiKey() async {
-    setState(() => _savingKey = true);
-    try {
-      await ref.read(byokKeyStorageProvider).deleteGeminiKey();
-      ref.invalidate(hasGeminiKeyProvider);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Clé Gemini supprimée de l\'appareil.')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _savingKey = false);
-    }
-  }
-
-  Future<void> _signOut() async {
-    final ready = ref.read(firebaseReadyProvider);
-    final user = ref.read(authUserProvider).value;
-    if (ready && user != null) {
-      await ref.read(authRepositoryProvider).signOut();
-    }
-    ref.read(localSessionActiveProvider.notifier).setActive(false);
-    ref.read(currentProfileProvider.notifier).setLocalDemoProfile(null);
-    if (mounted) context.go('/auth');
+  void _openSettings() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const ProfileSettingsSheet(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final profile = ref.watch(currentProfileProvider).value;
-    final stats = ref.watch(workoutStatsSummaryProvider).value;
-    final hasKey = ref.watch(hasGeminiKeyProvider).value ?? false;
+    final snapshot =
+        ref.watch(rpgSnapshotProvider).value ?? const RpgProfileSnapshot();
+    final displayName = (profile?.displayName.trim().isNotEmpty ?? false)
+        ? profile!.displayName
+        : 'Athlète';
+    final currentUid = profile?.uid ?? 'local-preview';
+    final nextLevelLabel = snapshot.level >= RpgEngine.maxLevel
+        ? 'MAX'
+        : '${snapshot.level + 1}';
 
     return SafeArea(
       bottom: false,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppTokens.screenX,
-          20,
+          16,
           AppTokens.screenX,
           120,
         ),
         children: [
-          Text('Profil', style: textTheme.headlineLarge),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceCard,
-              borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-              boxShadow: AppColors.cardShadow,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: AppColors.inkPrimary,
-                      child: Text(
-                        (profile?.displayName.isNotEmpty ?? false)
-                            ? profile!.displayName[0].toUpperCase()
-                            : 'U',
-                        style: textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            profile?.displayName ?? 'Athlète',
-                            style: textTheme.titleLarge,
-                          ),
-                          Text(
-                            profile?.goal.labelFr ?? 'Objectif non défini',
-                            style: textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+          // Top Header: Title + Share + Settings Gear
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text('Profil', style: textTheme.headlineLarge),
                 ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MetricTile(
-                        label: 'Poids',
-                        value:
-                            '${(profile?.weightKg ?? 0).toStringAsFixed(1).replaceAll('.', ',')} kg',
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _MetricTile(
-                        label: 'Taille',
-                        value: '${(profile?.heightCm ?? 0).round()} cm',
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _MetricTile(
-                        label: 'Séances',
-                        value: '${stats?.totalWorkouts ?? 0}',
-                      ),
-                    ),
-                  ],
+              ),
+              IconButton.filled(
+                tooltip: 'Partager la carte PR',
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.surfaceCard,
+                  foregroundColor: AppColors.inkPrimary,
+                  minimumSize: const Size(
+                    AppTokens.minTouchTarget,
+                    AppTokens.minTouchTarget,
+                  ),
                 ),
-              ],
-            ),
+                onPressed: _sharing ? null : () => _shareTitaniumCard(snapshot),
+                icon: Icon(
+                  Icons.ios_share_rounded,
+                  color: _sharing ? AppColors.inkMuted : AppColors.inkPrimary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                tooltip: 'Réglages',
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.surfaceCard,
+                  foregroundColor: AppColors.inkPrimary,
+                  minimumSize: const Size(
+                    AppTokens.minTouchTarget,
+                    AppTokens.minTouchTarget,
+                  ),
+                ),
+                onPressed: _openSettings,
+                icon: const Icon(Icons.settings_outlined, size: 22),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
+
+          // Apple Titanium FIFA-Style PR Card (RepaintBoundary)
+          TitaniumPrCard(
+            displayName: displayName,
+            snapshot: snapshot,
+            repaintKey: _cardRepaintKey,
+          ),
+          const SizedBox(height: 16),
+
+          // XP & DOTS Progress Card
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -178,173 +160,140 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.key_rounded,
-                      size: 20,
-                      color: AppColors.inkPrimary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Clé Gemini (BYOK)',
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: hasKey
-                            ? AppColors.semanticFeelSoft
-                            : AppColors.surfacePill,
-                        borderRadius: BorderRadius.circular(
-                          AppTokens.radiusPill,
-                        ),
-                      ),
-                      child: Text(
-                        hasKey ? 'Configurée' : 'Locale',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: hasKey
-                              ? AppColors.semanticFeelText
-                              : AppColors.inkSecondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
                 Text(
-                  'Stockée uniquement sur ton téléphone via Keychain / Keystore. Aucune clé n\'est incluse dans le code ou Git.',
-                  style: textTheme.bodySmall,
+                  'Niveau ${snapshot.level} → $nextLevelLabel',
+                  style: textTheme.titleLarge,
                 ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _keyController,
-                  obscureText: _obscureKey,
-                  decoration: InputDecoration(
-                    hintText: 'AIza... (optionnelle en Phase 1)',
-                    suffixIcon: IconButton(
-                      tooltip: _obscureKey ? 'Afficher' : 'Masquer',
-                      constraints: const BoxConstraints(
-                        minWidth: AppTokens.minTouchTarget,
-                        minHeight: AppTokens.minTouchTarget,
-                      ),
-                      icon: Icon(
-                        _obscureKey
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                      onPressed: () =>
-                          setState(() => _obscureKey = !_obscureKey),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  child: LinearProgressIndicator(
+                    value: snapshot.levelProgress.clamp(0.0, 1.0),
+                    minHeight: 8,
+                    backgroundColor: AppColors.surfacePill,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      AppColors.accentActionText,
                     ),
+                    semanticsLabel:
+                        'Progression niveau ${snapshot.level} vers $nextLevelLabel',
+                    semanticsValue:
+                        '${(snapshot.levelProgress.clamp(0.0, 1.0) * 100).round()}',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '${_formatSpacedInt(snapshot.xp)} / ${_formatSpacedInt(snapshot.nextLevelXp)} XP',
+                  style: AppTypography.numeric(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.inkSecondary,
                   ),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: _savingKey ? null : _saveGeminiKey,
-                        child: const Text('Enregistrer la clé'),
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.semanticFeelSoft,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                  child: Text(
+                    '${DotsEngine.formatDotsFr(snapshot.dotsScore)} DOTS'
+                    '${snapshot.isEstimatedDots && snapshot.dotsScore > 0 ? ' (est.)' : ''}',
+                    style: AppTypography.numeric(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.semanticFeelText,
                     ),
-                    if (hasKey) ...[
-                      const SizedBox(width: 10),
-                      IconButton.filledTonal(
-                        tooltip: 'Supprimer la clé',
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.semanticAvoidSoft,
-                          foregroundColor: AppColors.semanticAvoid,
-                          minimumSize: const Size(
-                            AppTokens.primaryCtaHeight,
-                            AppTokens.primaryCtaHeight,
-                          ),
-                        ),
-                        onPressed: _savingKey ? null : _deleteGeminiKey,
-                        icon: const Icon(Icons.delete_outline_rounded),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
+
+          // Segmented control: Compétences <-> Guilde & Podium
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: AppColors.surfaceCard,
-              borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-              boxShadow: AppColors.cardShadow,
+              color: AppColors.surfacePill,
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Row(
               children: [
-                Text(
-                  'Budget 0 € · SideStore Safe',
-                  style: textTheme.titleSmall,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Auth Email/Mot de passe uniquement, Firestore hors-ligne Spark et notifications locales.',
-                  style: textTheme.bodySmall,
-                ),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(
-                      double.infinity,
-                      AppTokens.minTouchTarget,
-                    ),
-                    side: const BorderSide(color: AppColors.borderHairline),
-                    foregroundColor: AppColors.semanticAvoidText,
-                    shape: const StadiumBorder(),
+                Expanded(
+                  child: _SectionTabButton(
+                    label: 'Compétences',
+                    selected: _activeTab == _ProfileSectionTab.skills,
+                    onTap: () =>
+                        setState(() => _activeTab = _ProfileSectionTab.skills),
                   ),
-                  onPressed: _signOut,
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Se déconnecter'),
+                ),
+                Expanded(
+                  child: _SectionTabButton(
+                    label: 'Guilde & Podium',
+                    selected: _activeTab == _ProfileSectionTab.guild,
+                    onTap: () =>
+                        setState(() => _activeTab = _ProfileSectionTab.guild),
+                  ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 16),
+
+          if (_activeTab == _ProfileSectionTab.skills)
+            SkillTreeCard(nodes: snapshot.skillTree)
+          else
+            CompetitionGuildSection(
+              quests: snapshot.quests,
+              currentUid: currentUid,
+            ),
         ],
       ),
     );
   }
 }
 
-class _MetricTile extends StatelessWidget {
-  const _MetricTile({required this.label, required this.value});
+class _SectionTabButton extends StatelessWidget {
+  const _SectionTabButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
-  final String value;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surfacePill,
-        borderRadius: BorderRadius.circular(AppTokens.radiusSubcard),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: AppTypography.numeric(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.surfaceCard : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: AppTokens.minTouchTarget,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? AppColors.inkPrimary : AppColors.inkSecondary,
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

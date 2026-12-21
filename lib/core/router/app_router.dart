@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
+import '../../features/integrations/spotify/spotify_controller.dart';
 import '../../features/nutrition/presentation/nutrition_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
@@ -39,6 +40,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/home',
     redirect: (context, state) {
       final path = state.uri.path;
+      // Handle Spotify OAuth PKCE deep link callback without crashing GoRouter.
+      if (state.uri.scheme == 'appmuscu' ||
+          state.uri.host == 'spotify-callback' ||
+          path == '/spotify-callback') {
+        Future.microtask(
+          () => ref
+              .read(spotifyControllerProvider.notifier)
+              .handleAuthCallback(state.uri),
+        );
+        return '/profile';
+      }
       final firebaseUser = authAsync.value;
       final profile = profileAsync.value;
       final isSignedIn = firebaseUser != null || localSession;

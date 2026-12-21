@@ -1,19 +1,19 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model (Phase 1, 2 & 3 — App Muscu / Apple Kinetic)
+// Assumed Data Model (Phase 1, 2, 3 & 4 — App Muscu / Apple Kinetic)
 // ===============================================================
 //
-// Strict Phase 1 + Phase 2 + Phase 3 scope (Firebase Spark Plan 0 €, zero anonymous access).
-// Future collections (guilds, activity_feed) are intentionally blocked by the
-// default deny-all fallback until Phase 4.
+// Strict Phase 1–4 scope (Firebase Spark Plan 0 €, zero anonymous access, zero exposed PII).
+// All unspecified collections/documents are denied by the default deny-all fallback.
 //
 // NOTE ON TIMESTAMPS:
 //   Freezed + json_serializable payloads may send ISO-8601 strings
-//   (e.g. DateTime.toIso8601String()), while WriteBatch / server writes may
-//   use FieldValue.serverTimestamp() (Firestore 'timestamp' type).
-//   Prefer 'timestamp' where possible because ISO-8601 regex checks format
-//   ONLY (not calendar logic such as Feb 31).
+//   (e.g. DateTime.toIso8601String()), while WriteBatch / server writes use
+//   FieldValue.serverTimestamp() (Firestore 'timestamp' type).
+//   Prefer 'timestamp' where possible (mandatory for guild/member/invite/feed
+//   authoritative timestamps) because ISO-8601 regex checks format ONLY
+//   (not calendar logic such as Feb 31).
 //
 // NOTE ON NESTED LISTS:
 //   'programs.days' (<= 14), 'workouts.exercises' (<= 40), and
@@ -21,7 +21,7 @@ rules_version = '2';
 //   list type and size bounds. Harden with nested map checks in a later pass.
 //
 // Collection: users
-// Document ID: {uid} (must equal request.auth.uid)
+// Document ID: {uid} (must equal request.auth.uid; get owner-only, list forbidden)
 // Fields:
 //   - uid: string (required, immutable, == uid == request.auth.uid)
 //   - email: string (required, immutable, valid email, <= 254 chars, matches token email when present)
@@ -35,10 +35,24 @@ rules_version = '2';
 //   - activityLevel: string (required, 'sedentary' | 'light' | 'moderate' | 'active' | 'athlete')
 //   - streakDays: number (required, 0..36500; compatible with FieldValue.increment(1))
 //   - basicFitVisits: number (required, 0..100000; compatible with FieldValue.increment(1))
-//   - muscleFatigue: map | null (optional, Phase 3; keys strict subset of the 12 canonical
-//       'muscle_*' keys, each value finite number 0..100)
+//   - muscleFatigue: map | null (optional, Phase 3; subset of 12 canonical 'muscle_*' keys, 0..100)
 //   - muscleFatigueUpdatedAt: timestamp | ISO-8601 string | null (optional, Phase 3)
 //   - muscleFatigueVersion: number | null (optional, Phase 3, 1..10)
+//   - xp: number (optional, Phase 4, 0..1000000)
+//   - level: number (optional, Phase 4, 1..99)
+//   - dotsScore: number (optional, Phase 4, 0..1000)
+//   - overallRating: number (optional, Phase 4, 1..99)
+//   - bestSquatKg: number (optional, Phase 4, 0..550 and <= 5.5 * weightKg)
+//   - bestBenchKg: number (optional, Phase 4, 0..380 and <= 4.0 * weightKg)
+//   - bestDeadliftKg: number (optional, Phase 4, 0..550 and <= 6.0 * weightKg)
+//   - muscleXp: map | null (optional, Phase 4; subset of 12 canonical 'muscle_*' keys, 0..200000)
+//   - muscleLevels: map | null (optional, Phase 4; subset of 12 canonical 'muscle_*' keys, 1..99)
+//   - isAtGym: bool (optional, Phase 4)
+//   - gymStatusUpdatedAt: timestamp | ISO-8601 string | null (optional, Phase 4)
+//   - basicFitStreakDays: number (optional, Phase 4, 0..36500)
+//   - basicFitTotalMinutes: number (optional, Phase 4, 0..10000000)
+//   - basicFitLastVisitAt: timestamp | ISO-8601 string | null (optional, Phase 4)
+//   - activeGuildId: string | null (optional, Phase 4, 1..128 chars when non-null)
 //   - createdAt: timestamp | ISO-8601 string | null (optional, immutable once non-null)
 //   - updatedAt: timestamp | ISO-8601 string | null (optional)
 //
@@ -51,7 +65,6 @@ rules_version = '2';
 //   - currentStreakDays: number (required, 0..36500)
 //   - totalPrs: number (required, 0..1000000; compatible with FieldValue.increment)
 //   - lastWorkoutAt: timestamp | ISO-8601 string | null (optional)
-//   (Compatible with SetOptions(merge: true); first creation must provide all required numeric fields.)
 //
 // Subcollection: users/{uid}/programs
 // Document ID: {programId} (1..128 chars)
@@ -95,33 +108,67 @@ rules_version = '2';
 //   - updatedAt: timestamp | ISO-8601 string | null (optional)
 //
 // Collection: community_foods
-// Document ID: {foodId} (1..128 chars, typically sanitized barcode or item ID)
+// Document ID: {foodId} (1..128 chars)
 // Fields:
-//   - id: string (required, immutable, == foodId, 1..128 chars)
-//   - barcode: string | null (optional, 4..64 chars when non-null)
-//   - name: string (required, 1..160 chars)
-//   - brand: string | null (optional, 0..120 chars when non-null)
-//   - servingSizeLabel: string | null (optional, 0..80 chars when non-null)
-//   - servingQuantityG: number (required, 1..5000)
-//   - caloriesPer100g: number (required, 0..950)
-//   - proteinPer100g: number (required, 0..100)
-//   - carbsPer100g: number (required, 0..100)
-//   - fatPer100g: number (required, 0..100)
-//   - fiberPer100g: number | null (optional, 0..100 when non-null)
-//   - sugarsPer100g: number | null (optional, 0..100 when non-null)
-//   - saltPer100g: number | null (optional, 0..100 when non-null)
-//   - imageUrl: string | null (optional, 0..500 chars when non-null)
-//   - source: string (required, 'openfoodfacts' | 'gemini_vision' | 'community' | 'manual')
-//   - createdBy: string (required, immutable, == request.auth.uid on create, 1..128 chars)
-//   - verified: bool (required, immutable, must be false on create; verified docs locked against client update)
-//   - createdAt: timestamp | ISO-8601 string | null (optional, immutable)
-//   - updatedAt: timestamp | ISO-8601 string | null (optional)
+//   - id, barcode, name, brand, servingSizeLabel, servingQuantityG,
+//     caloriesPer100g, proteinPer100g, carbsPer100g, fatPer100g,
+//     fiberPer100g, sugarsPer100g, saltPer100g, imageUrl, source,
+//     createdBy (immutable), verified (immutable, false on create), createdAt, updatedAt
+//
+// Collection: guilds (Phase 4)
+// Document ID: {gid} (1..128 chars; get member-only, list forbidden, delete forbidden)
+// Fields:
+//   - name: string (required, 3..40 chars)
+//   - ownerUid: string (required, immutable, == request.auth.uid on create)
+//   - weeklyTargetKg: number (required, 1000..1000000)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//
+// Subcollection: guilds/{gid}/members (Phase 4)
+// Document ID: {uid} (non-PII minimal snapshot; read member-only)
+// Fields:
+//   - displayName: string (required, 1..30 chars)
+//   - overallRating: number (required, 1..99)
+//   - dotsScore: number (required, 0..1000)
+//   - squatKg: number (required, 0..550)
+//   - benchKg: number (required, 0..380)
+//   - deadliftKg: number (required, 0..550)
+//   - weeklyVolumeKg: number (required, 0..500000)
+//   - weeklyVolumeWeekKey: string (required, matches YYYY-Www)
+//   - isAtGym: bool (required)
+//   - gymStatusUpdatedAt: timestamp | ISO-8601 string | null (optional)
+//   - inviteId: string | null (required, immutable; null for guild owner create, 22-char Base64URL token for join)
+//   - updatedAt: timestamp (required, == request.time)
+//
+// Collection: guild_invites (Phase 4)
+// Document ID: {token} (22-char Base64URL; get valid unused only, list forbidden)
+// Fields:
+//   - guildId: string (required, immutable, 1..128 chars, owner of guild on create)
+//   - expiresAt: timestamp (required, immutable, > request.time and <= request.time + 24h on create)
+//   - usedBy: string | null (required, null on create, == request.auth.uid on atomic consume)
+//
+// Collection: activity_feed (Phase 4)
+// Document ID: {eventId} (1..128 chars; append-only, update/delete forbidden)
+// Fields:
+//   - authorUid: string (required, immutable, == request.auth.uid on create)
+//   - guildId: string | null (required, immutable, null or guild where author is a member)
+//   - authorName: string (required, 1..30 chars)
+//   - type: string (required, 'workout_completed' | 'personal_record' | 'level_up' | 'quest_completed')
+//   - title: string (required, 1..120 chars)
+//   - subtitle: string (required, 0..200 chars)
+//   - valueLabel: string | null (optional, 0..40 chars when non-null)
+//   - createdAt: timestamp (required, == request.time)
 //
 // Query Alignment (see firestore.indexes.json):
+//   - users/{uid} doc get -> allowed by isOwner(uid); list blocked
 //   - users/{uid}/workouts ordered by startedAt DESC -> allowed by isOwner(uid)
 //   - users/{uid}/programs ordered by updatedAt DESC -> allowed by isOwner(uid)
 //   - users/{uid}/nutrition_logs/{dateId} doc get/set -> allowed by isOwner(uid)
 //   - community_foods/{barcode} doc get/set -> allowed by isAuthenticated() / anti-overwrite rules
+//   - guilds/{gid} doc get -> allowed by isMember(gid); list blocked
+//   - guilds/{gid}/members bounded list -> allowed by isMember(gid)
+//   - guild_invites/{token} doc get -> allowed when unused & unexpired; list blocked
+//   - activity_feed where(guildId == X) orderBy(createdAt DESC) -> allowed by isMember(X)
+//   - activity_feed where(authorUid == uid) orderBy(createdAt DESC) -> allowed by authorUid == request.auth.uid
 //
 // ===============================================================
 
@@ -224,6 +271,18 @@ service cloud.firestore {
              isNumberInRange(data[field], minVal, maxVal);
     }
 
+    // Validate optional non-nullable numeric field within inclusive bounds.
+    function isValidOptionalStrictNumber(data, field, minVal, maxVal) {
+      return !(field in data) || isNumberInRange(data[field], minVal, maxVal);
+    }
+
+    // Validate optional non-nullable bodyweight-relative lift record (anti-cheat).
+    function isValidOptionalLift(data, field, absMaxKg, bwMultiplier) {
+      return !(field in data) ||
+             (isNumberInRange(data[field], 0, absMaxKg) &&
+              data[field] <= bwMultiplier * data.weightKg);
+    }
+
     // Validate ISO-8601 date-time string format (supports Dart toIso8601String()).
     // Size capped at 40 chars to prevent regex DoS / oversized payloads.
     function isValidDateString(dateStr) {
@@ -251,6 +310,20 @@ service cloud.firestore {
       return dateId is string &&
              dateId.size() == 10 &&
              dateId.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    // Validate ISO week key format (YYYY-Www).
+    function isValidWeekKey(weekKey) {
+      return weekKey is string &&
+             weekKey.size() == 8 &&
+             weekKey.matches("^\\d{4}-W\\d{2}$");
+    }
+
+    // Validate 22-character Base64URL single-use invite token format.
+    function isValidInviteToken(token) {
+      return token is string &&
+             token.size() == 22 &&
+             token.matches("^[A-Za-z0-9_-]{22}$");
     }
 
     // Validate list type and maximum size.
@@ -284,41 +357,79 @@ service cloud.firestore {
              isNumberInRange(macros.fatG, 0, 1000);
     }
 
-    // Validate an optional canonical muscle entry inside users.muscleFatigue.
-    function isValidMuscleFatigueEntry(fatigue, key) {
-      return !(key in fatigue) || isNumberInRange(fatigue[key], 0, 100);
+    // Canonical 12 Blender/Firestore muscle keys shared by fatigue, XP, and levels.
+    function canonicalMuscleKeys() {
+      return [
+        'muscle_chest',
+        'muscle_back',
+        'muscle_quads',
+        'muscle_hamstrings',
+        'muscle_glutes',
+        'muscle_shoulders',
+        'muscle_biceps',
+        'muscle_triceps',
+        'muscle_calves',
+        'muscle_abs',
+        'muscle_lower_back',
+        'muscle_forearms'
+      ];
     }
 
-    // Validate users.muscleFatigue map (Phase 3): strict subset of the 12
-    // canonical Blender/Firestore muscle keys, each finite number in [0, 100].
-    function isValidMuscleFatigueMap(fatigue) {
-      return fatigue is map &&
-             fatigue.keys().hasOnly([
-               'muscle_chest',
-               'muscle_back',
-               'muscle_quads',
-               'muscle_hamstrings',
-               'muscle_glutes',
-               'muscle_shoulders',
-               'muscle_biceps',
-               'muscle_triceps',
-               'muscle_calves',
-               'muscle_abs',
-               'muscle_lower_back',
-               'muscle_forearms'
-             ]) &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_chest') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_back') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_quads') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_hamstrings') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_glutes') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_shoulders') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_biceps') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_triceps') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_calves') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_abs') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_lower_back') &&
-             isValidMuscleFatigueEntry(fatigue, 'muscle_forearms');
+    // Validate an optional canonical muscle numeric entry within [minVal, maxVal].
+    function isValidMuscleNumericEntry(m, key, minVal, maxVal) {
+      return !(key in m) || isNumberInRange(m[key], minVal, maxVal);
+    }
+
+    // Factored validator for maps keyed by a strict subset of the 12 canonical muscle keys.
+    function isValidMuscleNumericMap(m, minVal, maxVal) {
+      return m is map &&
+             m.keys().hasOnly(canonicalMuscleKeys()) &&
+             isValidMuscleNumericEntry(m, 'muscle_chest', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_back', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_quads', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_hamstrings', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_glutes', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_shoulders', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_biceps', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_triceps', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_calves', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_abs', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_lower_back', minVal, maxVal) &&
+             isValidMuscleNumericEntry(m, 'muscle_forearms', minVal, maxVal);
+    }
+
+    // Validate optional nullable canonical muscle numeric map.
+    function isValidOptionalMuscleMap(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidMuscleNumericMap(data[field], minVal, maxVal);
+    }
+
+    // Check if the authenticated user is a member of guild {gid}.
+    function isMember(gid) {
+      return isAuthenticated() &&
+             isValidString(gid, 1, 128) &&
+             exists(/databases/$(database)/documents/guilds/$(gid)/members/$(request.auth.uid));
+    }
+
+    // Check if the authenticated user is the owner of guild {gid}.
+    function isGuildOwner(gid) {
+      return isAuthenticated() &&
+             isValidString(gid, 1, 128) &&
+             exists(/databases/$(database)/documents/guilds/$(gid)) &&
+             get(/databases/$(database)/documents/guilds/$(gid)).data.ownerUid == request.auth.uid;
+    }
+
+    // Validate atomic single-use invite consumption when joining guild {gid}.
+    function validJoin(gid, inviteToken) {
+      let invitePath = /databases/$(database)/documents/guild_invites/$(inviteToken);
+      return isValidInviteToken(inviteToken) &&
+             exists(invitePath) &&
+             get(invitePath).data.guildId == gid &&
+             get(invitePath).data.usedBy == null &&
+             get(invitePath).data.expiresAt is timestamp &&
+             get(invitePath).data.expiresAt > request.time &&
+             getAfter(invitePath).data.usedBy == request.auth.uid;
     }
 
     // ===============================================================
@@ -342,6 +453,21 @@ service cloud.firestore {
                'muscleFatigue',
                'muscleFatigueUpdatedAt',
                'muscleFatigueVersion',
+               'xp',
+               'level',
+               'dotsScore',
+               'overallRating',
+               'bestSquatKg',
+               'bestBenchKg',
+               'bestDeadliftKg',
+               'muscleXp',
+               'muscleLevels',
+               'isAtGym',
+               'gymStatusUpdatedAt',
+               'basicFitStreakDays',
+               'basicFitTotalMinutes',
+               'basicFitLastVisitAt',
+               'activeGuildId',
                'createdAt',
                'updatedAt'
              ]) &&
@@ -370,9 +496,26 @@ service cloud.firestore {
              data.activityLevel in ['sedentary', 'light', 'moderate', 'active', 'athlete'] &&
              isNumberInRange(data.streakDays, 0, 36500) &&
              isNumberInRange(data.basicFitVisits, 0, 100000) &&
-             (!('muscleFatigue' in data) || data.muscleFatigue == null || isValidMuscleFatigueMap(data.muscleFatigue)) &&
+             // Phase 3 optional recovery fields
+             isValidOptionalMuscleMap(data, 'muscleFatigue', 0, 100) &&
              isValidOptionalTimestampOrIso(data, 'muscleFatigueUpdatedAt') &&
              isValidOptionalNumber(data, 'muscleFatigueVersion', 1, 10) &&
+             // Phase 4 optional RPG, DOTS, Basic-Fit & Guild fields (backward-compatible)
+             isValidOptionalStrictNumber(data, 'xp', 0, 1000000) &&
+             isValidOptionalStrictNumber(data, 'level', 1, 99) &&
+             isValidOptionalStrictNumber(data, 'dotsScore', 0, 1000) &&
+             isValidOptionalStrictNumber(data, 'overallRating', 1, 99) &&
+             isValidOptionalLift(data, 'bestSquatKg', 550, 5.5) &&
+             isValidOptionalLift(data, 'bestBenchKg', 380, 4.0) &&
+             isValidOptionalLift(data, 'bestDeadliftKg', 550, 6.0) &&
+             isValidOptionalMuscleMap(data, 'muscleXp', 0, 200000) &&
+             isValidOptionalMuscleMap(data, 'muscleLevels', 1, 99) &&
+             (!('isAtGym' in data) || data.isAtGym is bool) &&
+             isValidOptionalTimestampOrIso(data, 'gymStatusUpdatedAt') &&
+             isValidOptionalStrictNumber(data, 'basicFitStreakDays', 0, 36500) &&
+             isValidOptionalStrictNumber(data, 'basicFitTotalMinutes', 0, 10000000) &&
+             isValidOptionalTimestampOrIso(data, 'basicFitLastVisitAt') &&
+             isValidOptionalString(data, 'activeGuildId', 1, 128) &&
              isValidOptionalTimestampOrIso(data, 'createdAt') &&
              isValidOptionalTimestampOrIso(data, 'updatedAt');
     }
@@ -555,14 +698,122 @@ service cloud.firestore {
              isValidOptionalTimestampOrIso(data, 'updatedAt');
     }
 
+    function isValidGuild(data) {
+      return hasOnlyAllowedFields([
+               'name',
+               'ownerUid',
+               'weeklyTargetKg',
+               'createdAt'
+             ]) &&
+             hasRequiredFields([
+               'name',
+               'ownerUid',
+               'weeklyTargetKg',
+               'createdAt'
+             ]) &&
+             isValidString(data.name, 3, 40) &&
+             isValidString(data.ownerUid, 1, 128) &&
+             isNumberInRange(data.weeklyTargetKg, 1000, 1000000) &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidGuildMember(d) {
+      return hasOnlyAllowedFields([
+               'displayName',
+               'overallRating',
+               'dotsScore',
+               'squatKg',
+               'benchKg',
+               'deadliftKg',
+               'weeklyVolumeKg',
+               'weeklyVolumeWeekKey',
+               'isAtGym',
+               'gymStatusUpdatedAt',
+               'inviteId',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'displayName',
+               'overallRating',
+               'dotsScore',
+               'squatKg',
+               'benchKg',
+               'deadliftKg',
+               'weeklyVolumeKg',
+               'weeklyVolumeWeekKey',
+               'isAtGym',
+               'inviteId',
+               'updatedAt'
+             ]) &&
+             isValidString(d.displayName, 1, 30) &&
+             isNumberInRange(d.overallRating, 1, 99) &&
+             isNumberInRange(d.dotsScore, 0, 1000) &&
+             isNumberInRange(d.squatKg, 0, 550) &&
+             isNumberInRange(d.benchKg, 0, 380) &&
+             isNumberInRange(d.deadliftKg, 0, 550) &&
+             isNumberInRange(d.weeklyVolumeKg, 0, 500000) &&
+             isValidWeekKey(d.weeklyVolumeWeekKey) &&
+             d.isAtGym is bool &&
+             isValidOptionalTimestampOrIso(d, 'gymStatusUpdatedAt') &&
+             (d.inviteId == null || isValidInviteToken(d.inviteId)) &&
+             d.updatedAt == request.time;
+    }
+
+    function isValidGuildInvite(data) {
+      return hasOnlyAllowedFields([
+               'guildId',
+               'expiresAt',
+               'usedBy'
+             ]) &&
+             hasRequiredFields([
+               'guildId',
+               'expiresAt',
+               'usedBy'
+             ]) &&
+             isValidString(data.guildId, 1, 128) &&
+             data.expiresAt is timestamp &&
+             (data.usedBy == null || isValidString(data.usedBy, 1, 128));
+    }
+
+    function isValidActivityFeedEvent(data) {
+      return hasOnlyAllowedFields([
+               'authorUid',
+               'guildId',
+               'authorName',
+               'type',
+               'title',
+               'subtitle',
+               'valueLabel',
+               'createdAt'
+             ]) &&
+             hasRequiredFields([
+               'authorUid',
+               'guildId',
+               'authorName',
+               'type',
+               'title',
+               'subtitle',
+               'createdAt'
+             ]) &&
+             isValidString(data.authorUid, 1, 128) &&
+             (data.guildId == null || isValidString(data.guildId, 1, 128)) &&
+             isValidString(data.authorName, 1, 30) &&
+             data.type in ['workout_completed', 'personal_record', 'level_up', 'quest_completed'] &&
+             isValidString(data.title, 1, 120) &&
+             isValidString(data.subtitle, 0, 200) &&
+             isValidOptionalString(data, 'valueLabel', 0, 40) &&
+             data.createdAt == request.time;
+    }
+
     // ===============================================================
-    // Collection Rules (Phase 1, 2 & 3 Strict Scope)
+    // Collection Rules (Phase 1, 2, 3 & 4 Strict Scope)
     // ===============================================================
 
     // Private user profile containing PII (email, biometrics).
-    // Strictly owner-readable and owner-writable; never expose publicly or to other users.
+    // Strictly owner get-only (global list forbidden); never expose publicly or to guildmates.
     match /users/{uid} {
-      allow read: if isOwner(uid);
+      allow get: if isOwner(uid);
+      allow list: if false;
 
       allow create: if isOwner(uid) &&
                        uidUnchanged() &&
@@ -657,6 +908,99 @@ service cloud.firestore {
                        isValidCommunityFood(request.resource.data, foodId);
 
       allow delete: if false;
+    }
+
+    // Guild headers (Phase 4). No global discovery/listing; member get-only.
+    match /guilds/{gid} {
+      allow get: if isMember(gid);
+      allow list: if false;
+
+      allow create: if isAuthenticated() &&
+                       isValidString(gid, 1, 128) &&
+                       isValidGuild(request.resource.data) &&
+                       request.resource.data.ownerUid == request.auth.uid &&
+                       request.resource.data.createdAt == request.time;
+
+      allow update: if isGuildOwner(gid) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'weeklyTargetKg']) &&
+                       isValidGuild(request.resource.data);
+
+      allow delete: if false;
+
+      // Minimal non-PII guild member snapshots (leaderboard + gym presence).
+      match /members/{uid} {
+        allow read: if isMember(gid);
+
+        allow create: if isOwner(uid) &&
+                         isValidString(gid, 1, 128) &&
+                         isValidGuildMember(request.resource.data) &&
+                         (
+                           (request.resource.data.inviteId == null &&
+                            getAfter(/databases/$(database)/documents/guilds/$(gid)).data.ownerUid == uid) ||
+                           (request.resource.data.inviteId is string &&
+                            validJoin(gid, request.resource.data.inviteId))
+                         );
+
+        // Compatible with SetOptions(merge: true) from WorkoutRepository and BasicFitController:
+        // request.resource.data holds the full post-merge document state.
+        allow update: if isOwner(uid) &&
+                         isValidString(gid, 1, 128) &&
+                         areImmutableFieldsUnchanged(['inviteId']) &&
+                         isValidGuildMember(request.resource.data);
+
+        // Member may leave voluntarily, or guild owner may remove a non-owner member.
+        // Guild owner cannot delete their own membership doc.
+        allow delete: if isAuthenticated() &&
+                         (isOwner(uid) || isGuildOwner(gid)) &&
+                         exists(/databases/$(database)/documents/guilds/$(gid)) &&
+                         get(/databases/$(database)/documents/guilds/$(gid)).data.ownerUid != uid;
+      }
+    }
+
+    // Single-use 24h guild invite tokens (Phase 4). No listing/enumeration.
+    match /guild_invites/{token} {
+      allow get: if isAuthenticated() &&
+                    resource.data.usedBy == null &&
+                    resource.data.expiresAt > request.time;
+      allow list: if false;
+
+      allow create: if isAuthenticated() &&
+                       isValidInviteToken(token) &&
+                       isValidGuildInvite(request.resource.data) &&
+                       isGuildOwner(request.resource.data.guildId) &&
+                       request.resource.data.usedBy == null &&
+                       request.resource.data.expiresAt > request.time &&
+                       request.resource.data.expiresAt <= request.time + duration.value(24, 'h');
+
+      allow update: if isAuthenticated() &&
+                       isValidInviteToken(token) &&
+                       resource.data.usedBy == null &&
+                       resource.data.expiresAt > request.time &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy']) &&
+                       isValidGuildInvite(request.resource.data) &&
+                       request.resource.data.usedBy == request.auth.uid &&
+                       !isMember(resource.data.guildId) &&
+                       getAfter(/databases/$(database)/documents/guilds/$(resource.data.guildId)/members/$(request.auth.uid)).data.inviteId == token;
+
+      allow delete: if isAuthenticated() &&
+                       isGuildOwner(resource.data.guildId) &&
+                       resource.data.usedBy == null;
+    }
+
+    // Immutable append-only social activity feed (Phase 4).
+    match /activity_feed/{eventId} {
+      allow read: if isAuthenticated() &&
+                     (resource.data.authorUid == request.auth.uid ||
+                      (resource.data.guildId != null && isMember(resource.data.guildId)));
+
+      allow create: if isAuthenticated() &&
+                       isValidString(eventId, 1, 128) &&
+                       isValidActivityFeedEvent(request.resource.data) &&
+                       request.resource.data.authorUid == request.auth.uid &&
+                       (request.resource.data.guildId == null ||
+                        isMember(request.resource.data.guildId));
+
+      allow update, delete: if false;
     }
 
     // ===============================================================

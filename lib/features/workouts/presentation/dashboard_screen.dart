@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../integrations/basic_fit/basic_fit_controller.dart';
 import '../../nutrition/application/nutrition_controller.dart';
 import '../../nutrition/presentation/nutrition_screen.dart';
 import '../../stats_3d/application/stats_3d_controller.dart';
@@ -49,43 +50,42 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   Future<void> _openBasicFitApp() async {
-    final uri = Uri.parse('basicfit://');
-    final fallbackWeb = Uri.parse('https://www.basic-fit.com/fr-fr/home');
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-        final user = ref.read(authUserProvider).value;
-        if (ref.read(firebaseReadyProvider) && user != null) {
-          await ref
-              .read(authRepositoryProvider)
-              .incrementBasicFitVisit(user.uid);
-        }
-        return;
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              'Application Basic-Fit non détectée sur cet appareil.',
-            ),
-            action: SnackBarAction(
-              label: 'Site web',
-              textColor: AppColors.accentAction,
-              onPressed: () =>
-                  launchUrl(fallbackWeb, mode: LaunchMode.externalApplication),
-            ),
+    final launched = await ref
+        .read(basicFitControllerProvider.notifier)
+        .openBasicFitApp();
+    if (launched || !mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text(
+          'Application Basic-Fit non détectée sur cet appareil.',
+        ),
+        action: SnackBarAction(
+          label: 'Site web',
+          textColor: AppColors.accentAction,
+          onPressed: () => launchUrl(
+            BasicFitController.webFallbackUri,
+            mode: LaunchMode.externalApplication,
           ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Impossible d\'ouvrir Basic-Fit pour le moment.'),
-          ),
-        );
-      }
-    }
+        ),
+      ),
+    );
+  }
+
+  Future<void> _toggleAtGym() async {
+    final next = await ref
+        .read(basicFitControllerProvider.notifier)
+        .toggleAtGym();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          next.isAtGym
+              ? 'Statut activé : À la salle (visite #${next.visits}).'
+              : 'Séance salle terminée (${next.totalMinutes} min cumulées).',
+        ),
+      ),
+    );
   }
 
   Future<void> _startOrResumeWorkout({
@@ -113,6 +113,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final recentWorkouts = ref.watch(recentWorkoutsProvider).value ?? const [];
     final activeDraft = ref.watch(activeDraftProvider).value;
     final stats = ref.watch(workoutStatsSummaryProvider).value;
+    final basicFit = ref.watch(basicFitControllerProvider);
+    final isAtGymNow = basicFit.isCurrentlyAtGym();
     final nutrition = ref.watch(nutritionControllerProvider).value;
     final consumedKcal = nutrition?.todayLog.macros.calories ?? 0.0;
     final dailyTargetKcal = nutrition?.target.dailyTargetKcal ?? 0;
@@ -241,57 +243,115 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Basic-Fit Quick Access Pill (NO fake QR code)
-          Material(
-            color: AppColors.surfaceCard,
-            borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-            child: InkWell(
+          // Basic-Fit Quick Access Pill (NO fake QR code, sibling tap targets)
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surfaceCard,
               borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-              onTap: _openBasicFitApp,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-                  boxShadow: AppColors.cardShadow,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.accentActionSoft,
-                        borderRadius: BorderRadius.circular(14),
+              boxShadow: AppColors.cardShadow,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(
+                      AppTokens.radiusSubcard,
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(
+                        AppTokens.radiusSubcard,
                       ),
-                      child: const Icon(
-                        Icons.open_in_new_rounded,
-                        color: AppColors.accentAction,
-                        size: 22,
+                      onTap: _openBasicFitApp,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: AppColors.accentActionSoft,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: const Icon(
+                                Icons.open_in_new_rounded,
+                                color: AppColors.accentActionText,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Accès Basic-Fit',
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    isAtGymNow
+                                        ? 'À la salle · ${basicFit.visits} visites'
+                                        : 'Ouvrir l\'app officielle',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: isAtGymNow
+                                          ? AppColors.semanticFeelText
+                                          : AppColors.inkSecondary,
+                                      fontWeight: isAtGymNow
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Accès Basic-Fit', style: textTheme.titleMedium),
-                          Text(
-                            'Ouvrir l\'app officielle',
-                            style: textTheme.bodySmall,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label: isAtGymNow
+                      ? 'Quitter la salle Basic-Fit'
+                      : 'Activer le statut À la salle',
+                  child: Material(
+                    color: isAtGymNow
+                        ? AppColors.semanticFeelSoft
+                        : AppColors.surfacePill,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      onTap: _toggleAtGym,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minHeight: AppTokens.minTouchTarget,
+                          minWidth: 68,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        alignment: Alignment.center,
+                        child: Text(
+                          isAtGymNow ? 'À la salle' : 'Check-in',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isAtGymNow
+                                ? AppColors.semanticFeelText
+                                : AppColors.inkPrimary,
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.inkMuted,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
           const SizedBox(height: 20),

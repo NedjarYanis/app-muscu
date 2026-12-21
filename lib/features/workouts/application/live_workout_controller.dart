@@ -6,6 +6,8 @@ import 'package:uuid/uuid.dart';
 import '../../../core/offline/workout_draft_store.dart';
 import '../../../core/utils/haptics_and_notifications.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../rpg_social/application/rpg_social_controller.dart';
+import '../../rpg_social/domain/rpg_models.dart';
 import '../../stats_3d/application/stats_3d_controller.dart';
 import '../../stats_3d/domain/engines/recovery_engine.dart';
 import '../data/exercise_catalog_repository.dart';
@@ -522,6 +524,12 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
 
   /// Finishes the session with ONE Firestore `WriteBatch` (if cloud is ready).
   Future<WorkoutSession?> finishWorkout() async {
+    final result = await finishWorkoutWithRpg();
+    return result?.session;
+  }
+
+  /// Finishes the session and returns PRs, XP, level-up & updated RPG snapshot.
+  Future<WorkoutCompletionResult?> finishWorkoutWithRpg() async {
     final session = state.session;
     if (session == null || state.isCommitting) return null;
 
@@ -557,22 +565,31 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
             )
           : null;
 
-      final completed = await ref
+      final previousHistory = await ref
+          .read(workoutDraftStoreProvider)
+          .loadLocalCompletedWorkouts();
+
+      final result = await ref
           .read(workoutRepositoryProvider)
-          .commitCompletedWorkout(
+          .commitCompletedWorkoutWithRpg(
             draft: session.copyWith(durationSeconds: state.elapsedSeconds),
             syncToCloud: syncToCloud,
             hasCloudUserProfile: hasCloudProfile,
             exerciseCatalog: catalogById,
             previousFatigue: previousFatigue,
+            userProfile: profile,
+            previousHistory: previousHistory,
+            activeGuildId: profile?.activeGuildId,
           );
       ref.invalidate(activeDraftProvider);
       ref.invalidate(recentWorkoutsProvider);
       ref.invalidate(workoutStatsSummaryProvider);
       ref.invalidate(statsOverviewProvider);
       ref.invalidate(currentProfileProvider);
+      ref.invalidate(rpgSnapshotProvider);
+      ref.invalidate(socialGuildControllerProvider);
       state = const LiveWorkoutState();
-      return completed;
+      return result;
     } catch (_) {
       // Keep draft alive if commit unexpectedly fails.
       state = state.copyWith(isCommitting: false);

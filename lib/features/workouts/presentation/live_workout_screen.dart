@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../integrations/spotify/spotify_mini_player.dart';
+import '../../rpg_social/presentation/widgets/pr_celebration_sheet.dart';
 import '../application/live_workout_controller.dart';
 import '../data/exercise_catalog_repository.dart';
 import '../domain/plate_loader.dart';
@@ -79,13 +82,31 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
 
   Future<void> _handleFinishWorkout() async {
     try {
-      final completed = await ref
+      final result = await ref
           .read(liveWorkoutControllerProvider.notifier)
-          .finishWorkout();
+          .finishWorkoutWithRpg();
       if (!mounted) return;
+      final completed = result?.session;
       final vol = completed != null
           ? PlateLoadResult.formatWeightFr(completed.totalVolumeKg)
           : '0';
+
+      if (result != null &&
+          (result.detectedPrs.isNotEmpty || result.leveledUp)) {
+        final displayName =
+            ref.read(currentProfileProvider).value?.displayName ?? 'Athlète';
+        await showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: (ctx) => PrCelebrationSheet(
+            result: result,
+            displayName: displayName,
+            onContinue: () => Navigator.of(ctx).pop(),
+          ),
+        );
+        if (!mounted) return;
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Séance enregistrée ! Volume total : $vol kg')),
       );
@@ -453,6 +474,10 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
                   targetWeightKg: activePlateWeight,
                   onAdjustWeight: controller.adjustCurrentSetWeight,
                 ),
+                const SizedBox(height: 16),
+
+                // Compact Spotify Mini-Player & Day-1 playlist deep links
+                const SpotifyMiniPlayer(),
                 const SizedBox(height: 16),
 
                 // Live AI Assistant Card (connected Gemini BYOK + offline fallback)

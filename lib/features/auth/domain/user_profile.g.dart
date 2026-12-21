@@ -26,6 +26,29 @@ _UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => _UserProfile(
       const <String, double>{},
   muscleFatigueUpdatedAt: json['muscleFatigueUpdatedAt'] as String?,
   muscleFatigueVersion: (json['muscleFatigueVersion'] as num?)?.toInt() ?? 1,
+  xp: (json['xp'] as num?)?.toInt() ?? 0,
+  level: (json['level'] as num?)?.toInt() ?? 1,
+  dotsScore: (json['dotsScore'] as num?)?.toDouble() ?? 0.0,
+  overallRating: (json['overallRating'] as num?)?.toInt() ?? 1,
+  bestSquatKg: (json['bestSquatKg'] as num?)?.toDouble() ?? 0.0,
+  bestBenchKg: (json['bestBenchKg'] as num?)?.toDouble() ?? 0.0,
+  bestDeadliftKg: (json['bestDeadliftKg'] as num?)?.toDouble() ?? 0.0,
+  muscleXp:
+      (json['muscleXp'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, (e as num).toInt()),
+      ) ??
+      const <String, int>{},
+  muscleLevels:
+      (json['muscleLevels'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, (e as num).toInt()),
+      ) ??
+      const <String, int>{},
+  isAtGym: json['isAtGym'] as bool? ?? false,
+  gymStatusUpdatedAt: json['gymStatusUpdatedAt'] as String?,
+  basicFitStreakDays: (json['basicFitStreakDays'] as num?)?.toInt() ?? 0,
+  basicFitTotalMinutes: (json['basicFitTotalMinutes'] as num?)?.toInt() ?? 0,
+  basicFitLastVisitAt: json['basicFitLastVisitAt'] as String?,
+  activeGuildId: json['activeGuildId'] as String?,
   createdAt: json['createdAt'] as String,
   updatedAt: json['updatedAt'] as String,
 );
@@ -47,6 +70,21 @@ Map<String, dynamic> _$UserProfileToJson(_UserProfile instance) =>
       'muscleFatigue': instance.muscleFatigue,
       'muscleFatigueUpdatedAt': instance.muscleFatigueUpdatedAt,
       'muscleFatigueVersion': instance.muscleFatigueVersion,
+      'xp': instance.xp,
+      'level': instance.level,
+      'dotsScore': instance.dotsScore,
+      'overallRating': instance.overallRating,
+      'bestSquatKg': instance.bestSquatKg,
+      'bestBenchKg': instance.bestBenchKg,
+      'bestDeadliftKg': instance.bestDeadliftKg,
+      'muscleXp': instance.muscleXp,
+      'muscleLevels': instance.muscleLevels,
+      'isAtGym': instance.isAtGym,
+      'gymStatusUpdatedAt': instance.gymStatusUpdatedAt,
+      'basicFitStreakDays': instance.basicFitStreakDays,
+      'basicFitTotalMinutes': instance.basicFitTotalMinutes,
+      'basicFitLastVisitAt': instance.basicFitLastVisitAt,
+      'activeGuildId': instance.activeGuildId,
       'createdAt': instance.createdAt,
       'updatedAt': instance.updatedAt,
     };

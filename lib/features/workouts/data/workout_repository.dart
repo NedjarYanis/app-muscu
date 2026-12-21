@@ -3,6 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/offline/workout_draft_store.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../auth/domain/user_profile.dart';
+import '../../rpg_social/data/rpg_social_repository.dart';
+import '../../rpg_social/domain/pr_and_quest_engine.dart';
+import '../../rpg_social/domain/rpg_aggregator.dart';
+import '../../rpg_social/domain/rpg_engine.dart';
+import '../../rpg_social/domain/rpg_models.dart';
 import '../../stats_3d/domain/engines/recovery_engine.dart';
 import '../../stats_3d/domain/stats_config.dart';
 import '../domain/exercise_definition.dart';
@@ -375,6 +381,28 @@ class WorkoutRepository {
     Map<String, ExerciseDefinition>? exerciseCatalog,
     MuscleFatigueSnapshot? previousFatigue,
   }) async {
+    final result = await commitCompletedWorkoutWithRpg(
+      draft: draft,
+      syncToCloud: syncToCloud,
+      hasCloudUserProfile: hasCloudUserProfile,
+      exerciseCatalog: exerciseCatalog,
+      previousFatigue: previousFatigue,
+    );
+    return result.session;
+  }
+
+  /// Phase 4 single-`WriteBatch` workout commit returning PRs, XP gained,
+  /// level-up status, and updated RPG snapshot.
+  Future<WorkoutCompletionResult> commitCompletedWorkoutWithRpg({
+    required WorkoutSession draft,
+    required bool syncToCloud,
+    bool hasCloudUserProfile = false,
+    Map<String, ExerciseDefinition>? exerciseCatalog,
+    MuscleFatigueSnapshot? previousFatigue,
+    UserProfile? userProfile,
+    List<WorkoutSession>? previousHistory,
+    String? activeGuildId,
+  }) async {
     final now = DateTime.now();
     final nowUtc = now.toUtc();
     final completedAt = now.toIso8601String();
@@ -387,7 +415,7 @@ class WorkoutRepository {
 
     if (await _draftStore.isWorkoutCommitted(completed.id)) {
       await _draftStore.clearDraft();
-      return completed;
+      return WorkoutCompletionResult(session: completed);
     }
 
     MuscleFatigueSnapshot? nextFatigue;
@@ -401,6 +429,105 @@ class WorkoutRepository {
         completedAtUtc: nowUtc,
       );
       await _draftStore.saveLocalMuscleFatigue(nextFatigue);
+    }
+
+    final localHistory =
+        previousHistory ?? await _draftStore.loadLocalCompletedWorkouts();
+    final bodyWeightKg = (userProfile?.weightKg ?? 75.0).clamp(35.0, 250.0);
+    final isMale =
+        (userProfile?.sex ?? BiologicalSex.male) == BiologicalSex.male;
+
+    final detectedPrs = PrAndQuestEngine.detectSessionPrs(
+      completed: completed,
+      previousHistory: localHistory,
+      bodyWeightKg: bodyWeightKg,
+    );
+
+    final socialRepo = RpgSocialRepository(firestore: _firestore);
+    final localRpg = await socialRepo.loadLocalRpgProgress();
+    final baseXp = (userProfile?.xp ?? 0) > 0 ? userProfile!.xp : localRpg.xp;
+    final baseMuscleXp = (userProfile?.muscleXp.isNotEmpty ?? false)
+        ? Map<String, int>.from(userProfile!.muscleXp)
+        : Map<String, int>.from(localRpg.muscleXp);
+
+    final xpAward = RpgEngine.computeSessionXp(
+      session: completed,
+      rewardedPrCount: detectedPrs.length,
+      catalogById: exerciseCatalog ?? const {},
+    );
+    final prevLevel = RpgEngine.levelFromXp(baseXp);
+    final nextXp = baseXp + xpAward.globalXpGained;
+    final nextLevel = RpgEngine.levelFromXp(nextXp);
+    final leveledUp = nextLevel > prevLevel;
+
+    for (final entry in xpAward.muscleXpGained.entries) {
+      baseMuscleXp[entry.key] = (baseMuscleXp[entry.key] ?? 0) + entry.value;
+    }
+    final nextMuscleLevels = <String, int>{
+      for (final entry in baseMuscleXp.entries)
+        entry.key: RpgEngine.muscleLevelFromXp(entry.value),
+    };
+
+    final allHistory = [completed, ...localHistory];
+    final updatedSnapshot = RpgAggregator.computeSnapshotSync(
+      RpgAggregationInput(
+        sessions: allHistory,
+        bodyWeightKg: bodyWeightKg,
+        isMale: isMale,
+        xp: nextXp,
+        bestSquatKg: userProfile?.bestSquatKg ?? 0.0,
+        bestBenchKg: userProfile?.bestBenchKg ?? 0.0,
+        bestDeadliftKg: userProfile?.bestDeadliftKg ?? 0.0,
+        muscleXp: baseMuscleXp,
+        nowUtcIso: nowUtc.toIso8601String(),
+      ),
+    );
+
+    await socialRepo.saveLocalRpgProgress(xp: nextXp, muscleXp: baseMuscleXp);
+
+    final feedEvents = <ActivityFeedEvent>[];
+    final safeAuthorName = (userProfile?.displayName.trim().isNotEmpty ?? false)
+        ? (userProfile!.displayName.trim().length > 30
+              ? userProfile.displayName.trim().substring(0, 30)
+              : userProfile.displayName.trim())
+        : 'Athlète';
+    if (detectedPrs.isNotEmpty) {
+      final topPr = detectedPrs.first;
+      feedEvents.add(
+        ActivityFeedEvent(
+          id: '${completed.id}_pr',
+          authorUid: draft.uid,
+          guildId: activeGuildId,
+          authorName: safeAuthorName,
+          type: 'personal_record',
+          title: 'Nouveau PR · ${topPr.exerciseName}',
+          subtitle: detectedPrs.length > 1
+              ? '+${detectedPrs.length - 1} autre(s) record(s) sur cette séance'
+              : '${topPr.weightKg.toStringAsFixed(1).replaceAll('.', ',')} kg × ${topPr.reps}',
+          valueLabel:
+              '${topPr.newE1RmKg.toStringAsFixed(1).replaceAll('.', ',')} kg',
+          createdAt: nowUtc.toIso8601String(),
+        ),
+      );
+    }
+    if (leveledUp) {
+      feedEvents.add(
+        ActivityFeedEvent(
+          id: '${completed.id}_lvl',
+          authorUid: draft.uid,
+          guildId: activeGuildId,
+          authorName: safeAuthorName,
+          type: 'level_up',
+          title: 'Niveau $nextLevel atteint',
+          subtitle:
+              'Rang ${updatedSnapshot.tierLabelFr} · ${updatedSnapshot.athleteTitle}',
+          valueLabel: '+${xpAward.globalXpGained} XP',
+          createdAt: nowUtc.toIso8601String(),
+        ),
+      );
+    }
+    if (feedEvents.isNotEmpty) {
+      await socialRepo.appendLocalActivityEvents(feedEvents);
     }
 
     await _draftStore.saveLastPerformances(completed);
@@ -439,7 +566,7 @@ class WorkoutRepository {
         'totalVolumeKg': previousSummary.totalVolumeKg + totalVolume,
         'weeklyVolumeKg': nextWeeklyVolume,
         'currentStreakDays': nextStreak,
-        'totalPrs': previousSummary.totalPrs,
+        'totalPrs': previousSummary.totalPrs + detectedPrs.length,
         'lastWorkoutAt': latestTimestamp,
       }, SetOptions(merge: true));
 
@@ -447,6 +574,15 @@ class WorkoutRepository {
         final userUpdate = <String, Object?>{
           'streakDays': nextStreak,
           'updatedAt': latestTimestamp,
+          'xp': nextXp,
+          'level': nextLevel,
+          'dotsScore': updatedSnapshot.dotsScore,
+          'overallRating': updatedSnapshot.overallRating,
+          'bestSquatKg': updatedSnapshot.bestSquatKg,
+          'bestBenchKg': updatedSnapshot.bestBenchKg,
+          'bestDeadliftKg': updatedSnapshot.bestDeadliftKg,
+          'muscleXp': baseMuscleXp,
+          'muscleLevels': nextMuscleLevels,
           if (nextFatigue != null && !isOlderSync) ...{
             'muscleFatigue': nextFatigue.toFirestoreMap(),
             'muscleFatigueUpdatedAt': nowUtc.toIso8601String(),
@@ -456,14 +592,97 @@ class WorkoutRepository {
         batch.update(userRef, userUpdate);
       }
 
+      if (activeGuildId != null && activeGuildId.isNotEmpty) {
+        final memberRef = _db
+            .collection('guilds')
+            .doc(activeGuildId)
+            .collection('members')
+            .doc(draft.uid);
+        batch.set(memberRef, {
+          'displayName': safeAuthorName,
+          'overallRating': updatedSnapshot.overallRating,
+          'dotsScore': updatedSnapshot.dotsScore,
+          'squatKg': updatedSnapshot.bestSquatKg,
+          'benchKg': updatedSnapshot.bestBenchKg,
+          'deadliftKg': updatedSnapshot.bestDeadliftKg,
+          'weeklyVolumeKg': nextWeeklyVolume,
+          'weeklyVolumeWeekKey': RpgEngine.isoWeekKey(nowUtc),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+
+      for (final event in feedEvents) {
+        final eventRef = _db.collection('activity_feed').doc(event.id);
+        batch.set(eventRef, {
+          'authorUid': draft.uid,
+          'guildId': activeGuildId,
+          'authorName': event.authorName,
+          'type': event.type,
+          'title': event.title,
+          'subtitle': event.subtitle,
+          if (event.valueLabel != null) 'valueLabel': event.valueLabel,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
+
       try {
         await batch.commit().timeout(const Duration(seconds: 4));
+      } on FirebaseException catch (e) {
+        // Codex P1 guard: if a stale guild membership or immutable feed doc
+        // rejects the social portion of the batch, retry private workout data
+        // ONLY so the athlete's session is never blocked or lost.
+        if (e.code == 'permission-denied' &&
+            (activeGuildId != null || feedEvents.isNotEmpty)) {
+          final privateBatch = _db.batch();
+          privateBatch.set(workoutRef, completed.toJson());
+          privateBatch.set(summaryRef, {
+            'totalWorkouts': previousSummary.totalWorkouts + 1,
+            'totalVolumeKg': previousSummary.totalVolumeKg + totalVolume,
+            'weeklyVolumeKg': nextWeeklyVolume,
+            'currentStreakDays': nextStreak,
+            'totalPrs': previousSummary.totalPrs + detectedPrs.length,
+            'lastWorkoutAt': latestTimestamp,
+          }, SetOptions(merge: true));
+          if (hasCloudUserProfile) {
+            privateBatch.update(userRef, {
+              'streakDays': nextStreak,
+              'updatedAt': latestTimestamp,
+              'xp': nextXp,
+              'level': nextLevel,
+              'dotsScore': updatedSnapshot.dotsScore,
+              'overallRating': updatedSnapshot.overallRating,
+              'bestSquatKg': updatedSnapshot.bestSquatKg,
+              'bestBenchKg': updatedSnapshot.bestBenchKg,
+              'bestDeadliftKg': updatedSnapshot.bestDeadliftKg,
+              'muscleXp': baseMuscleXp,
+              'muscleLevels': nextMuscleLevels,
+              if (nextFatigue != null && !isOlderSync) ...{
+                'muscleFatigue': nextFatigue.toFirestoreMap(),
+                'muscleFatigueUpdatedAt': nowUtc.toIso8601String(),
+                'muscleFatigueVersion': StatsConfig.recoveryVersion,
+              },
+            });
+          }
+          try {
+            await privateBatch.commit().timeout(const Duration(seconds: 4));
+          } catch (_) {
+            // Offline / timeout: queued locally by Firestore persistenceEnabled.
+          }
+        }
       } catch (_) {
         // Offline / timeout: queued locally by Firestore persistenceEnabled.
       }
     }
 
-    return completed;
+    return WorkoutCompletionResult(
+      session: completed,
+      detectedPrs: detectedPrs,
+      xpGained: xpAward.globalXpGained,
+      previousLevel: prevLevel,
+      newLevel: nextLevel,
+      leveledUp: leveledUp,
+      updatedRpgSnapshot: updatedSnapshot,
+    );
   }
 }
 
