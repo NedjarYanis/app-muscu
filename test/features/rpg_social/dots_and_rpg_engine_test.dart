@@ -136,6 +136,164 @@ void main() {
         ),
         isNull,
       );
+      expect(
+        DotsEngine.tryCalculateDots(
+          bodyWeightKg: 80,
+          totalKg: 500,
+          isMale: true,
+        ),
+        closeTo(344.773227, 0.0001),
+      );
+      expect(
+        DotsEngine.tryCalculateDots(
+          bodyWeightKg: 40,
+          totalKg: 1500,
+          isMale: false,
+          clampToPublishedMax: true,
+        ),
+        DotsEngine.maxDotsScore,
+      );
+      expect(DotsEngine.formatDotsFr(344.773), '344,8');
+      expect(Big3Lift.squat.labelFr, 'Squat');
+      expect(Big3Lift.bench.labelFr, 'Bench');
+      expect(Big3Lift.deadlift.labelFr, 'Deadlift');
+    });
+
+    test('classifies Big 3 exercises and validates non-Big3 & snapshots', () {
+      expect(DotsEngine.classifyBig3Exercise('barbell_squat'), Big3Lift.squat);
+      expect(
+        DotsEngine.classifyBig3Exercise('bench_press_barbell'),
+        Big3Lift.bench,
+      );
+      expect(
+        DotsEngine.classifyBig3Exercise('barbell_deadlift'),
+        Big3Lift.deadlift,
+      );
+      expect(
+        DotsEngine.classifyBig3Exercise('conventional_deadlift'),
+        Big3Lift.deadlift,
+      );
+      expect(
+        DotsEngine.classifyBig3Exercise('sumo_deadlift'),
+        Big3Lift.deadlift,
+      );
+      expect(
+        DotsEngine.classifyBig3Exercise('romanian_deadlift'),
+        Big3Lift.deadlift,
+      );
+      expect(DotsEngine.classifyBig3Exercise('lateral_raise'), isNull);
+
+      // Non-Big3 plausibility checks & invalid bodyweight
+      expect(
+        DotsEngine.isSetPlausibleForPr(
+          exerciseId: 'leg_press',
+          weightKg: 300,
+          reps: 8,
+          bodyWeightKg: 80,
+        ),
+        isTrue,
+      );
+      expect(
+        DotsEngine.isSetPlausibleForPr(
+          exerciseId: 'leg_press',
+          weightKg: 601,
+          reps: 1,
+          bodyWeightKg: 80,
+        ),
+        isFalse,
+      );
+      expect(
+        DotsEngine.isSetPlausibleForPr(
+          exerciseId: 'barbell_squat',
+          weightKg: 100,
+          reps: 5,
+          bodyWeightKg: 20,
+        ),
+        isFalse,
+      );
+
+      // Snapshot anti-cheat checks
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: 80,
+          squatKg: 140,
+          benchKg: 100,
+          deadliftKg: 180,
+        ),
+        isTrue,
+      );
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: double.nan,
+          squatKg: 140,
+          benchKg: 100,
+          deadliftKg: 180,
+        ),
+        isFalse,
+      );
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: 30,
+          squatKg: 100,
+          benchKg: 60,
+          deadliftKg: 120,
+        ),
+        isFalse,
+      );
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: 80,
+          squatKg: -1,
+          benchKg: 100,
+          deadliftKg: 180,
+        ),
+        isFalse,
+      );
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: 60,
+          squatKg: 331, // > 5.5 * 60
+          benchKg: 100,
+          deadliftKg: 180,
+        ),
+        isFalse,
+      );
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: 60,
+          squatKg: 140,
+          benchKg: 241, // > 4.0 * 60
+          deadliftKg: 180,
+        ),
+        isFalse,
+      );
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: 60,
+          squatKg: 140,
+          benchKg: 100,
+          deadliftKg: 361, // > 6.0 * 60
+        ),
+        isFalse,
+      );
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: 150,
+          squatKg: 550,
+          benchKg: 380,
+          deadliftKg: 550,
+        ),
+        isTrue,
+      );
+      expect(
+        DotsEngine.isBig3SnapshotValid(
+          bodyWeightKg: 150,
+          squatKg: 550,
+          benchKg: 381,
+          deadliftKg: 550,
+        ),
+        isFalse,
+      );
     });
   });
 

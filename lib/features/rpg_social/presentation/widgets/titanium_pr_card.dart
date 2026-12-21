@@ -1,9 +1,7 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -30,9 +28,7 @@ Future<bool> captureAndShareTitaniumCard({
     image.dispose();
     if (byteData == null) return false;
 
-    final tempDir = await getTemporaryDirectory();
-    final file = File('${tempDir.path}/$fileName');
-    await file.writeAsBytes(byteData.buffer.asUint8List(), flush: true);
+    final bytes = byteData.buffer.asUint8List();
 
     Rect? origin;
     if (context.mounted) {
@@ -44,7 +40,7 @@ Future<bool> captureAndShareTitaniumCard({
 
     await SharePlus.instance.share(
       ShareParams(
-        files: [XFile(file.path, name: fileName, mimeType: 'image/png')],
+        files: [XFile.fromData(bytes, name: fileName, mimeType: 'image/png')],
         text: shareText,
         sharePositionOrigin: origin,
       ),

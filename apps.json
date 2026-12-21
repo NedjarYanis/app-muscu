@@ -1,0 +1,38 @@
+{
+  "name": "App Muscu — Apple Kinetic",
+  "identifier": "com.yanis.appmuscu.source",
+  "subtitle": "Sport RPG, Studio 3D, Nutrition BYOK & Offline-First (0 EUR SideStore)",
+  "description": "Source AltStore / SideStore officielle pour App Muscu (Sport RPG). Application 100 % BYOK pour Gemini (stockée dans flutter_secure_storage) et OAuth PKCE sans client_secret pour Spotify : aucune clé API privée n'est embarquée dans le binaire.",
+  "website": "https://github.com/<OWNER>/<REPO>",
+  "tintColor": "#FF5A1F",
+  "apps": [
+    {
+      "name": "App Muscu",
+      "bundleIdentifier": "com.yanis.appmuscu.appMuscu",
+      "developerName": "Yanis",
+      "subtitle": "Musculation, Nutrition IA BYOK & Studio 3D",
+      "localizedDescription": "Application de suivi musculation et nutrition inspirée d'Apple Kinetic : mode Séance Live hors-ligne avec reprise automatique et Plate Loader, Studio 3D & Heatmap de récupération, Nutrition adaptative (EWMA 7 j, scanner code-barres & photo IA BYOK), Profil RPG Titanium avec score DOTS et Guildes.\n\nSécurité : 0 secret embarqué (Gemini BYOK dans flutter_secure_storage, Spotify OAuth PKCE pur).",
+      "tintColor": "#FF5A1F",
+      "category": "health-and-fitness",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2026-12-21T21:00:00+01:00",
+          "localizedDescription": "Version initiale 1.0.0 (V2 Apple Kinetic) :\n- Accueil, Séance Live hors-ligne, Plate Loader et reprise automatique de brouillon.\n- Nutrition 4 repas, hydratation, moteur adaptatif EWMA 7 j, Open Food Facts & Gemini BYOK.\n- Studio 3D interactif, Heatmap corps entier et suivi 1RM (Epley/Brzycki).\n- Profil RPG Titanium, DOTS (H/F), arbres de compétences, guildes & intégrations Spotify PKCE / Basic-Fit.\n- Conforme SideStore (zéro iCloud, zéro Sign in with Apple, zéro APNs, zéro HealthKit).",
+          "downloadURL": "https://github.com/<OWNER>/<REPO>/releases/download/v1.0.0/SportRPG_unsigned.ipa",
+          "size": 0,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "App Muscu utilise la caméra pour scanner les codes-barres et analyser vos plats ou étiquettes nutritionnelles.",
+          "NSPhotoLibraryUsageDescription": "App Muscu accède à votre photothèque pour importer la photo d'un plat ou d'une étiquette nutritionnelle."
+        }
+      }
+    }
+  ],
+  "news": []
+}

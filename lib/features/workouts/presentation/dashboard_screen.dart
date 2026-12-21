@@ -46,6 +46,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     'Dim',
   ];
 
+  static const _fullDayNames = [
+    'Lundi',
+    'Mardi',
+    'Mercredi',
+    'Jeudi',
+    'Vendredi',
+    'Samedi',
+    'Dimanche',
+  ];
+
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -185,38 +195,43 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.accentActionSoft,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.local_fire_department_rounded,
-                      color: AppColors.accentAction,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${streakDays}j',
-                      style: AppTypography.numeric(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+              Semantics(
+                excludeSemantics: true,
+                label: 'Série en cours : $streakDays jours',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.accentActionSoft,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.local_fire_department_rounded,
                         color: AppColors.accentActionText,
+                        size: 16,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        '${streakDays}j',
+                        style: AppTypography.numeric(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.accentActionText,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
               Semantics(
                 button: true,
+                excludeSemantics: true,
                 label: 'Ouvrir le profil',
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -318,6 +333,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 const SizedBox(width: 8),
                 Semantics(
                   button: true,
+                  toggled: isAtGymNow,
                   excludeSemantics: true,
                   label: isAtGymNow
                       ? 'Quitter la salle Basic-Fit'
@@ -356,23 +372,54 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
           const SizedBox(height: 20),
 
-          // Clickable Weekly Calendar Strip
-          Row(
-            children: [
-              for (final day in _weekDays)
-                Expanded(
-                  child: _CalendarDayItem(
-                    label: _shortDayNames[day.weekday - 1],
-                    dayNumber: day.day,
-                    isSelected: _isSameDay(day, _selectedDate),
-                    isCompleted: completedDates.any((d) => _isSameDay(d, day)),
-                    isPlanned: activeProgram.days.any(
-                      (pd) => pd.scheduledWeekdays.contains(day.weekday),
-                    ),
-                    onTap: () => setState(() => _selectedDate = day),
-                  ),
-                ),
-            ],
+          // Clickable Weekly Calendar Strip (keeps >= 48 dp width on narrow phones)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stripContent = Row(
+                children: [
+                  for (final day in _weekDays)
+                    constraints.maxWidth >= 336
+                        ? Expanded(
+                            child: _CalendarDayItem(
+                              label: _shortDayNames[day.weekday - 1],
+                              fullDayName: _fullDayNames[day.weekday - 1],
+                              dayNumber: day.day,
+                              isSelected: _isSameDay(day, _selectedDate),
+                              isCompleted: completedDates.any(
+                                (d) => _isSameDay(d, day),
+                              ),
+                              isPlanned: activeProgram.days.any(
+                                (pd) =>
+                                    pd.scheduledWeekdays.contains(day.weekday),
+                              ),
+                              onTap: () => setState(() => _selectedDate = day),
+                            ),
+                          )
+                        : SizedBox(
+                            width: AppTokens.minTouchTarget,
+                            child: _CalendarDayItem(
+                              label: _shortDayNames[day.weekday - 1],
+                              fullDayName: _fullDayNames[day.weekday - 1],
+                              dayNumber: day.day,
+                              isSelected: _isSameDay(day, _selectedDate),
+                              isCompleted: completedDates.any(
+                                (d) => _isSameDay(d, day),
+                              ),
+                              isPlanned: activeProgram.days.any(
+                                (pd) =>
+                                    pd.scheduledWeekdays.contains(day.weekday),
+                              ),
+                              onTap: () => setState(() => _selectedDate = day),
+                            ),
+                          ),
+                ],
+              );
+              if (constraints.maxWidth >= 336) return stripContent;
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: stripContent,
+              );
+            },
           ),
           const SizedBox(height: 20),
 
@@ -499,6 +546,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 class _CalendarDayItem extends StatelessWidget {
   const _CalendarDayItem({
     required this.label,
+    required this.fullDayName,
     required this.dayNumber,
     required this.isSelected,
     required this.isCompleted,
@@ -507,6 +555,7 @@ class _CalendarDayItem extends StatelessWidget {
   });
 
   final String label;
+  final String fullDayName;
   final int dayNumber;
   final bool isSelected;
   final bool isCompleted;
@@ -515,8 +564,11 @@ class _CalendarDayItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final statusLabel = isCompleted
+        ? ', séance terminée'
+        : (isPlanned ? ', séance prévue' : ', repos');
     final dotColor = isCompleted
-        ? AppColors.semanticFeel
+        ? (isSelected ? AppColors.semanticFeel : AppColors.semanticFeelText)
         : (isSelected && isPlanned
               ? AppColors.accentAction
               : Colors.transparent);
@@ -524,7 +576,8 @@ class _CalendarDayItem extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: '$label $dayNumber',
+      excludeSemantics: true,
+      label: '$fullDayName $dayNumber$statusLabel',
       child: Material(
         color: isSelected ? AppColors.inkPrimary : Colors.transparent,
         borderRadius: BorderRadius.circular(24),
@@ -558,14 +611,16 @@ class _CalendarDayItem extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: dotColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
+                isCompleted
+                    ? Icon(Icons.check_rounded, size: 12, color: dotColor)
+                    : Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: dotColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
               ],
             ),
           ),

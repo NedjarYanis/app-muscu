@@ -1,0 +1,179 @@
+# Codemagic CI/CD — App_Muscu (APPLE KINETIC V2)
+# Plan gratuit individuel Codemagic (quota mensuel macOS M2 uniquement).
+# IMPORTANT (0 EUR) : les deux workflows utilisent `mac_mini_m2` afin de
+# consommer exclusivement le quota gratuit macOS (Linux X2 est facturé).
+#
+# SÉCURITÉ (100 % BYOK & OAuth PKCE) :
+# - NE JAMAIS ajouter GEMINI_API_KEY ni client_secret dans ces builds :
+#   la clé Gemini est saisie par l'utilisateur (flutter_secure_storage).
+# - Spotify utilise OAuth PKCE sans client_secret.
+# - Aucun secret privé n'est embarqué dans app-release.apk ni SportRPG_unsigned.ipa.
+#
+# Fichiers Firebase requis :
+#   - lib/firebase_options.dart
+#   - ios/Runner/GoogleService-Info.plist
+#   - android/app/google-services.json
+# Si absents du dépôt, définissez les variables chiffrées base64 dans Codemagic :
+#   FIREBASE_OPTIONS_DART_B64, FIREBASE_IOS_PLIST_B64, FIREBASE_ANDROID_JSON_B64.
+
+workflows:
+  android-release:
+    name: Android Release APK (0 EUR / BYOK)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      java: 17
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.gradle/caches
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
+    scripts:
+      - name: Restore and validate Firebase configs
+        script: |
+          set -euo pipefail
+          if [ ! -f lib/firebase_options.dart ] && [ -n "${FIREBASE_OPTIONS_DART_B64:-}" ]; then
+            printf '%s' "$FIREBASE_OPTIONS_DART_B64" | base64 -D > lib/firebase_options.dart
+          fi
+          if [ ! -f android/app/google-services.json ] && [ -n "${FIREBASE_ANDROID_JSON_B64:-}" ]; then
+            printf '%s' "$FIREBASE_ANDROID_JSON_B64" | base64 -D > android/app/google-services.json
+          fi
+          if [ ! -f ios/Runner/GoogleService-Info.plist ] && [ -n "${FIREBASE_IOS_PLIST_B64:-}" ]; then
+            printf '%s' "$FIREBASE_IOS_PLIST_B64" | base64 -D > ios/Runner/GoogleService-Info.plist
+          fi
+          python3 - <<'PY'
+          import json, os, plistlib, sys
+          required = [
+              "lib/firebase_options.dart",
+              "android/app/google-services.json",
+              "ios/Runner/GoogleService-Info.plist",
+          ]
+          for path in required:
+              if not os.path.isfile(path) or os.path.getsize(path) == 0:
+                  print(f"Missing or empty Firebase config: {path}", file=sys.stderr)
+                  sys.exit(1)
+          gs = json.load(open("android/app/google-services.json", encoding="utf-8"))
+          assert gs.get("project_info", {}).get("project_id") == "app-muscu-kinetic", "Unexpected Android project_id"
+          with open("ios/Runner/GoogleService-Info.plist", "rb") as f:
+              pl = plistlib.load(f)
+          assert pl.get("PROJECT_ID") == "app-muscu-kinetic", "Unexpected iOS PROJECT_ID"
+          print("Firebase configs validated (app-muscu-kinetic).")
+          PY
+      - name: Install dependencies
+        script: |
+          set -euo pipefail
+          flutter pub get
+      - name: Quality gate (format, analyze, tests, SideStore & BYOK guard)
+        script: |
+          set -euo pipefail
+          dart format --output=none --set-exit-if-changed lib test
+          dart analyze --fatal-infos
+          flutter test
+          bash scripts/check_sidestore_compliance.sh
+      - name: Build Android release APK (BYOK, no embedded API keys)
+        script: |
+          set -euo pipefail
+          flutter build apk --release
+          APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
+          APK_SIZE_BYTES=$(wc -c < "$APK_PATH")
+          APK_SIZE_MB=$((APK_SIZE_BYTES / 1024 / 1024))
+          echo "APK size: ${APK_SIZE_MB} MB (${APK_SIZE_BYTES} bytes)"
+          if [ "$APK_SIZE_MB" -ge 40 ]; then
+            echo "WARNING: APK size (${APK_SIZE_MB} MB) exceeds 40 MB budget." >&2
+          fi
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+
+  ios-unsigned-sidestore:
+    name: iOS Unsigned IPA for SideStore (0 EUR / BYOK)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
+    scripts:
+      - name: Restore and validate Firebase configs
+        script: |
+          set -euo pipefail
+          if [ ! -f lib/firebase_options.dart ] && [ -n "${FIREBASE_OPTIONS_DART_B64:-}" ]; then
+            printf '%s' "$FIREBASE_OPTIONS_DART_B64" | base64 -D > lib/firebase_options.dart
+          fi
+          if [ ! -f ios/Runner/GoogleService-Info.plist ] && [ -n "${FIREBASE_IOS_PLIST_B64:-}" ]; then
+            printf '%s' "$FIREBASE_IOS_PLIST_B64" | base64 -D > ios/Runner/GoogleService-Info.plist
+          fi
+          if [ ! -f android/app/google-services.json ] && [ -n "${FIREBASE_ANDROID_JSON_B64:-}" ]; then
+            printf '%s' "$FIREBASE_ANDROID_JSON_B64" | base64 -D > android/app/google-services.json
+          fi
+          python3 - <<'PY'
+          import json, os, plistlib, sys
+          required = [
+              "lib/firebase_options.dart",
+              "ios/Runner/GoogleService-Info.plist",
+              "android/app/google-services.json",
+          ]
+          for path in required:
+              if not os.path.isfile(path) or os.path.getsize(path) == 0:
+                  print(f"Missing or empty Firebase config: {path}", file=sys.stderr)
+                  sys.exit(1)
+          gs = json.load(open("android/app/google-services.json", encoding="utf-8"))
+          assert gs.get("project_info", {}).get("project_id") == "app-muscu-kinetic", "Unexpected Android project_id"
+          with open("ios/Runner/GoogleService-Info.plist", "rb") as f:
+              pl = plistlib.load(f)
+          assert pl.get("PROJECT_ID") == "app-muscu-kinetic", "Unexpected iOS PROJECT_ID"
+          print("Firebase configs validated (app-muscu-kinetic).")
+          PY
+      - name: Install dependencies
+        script: |
+          set -euo pipefail
+          flutter pub get
+      - name: Quality gate (format, analyze, tests, SideStore & BYOK guard)
+        script: |
+          set -euo pipefail
+          dart format --output=none --set-exit-if-changed lib test
+          dart analyze --fatal-infos
+          flutter test
+          bash scripts/check_sidestore_compliance.sh
+      - name: Install CocoaPods (when Podfile is present)
+        script: |
+          set -euo pipefail
+          if [ -f ios/Podfile ]; then
+            (cd ios && pod install)
+          else
+            echo "No ios/Podfile detected (Swift Package Manager active)."
+          fi
+      - name: Build unsigned iOS app (BYOK, no embedded API keys)
+        script: |
+          set -euo pipefail
+          flutter build ios --release --no-codesign
+      - name: Package Payload/Runner.app into SportRPG_unsigned.ipa
+        script: |
+          set -euo pipefail
+          rm -rf Payload SportRPG_unsigned.ipa
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/Runner.app
+          zip -r -9 SportRPG_unsigned.ipa Payload
+          IPA_SIZE_BYTES=$(wc -c < SportRPG_unsigned.ipa)
+          IPA_SIZE_MB=$((IPA_SIZE_BYTES / 1024 / 1024))
+          echo "IPA size: ${IPA_SIZE_MB} MB (${IPA_SIZE_BYTES} bytes)"
+          if [ "$IPA_SIZE_MB" -ge 50 ]; then
+            echo "WARNING: IPA size (${IPA_SIZE_MB} MB) exceeds 50 MB budget." >&2
+          fi
+    artifacts:
+      - SportRPG_unsigned.ipa

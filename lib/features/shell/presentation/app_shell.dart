@@ -67,7 +67,7 @@ class AppShell extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 68),
+              height: 68,
               decoration: BoxDecoration(
                 color: AppColors.floatingBarBg,
                 borderRadius: BorderRadius.circular(AppTokens.radiusPill),
@@ -145,6 +145,7 @@ class _NavBarItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppTokens.radiusPill),
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(

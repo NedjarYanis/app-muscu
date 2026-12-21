@@ -185,34 +185,40 @@ class WorkoutHubScreen extends ConsumerWidget {
                   for (final day in program.days)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppTokens.radiusSubcard,
+                      child: Material(
+                        color: AppColors.surfacePill,
+                        borderRadius: BorderRadius.circular(
+                          AppTokens.radiusSubcard,
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusSubcard,
+                            ),
                           ),
+                          title: Text(day.name, style: textTheme.titleSmall),
+                          subtitle: Text(
+                            '${day.focusLabel} · ${day.exercises.length} exos',
+                            style: textTheme.bodySmall,
+                          ),
+                          trailing: const Icon(
+                            Icons.play_circle_fill_rounded,
+                            color: AppColors.inkPrimary,
+                            size: 32,
+                          ),
+                          onTap: () async {
+                            await ref
+                                .read(liveWorkoutControllerProvider.notifier)
+                                .startFromProgramDay(
+                                  day: day,
+                                  programId: program.id,
+                                );
+                            if (context.mounted) {
+                              await context.push('/workout/live');
+                            }
+                          },
                         ),
-                        tileColor: AppColors.surfacePill,
-                        title: Text(day.name, style: textTheme.titleSmall),
-                        subtitle: Text(
-                          '${day.focusLabel} · ${day.exercises.length} exos',
-                          style: textTheme.bodySmall,
-                        ),
-                        trailing: const Icon(
-                          Icons.play_circle_fill_rounded,
-                          color: AppColors.inkPrimary,
-                          size: 32,
-                        ),
-                        onTap: () async {
-                          await ref
-                              .read(liveWorkoutControllerProvider.notifier)
-                              .startFromProgramDay(
-                                day: day,
-                                programId: program.id,
-                              );
-                          if (context.mounted) {
-                            await context.push('/workout/live');
-                          }
-                        },
                       ),
                     ),
                 ],

@@ -570,21 +570,30 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
                     style: Theme.of(ctx).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${PlateLoadResult.formatWeightFr(weight)} kg',
-                          style: AppTypography.numeric(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      '${PlateLoadResult.formatWeightFr(weight)} kg',
+                      style: AppTypography.numeric(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
                       for (final delta in [-2.5, -1.25, 1.25, 2.5])
-                        Padding(
-                          padding: const EdgeInsets.only(left: 4),
+                        Semantics(
+                          button: true,
+                          excludeSemantics: true,
+                          label: delta > 0
+                              ? 'Ajouter ${PlateLoadResult.formatWeightFr(delta)} kilogrammes'
+                              : 'Retirer ${PlateLoadResult.formatWeightFr(delta.abs())} kilogrammes',
                           child: ActionChip(
+                            materialTapTargetSize: MaterialTapTargetSize.padded,
                             label: Text(
                               '${delta > 0 ? '+' : ''}${PlateLoadResult.formatWeightFr(delta)}',
                             ),
@@ -722,12 +731,14 @@ class _SetRow extends StatelessWidget {
         children: [
           Semantics(
             button: true,
+            excludeSemantics: true,
             label: set.isWarmup
                 ? 'Série ${set.setNumber}, échauffement'
                 : 'Série ${set.setNumber}',
-            hint: 'Appui long pour basculer en échauffement',
+            hint: 'Toucher pour basculer en échauffement',
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
+              onTap: onToggleWarmup,
               onLongPress: onToggleWarmup,
               child: SizedBox(
                 width: AppTokens.minTouchTarget,
@@ -868,7 +879,7 @@ class _SetRow extends StatelessWidget {
                             ? AppColors.semanticFeelText
                             : (isActive
                                   ? AppColors.inkPrimary
-                                  : AppColors.borderHairline),
+                                  : AppColors.inkMutedText),
                         width: 1.6,
                       ),
                     ),
