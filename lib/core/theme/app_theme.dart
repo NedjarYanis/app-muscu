@@ -70,6 +70,10 @@ abstract final class AppTheme {
         hintStyle: textTheme.bodyMedium?.copyWith(
           color: AppColors.inkMutedText,
         ),
+        errorStyle: textTheme.bodySmall?.copyWith(
+          color: AppColors.semanticAvoidText,
+          fontWeight: FontWeight.w500,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusInput),
           borderSide: BorderSide.none,

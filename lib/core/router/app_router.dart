@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
+import '../../features/nutrition/presentation/nutrition_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import '../../features/workouts/presentation/dashboard_screen.dart';
@@ -97,19 +98,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/nutrition',
-                builder: (context, state) => const PhasePlaceholderScreen(
-                  title: 'Nutrition',
-                  phaseLabel: 'Phase 2',
-                  subtitle: 'Bilan calorique adaptatif, 4 onglets repas, hydratation et scanner Open Food Facts + Gemini Vision.',
-                  icon: Icons.restaurant_rounded,
-                  accentColor: AppColors.semanticFeel,
-                  accentSoftColor: AppColors.semanticFeelSoft,
-                  highlights: [
-                    'Objectif dynamique recalculé (Mifflin-St Jeor / EWMA)',
-                    '4 repas : Petit-déj., Déjeuner, Dîner, Collation',
-                    'Scanner code-barres & photo étiquette IA',
-                  ],
-                ),
+                builder: (context, state) => const NutritionScreen(),
               ),
             ],
           ),

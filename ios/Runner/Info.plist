@@ -31,6 +31,10 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>App Muscu utilise la caméra pour scanner les codes-barres et analyser vos plats ou étiquettes nutritionnelles.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>App Muscu accède à votre photothèque pour importer la photo d'un plat ou d'une étiquette nutritionnelle.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

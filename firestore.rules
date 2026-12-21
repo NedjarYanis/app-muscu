@@ -1,12 +1,12 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model (Phase 1 — App Muscu / Apple Kinetic MVP)
+// Assumed Data Model (Phase 1 & 2 — App Muscu / Apple Kinetic)
 // ===============================================================
 //
-// Strict Phase 1 scope (Firebase Spark Plan 0 €, zero anonymous access).
-// Future collections (nutrition_logs, community_foods, guilds, activity_feed)
-// are intentionally blocked by the default deny-all fallback until implemented.
+// Strict Phase 1 + Phase 2 scope (Firebase Spark Plan 0 €, zero anonymous access).
+// Future collections (guilds, activity_feed) are intentionally blocked by the
+// default deny-all fallback until Phase 4.
 //
 // NOTE ON TIMESTAMPS:
 //   Freezed + json_serializable payloads may send ISO-8601 strings
@@ -16,9 +16,9 @@ rules_version = '2';
 //   ONLY (not calendar logic such as Feb 31).
 //
 // NOTE ON NESTED LISTS:
-//   'programs.days' (<= 14) and 'workouts.exercises' (<= 40) validate list
-//   type and size bounds. Once the Freezed ProgramDay and WorkoutExercise
-//   schemas are committed under lib/, tighten these with nested map checks.
+//   'programs.days' (<= 14), 'workouts.exercises' (<= 40), and
+//   'nutrition_logs.meals.{breakfast,lunch,dinner,snack}' (<= 40 each) validate
+//   list type and size bounds. Harden with nested map checks in a later pass.
 //
 // Collection: users
 // Document ID: {uid} (must equal request.auth.uid)
@@ -76,9 +76,48 @@ rules_version = '2';
 //   - startedAt: timestamp | ISO-8601 string (required, immutable)
 //   - completedAt: timestamp | ISO-8601 string (required)
 //
+// Subcollection: users/{uid}/nutrition_logs
+// Document ID: {dateId} (must match YYYY-MM-DD)
+// Fields:
+//   - dateId: string (required, immutable, == dateId, matches YYYY-MM-DD)
+//   - meals: map (required, keys subset of ['breakfast', 'lunch', 'dinner', 'snack'], each list <= 40 items)
+//   - waterMl: number (required, 0..15000)
+//   - waterGoalMl: number (optional, 500..10000)
+//   - caloriesBurned: number (required, 0..10000)
+//   - macros: map (required, exact keys ['calories', 'proteinG', 'carbsG', 'fatG'];
+//       calories 0..25000, proteinG 0..1500, carbsG 0..3000, fatG 0..1000)
+//   - weightKg: number | null (optional, 20..350 when non-null)
+//   - logStatus: string (optional, 'missing' | 'partial' | 'complete' | 'confirmedFast')
+//   - updatedAt: timestamp | ISO-8601 string | null (optional)
+//
+// Collection: community_foods
+// Document ID: {foodId} (1..128 chars, typically sanitized barcode or item ID)
+// Fields:
+//   - id: string (required, immutable, == foodId, 1..128 chars)
+//   - barcode: string | null (optional, 4..64 chars when non-null)
+//   - name: string (required, 1..160 chars)
+//   - brand: string | null (optional, 0..120 chars when non-null)
+//   - servingSizeLabel: string | null (optional, 0..80 chars when non-null)
+//   - servingQuantityG: number (required, 1..5000)
+//   - caloriesPer100g: number (required, 0..950)
+//   - proteinPer100g: number (required, 0..100)
+//   - carbsPer100g: number (required, 0..100)
+//   - fatPer100g: number (required, 0..100)
+//   - fiberPer100g: number | null (optional, 0..100 when non-null)
+//   - sugarsPer100g: number | null (optional, 0..100 when non-null)
+//   - saltPer100g: number | null (optional, 0..100 when non-null)
+//   - imageUrl: string | null (optional, 0..500 chars when non-null)
+//   - source: string (required, 'openfoodfacts' | 'gemini_vision' | 'community' | 'manual')
+//   - createdBy: string (required, immutable, == request.auth.uid on create, 1..128 chars)
+//   - verified: bool (required, immutable, must be false on create; verified docs locked against client update)
+//   - createdAt: timestamp | ISO-8601 string | null (optional, immutable)
+//   - updatedAt: timestamp | ISO-8601 string | null (optional)
+//
 // Query Alignment (see firestore.indexes.json):
 //   - users/{uid}/workouts ordered by startedAt DESC -> allowed by isOwner(uid)
 //   - users/{uid}/programs ordered by updatedAt DESC -> allowed by isOwner(uid)
+//   - users/{uid}/nutrition_logs/{dateId} doc get/set -> allowed by isOwner(uid)
+//   - community_foods/{barcode} doc get/set -> allowed by isAuthenticated() / anti-overwrite rules
 //
 // ===============================================================
 
@@ -202,9 +241,43 @@ service cloud.firestore {
              isValidTimestampOrIso(data[field]);
     }
 
+    // Validate YYYY-MM-DD calendar date document ID format.
+    // Note: regex checks format only, not logical calendar dates (e.g. Feb 31).
+    function isValidDateId(dateId) {
+      return dateId is string &&
+             dateId.size() == 10 &&
+             dateId.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
     // Validate list type and maximum size.
     function isValidList(val, maxSize) {
       return val is list && val.size() <= maxSize;
+    }
+
+    // Validate an optional meal category list inside nutrition_logs.meals.
+    function isValidMealBucket(meals, key) {
+      return !(key in meals) || isValidList(meals[key], 40);
+    }
+
+    // Validate nutrition_logs.meals map structure and list bounds.
+    function isValidMealsMap(meals) {
+      return meals is map &&
+             meals.keys().hasOnly(['breakfast', 'lunch', 'dinner', 'snack']) &&
+             isValidMealBucket(meals, 'breakfast') &&
+             isValidMealBucket(meals, 'lunch') &&
+             isValidMealBucket(meals, 'dinner') &&
+             isValidMealBucket(meals, 'snack');
+    }
+
+    // Validate nutrition_logs.macros map structure and numeric bounds.
+    function isValidMacrosMap(macros) {
+      return macros is map &&
+             macros.keys().hasOnly(['calories', 'proteinG', 'carbsG', 'fatG']) &&
+             macros.keys().hasAll(['calories', 'proteinG', 'carbsG', 'fatG']) &&
+             isNumberInRange(macros.calories, 0, 25000) &&
+             isNumberInRange(macros.proteinG, 0, 1500) &&
+             isNumberInRange(macros.carbsG, 0, 3000) &&
+             isNumberInRange(macros.fatG, 0, 1000);
     }
 
     // ===============================================================
@@ -348,8 +421,95 @@ service cloud.firestore {
              isValidTimestampOrIso(data.completedAt);
     }
 
+    function isValidNutritionLog(data, dateId) {
+      return hasOnlyAllowedFields([
+               'dateId',
+               'meals',
+               'waterMl',
+               'waterGoalMl',
+               'caloriesBurned',
+               'macros',
+               'weightKg',
+               'logStatus',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'dateId',
+               'meals',
+               'waterMl',
+               'caloriesBurned',
+               'macros'
+             ]) &&
+             isValidDateId(dateId) &&
+             data.dateId is string && data.dateId == dateId &&
+             isValidMealsMap(data.meals) &&
+             isNumberInRange(data.waterMl, 0, 15000) &&
+             (!('waterGoalMl' in data) || isNumberInRange(data.waterGoalMl, 500, 10000)) &&
+             isNumberInRange(data.caloriesBurned, 0, 10000) &&
+             isValidMacrosMap(data.macros) &&
+             isValidOptionalNumber(data, 'weightKg', 20, 350) &&
+             (!('logStatus' in data) || data.logStatus in ['missing', 'partial', 'complete', 'confirmedFast']) &&
+             isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    function isValidCommunityFood(data, foodId) {
+      return hasOnlyAllowedFields([
+               'id',
+               'barcode',
+               'name',
+               'brand',
+               'servingSizeLabel',
+               'servingQuantityG',
+               'caloriesPer100g',
+               'proteinPer100g',
+               'carbsPer100g',
+               'fatPer100g',
+               'fiberPer100g',
+               'sugarsPer100g',
+               'saltPer100g',
+               'imageUrl',
+               'source',
+               'createdBy',
+               'verified',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'id',
+               'name',
+               'servingQuantityG',
+               'caloriesPer100g',
+               'proteinPer100g',
+               'carbsPer100g',
+               'fatPer100g',
+               'source',
+               'createdBy',
+               'verified'
+             ]) &&
+             isValidString(foodId, 1, 128) &&
+             data.id is string && data.id == foodId &&
+             isValidOptionalString(data, 'barcode', 4, 64) &&
+             isValidString(data.name, 1, 160) &&
+             isValidOptionalString(data, 'brand', 0, 120) &&
+             isValidOptionalString(data, 'servingSizeLabel', 0, 80) &&
+             isNumberInRange(data.servingQuantityG, 1, 5000) &&
+             isNumberInRange(data.caloriesPer100g, 0, 950) &&
+             isNumberInRange(data.proteinPer100g, 0, 100) &&
+             isNumberInRange(data.carbsPer100g, 0, 100) &&
+             isNumberInRange(data.fatPer100g, 0, 100) &&
+             isValidOptionalNumber(data, 'fiberPer100g', 0, 100) &&
+             isValidOptionalNumber(data, 'sugarsPer100g', 0, 100) &&
+             isValidOptionalNumber(data, 'saltPer100g', 0, 100) &&
+             isValidOptionalString(data, 'imageUrl', 0, 500) &&
+             data.source in ['openfoodfacts', 'gemini_vision', 'community', 'manual'] &&
+             isValidString(data.createdBy, 1, 128) &&
+             data.verified is bool &&
+             isValidOptionalTimestampOrIso(data, 'createdAt') &&
+             isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
     // ===============================================================
-    // Collection Rules (Phase 1 Strict Scope)
+    // Collection Rules (Phase 1 & 2 Strict Scope)
     // ===============================================================
 
     // Private user profile containing PII (email, biometrics).
@@ -414,6 +574,42 @@ service cloud.firestore {
 
         allow delete: if isOwner(uid);
       }
+
+      // Daily nutrition & hydration logs (Phase 2, strictly owner-only).
+      match /nutrition_logs/{dateId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+                         isValidNutritionLog(request.resource.data, dateId);
+
+        allow update: if isOwner(uid) &&
+                         areImmutableFieldsUnchanged(['dateId']) &&
+                         isValidNutritionLog(request.resource.data, dateId);
+
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Shared nutrition catalog (Phase 2, non-PII, non-anonymous auth read).
+    // Anti-overwrite: creators can only create unverified docs owned by themselves,
+    // may only update their own unverified docs without changing immutable fields,
+    // and cannot delete any document.
+    match /community_foods/{foodId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() &&
+                       isValidString(foodId, 1, 128) &&
+                       isValidCommunityFood(request.resource.data, foodId) &&
+                       request.resource.data.createdBy == request.auth.uid &&
+                       request.resource.data.verified == false;
+
+      allow update: if isAuthenticated() &&
+                       resource.data.createdBy == request.auth.uid &&
+                       resource.data.verified != true &&
+                       areImmutableFieldsUnchanged(['id', 'createdBy', 'verified', 'createdAt']) &&
+                       isValidCommunityFood(request.resource.data, foodId);
+
+      allow delete: if false;
     }
 
     // ===============================================================

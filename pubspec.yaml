@@ -50,6 +50,10 @@ dependencies:
   url_launcher: ^6.3.3
   intl: ^0.20.3
   uuid: ^4.7.0
+  mobile_scanner: ^7.5.1
+  image_picker: ^1.2.4
+  flutter_image_compress: ^2.5.1
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:

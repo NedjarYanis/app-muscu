@@ -9,6 +9,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../nutrition/application/nutrition_controller.dart';
+import '../../nutrition/presentation/nutrition_screen.dart';
 import '../application/live_workout_controller.dart';
 import '../data/workout_repository.dart';
 import '../domain/workout_models.dart';
@@ -109,6 +111,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final recentWorkouts = ref.watch(recentWorkoutsProvider).value ?? const [];
     final activeDraft = ref.watch(activeDraftProvider).value;
     final stats = ref.watch(workoutStatsSummaryProvider).value;
+    final nutrition = ref.watch(nutritionControllerProvider).value;
+    final consumedKcal = nutrition?.todayLog.macros.calories ?? 0.0;
+    final dailyTargetKcal = nutrition?.target.dailyTargetKcal ?? 0;
+    final nutritionProgress = dailyTargetKcal > 0
+        ? (consumedKcal / dailyTargetKcal).clamp(0.0, 1.0)
+        : 0.0;
+    final nutritionValue = nutrition != null
+        ? formatFrenchInt(consumedKcal)
+        : '—';
+    final nutritionSubtitle = dailyTargetKcal > 0
+        ? 'sur ${formatFrenchInt(dailyTargetKcal)}'
+        : 'kcal';
 
     final activeProgram = programs.firstWhere(
       (p) => p.isActive,
@@ -379,10 +393,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               Expanded(
                 child: _SummaryRingCard(
                   title: 'Nutrition',
-                  value: '2 420',
-                  subtitle: 'kcal',
-                  progress: 0.72,
-                  color: AppColors.semanticFeel,
+                  value: nutritionValue,
+                  subtitle: nutritionSubtitle,
+                  progress: nutritionProgress,
+                  color: consumedKcal > dailyTargetKcal && dailyTargetKcal > 0
+                      ? AppColors.semanticAvoid
+                      : AppColors.semanticFeel,
                   onTap: () => context.go('/nutrition'),
                 ),
               ),
