@@ -4,12 +4,15 @@
   "subtitle": "Sport RPG, Studio 3D, Nutrition BYOK & Offline-First (0 EUR SideStore)",
   "description": "Source AltStore / SideStore officielle pour App Muscu (Sport RPG). Application 100 % BYOK pour Gemini (stockée dans flutter_secure_storage) et OAuth PKCE sans client_secret pour Spotify : aucune clé API privée n'est embarquée dans le binaire.",
   "website": "https://github.com/NedjarYanis/app-muscu",
+  "sourceURL": "https://raw.githubusercontent.com/NedjarYanis/app-muscu/main/apps.json",
+  "iconURL": "https://raw.githubusercontent.com/NedjarYanis/app-muscu/main/web/icons/Icon-512.png",
   "tintColor": "#FF5A1F",
   "apps": [
     {
       "name": "App Muscu",
       "bundleIdentifier": "com.yanis.appmuscu.appMuscu",
       "developerName": "Yanis",
+      "iconURL": "https://raw.githubusercontent.com/NedjarYanis/app-muscu/main/web/icons/Icon-512.png",
       "subtitle": "Musculation, Nutrition IA BYOK & Studio 3D",
       "localizedDescription": "Application de suivi musculation et nutrition inspirée d'Apple Kinetic : mode Séance Live hors-ligne avec reprise automatique et Plate Loader, Studio 3D & Heatmap de récupération, Nutrition adaptative (EWMA 7 j, scanner code-barres & photo IA BYOK), Profil RPG Titanium avec score DOTS et Guildes.\n\nSécurité : 0 secret embarqué (Gemini BYOK dans flutter_secure_storage, Spotify OAuth PKCE pur).",
       "tintColor": "#FF5A1F",
