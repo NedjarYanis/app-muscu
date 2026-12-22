@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/offline/workout_draft_store.dart';
 import '../../../core/utils/haptics_and_notifications.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../coach_ai/domain/coach_models.dart';
 import '../../rpg_social/application/rpg_social_controller.dart';
 import '../../rpg_social/domain/rpg_models.dart';
 import '../../stats_3d/application/stats_3d_controller.dart';
@@ -27,6 +28,8 @@ class LiveWorkoutState {
     this.isRestTimerActive = false,
     this.isCommitting = false,
     this.lastCompletedExerciseName,
+    this.canUndoAiMutation = false,
+    this.lastAiMutationSummary,
   });
 
   final WorkoutSession? session;
@@ -36,6 +39,8 @@ class LiveWorkoutState {
   final bool isRestTimerActive;
   final bool isCommitting;
   final String? lastCompletedExerciseName;
+  final bool canUndoAiMutation;
+  final String? lastAiMutationSummary;
 
   WorkoutExerciseLog? get currentExercise {
     final s = session;
@@ -74,6 +79,9 @@ class LiveWorkoutState {
     bool? isRestTimerActive,
     bool? isCommitting,
     String? lastCompletedExerciseName,
+    bool? canUndoAiMutation,
+    String? lastAiMutationSummary,
+    bool clearAiMutationSummary = false,
   }) {
     return LiveWorkoutState(
       session: clearSession ? null : (session ?? this.session),
@@ -84,15 +92,22 @@ class LiveWorkoutState {
       isCommitting: isCommitting ?? this.isCommitting,
       lastCompletedExerciseName:
           lastCompletedExerciseName ?? this.lastCompletedExerciseName,
+      canUndoAiMutation: canUndoAiMutation ?? this.canUndoAiMutation,
+      lastAiMutationSummary: clearAiMutationSummary
+          ? null
+          : (lastAiMutationSummary ?? this.lastAiMutationSummary),
     );
   }
 }
 
 /// Manages active workout state, auto-saved local draft, rest timer with
-/// local notification + haptics, exercise swaps, and single-WriteBatch commit.
+/// local notification + haptics, exercise swaps, AI direct mutations with
+/// 1-tap undo, and single-WriteBatch commit.
 class LiveWorkoutController extends Notifier<LiveWorkoutState> {
   Timer? _elapsedTimer;
   Timer? _restTimer;
+  WorkoutSession? _previousSessionSnapshot;
+  int? _previousRestTotalSeconds;
 
   @override
   LiveWorkoutState build() {
@@ -173,6 +188,8 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
       isDraft: true,
     );
 
+    _previousSessionSnapshot = null;
+    _previousRestTotalSeconds = null;
     state = LiveWorkoutState(
       session: session,
       restTotalSeconds: exercises.isNotEmpty ? exercises.first.restSeconds : 90,
@@ -462,6 +479,245 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
     await _persistDraft(updatedSession);
   }
 
+  double _roundTo2_5(double kg) => (kg / 2.5).round() * 2.5;
+
+  WorkoutExerciseLog _buildMutatedExerciseLog(
+    PlannedExerciseMutation item,
+    Map<String, Map<String, num>> lastPerfs,
+  ) {
+    final prev = lastPerfs[item.exerciseId];
+    final prevW = prev?['weightKg']?.toDouble();
+    final prevR = prev?['reps']?.toInt() ?? item.targetReps;
+    final baseWeight = prevW ?? 0.0;
+
+    final sets = <WorkoutSetLog>[];
+    if (item.isWarmupRamp) {
+      final rampFactors = [(0.50, 8), (0.70, 5), (0.85, 3)];
+      for (final (factor, reps) in rampFactors) {
+        sets.add(
+          WorkoutSetLog(
+            setNumber: sets.length + 1,
+            weightKg: baseWeight > 0 ? _roundTo2_5(baseWeight * factor) : 0.0,
+            reps: reps,
+            isWarmup: true,
+          ),
+        );
+      }
+      final heavyRest = item.restSeconds.clamp(180, 240);
+      final heavyReps = item.targetReps.clamp(1, 3);
+      final heavyCount = item.sets.clamp(1, 5);
+      for (var i = 0; i < heavyCount; i++) {
+        sets.add(
+          WorkoutSetLog(
+            setNumber: sets.length + 1,
+            weightKg: baseWeight > 0
+                ? _roundTo2_5(baseWeight * (i == heavyCount - 1 ? 1.025 : 0.95))
+                : 0.0,
+            reps: heavyReps,
+            isWarmup: false,
+          ),
+        );
+      }
+      return WorkoutExerciseLog(
+        exerciseId: item.exerciseId,
+        exerciseName: item.exerciseName,
+        targetSets: sets.length,
+        targetReps: heavyReps,
+        restSeconds: heavyRest,
+        previousWeightKg: prevW,
+        previousReps: prevR,
+        notes: item.note,
+        sets: sets,
+      );
+    }
+
+    final safeSets = item.sets.clamp(1, 10);
+    for (var i = 0; i < safeSets; i++) {
+      sets.add(
+        WorkoutSetLog(
+          setNumber: i + 1,
+          weightKg: baseWeight,
+          reps: item.targetReps,
+        ),
+      );
+    }
+    return WorkoutExerciseLog(
+      exerciseId: item.exerciseId,
+      exerciseName: item.exerciseName,
+      targetSets: safeSets,
+      targetReps: item.targetReps,
+      restSeconds: item.restSeconds.clamp(30, 300),
+      previousWeightKg: prevW,
+      previousReps: prevR,
+      notes: item.note,
+      sets: sets,
+    );
+  }
+
+  /// Directly executes an AI [WorkoutMutationPlan] on the active live session
+  /// while strictly preserving 100% of already completed sets and storing a
+  /// snapshot for 1-tap [undoLastAiMutation].
+  Future<void> applyAiMutation(WorkoutMutationPlan plan) async {
+    final session = state.session;
+    if (session == null || plan.exercises.isEmpty) return;
+
+    _previousSessionSnapshot = session;
+    _previousRestTotalSeconds = state.restTotalSeconds;
+
+    final lastPerfs = await ref
+        .read(workoutDraftStoreProvider)
+        .loadLastPerformances();
+
+    final currentIdx = session.exercises.isEmpty
+        ? 0
+        : session.currentExerciseIndex.clamp(0, session.exercises.length - 1);
+
+    final preservedWithCompleted = <WorkoutExerciseLog>[];
+    for (final ex in session.exercises) {
+      final completedSets = ex.sets.where((s) => s.isCompleted).toList();
+      if (completedSets.isEmpty) continue;
+      final renumbered = [
+        for (var i = 0; i < completedSets.length; i++)
+          completedSets[i].copyWith(setNumber: i + 1),
+      ];
+      preservedWithCompleted.add(ex.copyWith(sets: renumbered));
+    }
+
+    final List<WorkoutExerciseLog> nextExercises;
+    int nextIndex;
+
+    switch (plan.mutationType) {
+      case WorkoutMutationType.swapSingleExercise:
+        final replacement = _buildMutatedExerciseLog(
+          plan.exercises.first,
+          lastPerfs,
+        );
+        final list = [...session.exercises];
+        if (list.isEmpty) {
+          nextExercises = [replacement];
+          nextIndex = 0;
+        } else {
+          final current = list[currentIdx];
+          final completedSets = current.sets
+              .where((s) => s.isCompleted)
+              .toList();
+          if (completedSets.isEmpty) {
+            list[currentIdx] = replacement;
+            nextExercises = list;
+            nextIndex = currentIdx;
+          } else {
+            final renumbered = [
+              for (var i = 0; i < completedSets.length; i++)
+                completedSets[i].copyWith(setNumber: i + 1),
+            ];
+            list[currentIdx] = current.copyWith(sets: renumbered);
+            list.insert(currentIdx + 1, replacement);
+            nextExercises = list;
+            nextIndex = currentIdx + 1;
+          }
+        }
+      case WorkoutMutationType.reorderExercises:
+        final existingById = <String, WorkoutExerciseLog>{
+          for (final ex in session.exercises)
+            if (ex.sets.every((s) => !s.isCompleted)) ex.exerciseId: ex,
+        };
+        final reordered = <WorkoutExerciseLog>[];
+        for (final item in plan.exercises) {
+          final existing = existingById.remove(item.exerciseId);
+          if (existing != null) {
+            reordered.add(
+              existing.copyWith(
+                targetSets: item.sets,
+                targetReps: item.targetReps,
+                restSeconds: item.restSeconds,
+                notes: item.note ?? existing.notes,
+              ),
+            );
+          } else {
+            reordered.add(_buildMutatedExerciseLog(item, lastPerfs));
+          }
+        }
+        reordered.addAll(existingById.values);
+        nextExercises = [...preservedWithCompleted, ...reordered];
+        nextIndex = preservedWithCompleted.length.clamp(
+          0,
+          nextExercises.length - 1,
+        );
+      case WorkoutMutationType.replaceRemainingExercises:
+      case WorkoutMutationType.replaceFullSession:
+      case WorkoutMutationType.updateProgramDay:
+        final added = [
+          for (final item in plan.exercises)
+            _buildMutatedExerciseLog(item, lastPerfs),
+        ];
+        nextExercises = [...preservedWithCompleted, ...added];
+        nextIndex = preservedWithCompleted.length.clamp(
+          0,
+          nextExercises.length - 1,
+        );
+    }
+
+    if (nextExercises.isEmpty) return;
+
+    final updatedSession = session.copyWith(
+      programDayName:
+          plan.mutationType == WorkoutMutationType.replaceFullSession
+          ? plan.title
+          : session.programDayName,
+      exercises: nextExercises,
+      currentExerciseIndex: nextIndex,
+    );
+    final nextRest = nextExercises[nextIndex].restSeconds;
+
+    state = state.copyWith(
+      session: updatedSession,
+      restTotalSeconds: nextRest,
+      restSecondsRemaining: state.isRestTimerActive
+          ? state.restSecondsRemaining.clamp(0, nextRest)
+          : 0,
+      canUndoAiMutation: true,
+      lastAiMutationSummary: plan.summary,
+    );
+
+    await ref.read(restNotificationServiceProvider).selectionTick();
+    await _persistDraft(updatedSession);
+
+    // Silently prefetch remote GIFs for all newly added exercises.
+    unawaited(
+      ref
+          .read(exerciseMediaCacheServiceProvider)
+          .prefetchExerciseIds(
+            plan.exercises.map((e) => e.exerciseId),
+            ref.read(exerciseCatalogRepositoryProvider),
+          ),
+    );
+  }
+
+  /// Restores the exact session state captured right before the last AI mutation.
+  Future<bool> undoLastAiMutation() async {
+    final snapshot = _previousSessionSnapshot;
+    if (snapshot == null) return false;
+
+    final restoredRest = _previousRestTotalSeconds ?? 90;
+    _previousSessionSnapshot = null;
+    _previousRestTotalSeconds = null;
+
+    final restored = snapshot.copyWith(durationSeconds: state.elapsedSeconds);
+    state = state.copyWith(
+      session: restored,
+      restTotalSeconds: restoredRest,
+      restSecondsRemaining: state.isRestTimerActive
+          ? state.restSecondsRemaining.clamp(0, restoredRest)
+          : 0,
+      canUndoAiMutation: false,
+      clearAiMutationSummary: true,
+    );
+
+    await ref.read(restNotificationServiceProvider).selectionTick();
+    await _persistDraft(restored);
+    return true;
+  }
+
   void startRestTimer({required int seconds, String? exerciseName}) {
     _restTimer?.cancel();
     final safeSeconds = seconds.clamp(15, 600);
@@ -599,6 +855,8 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
       ref.invalidate(currentProfileProvider);
       ref.invalidate(rpgSnapshotProvider);
       ref.invalidate(socialGuildControllerProvider);
+      _previousSessionSnapshot = null;
+      _previousRestTotalSeconds = null;
       state = const LiveWorkoutState();
       return result;
     } catch (_) {
@@ -612,6 +870,8 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
   Future<void> discardDraft() async {
     _elapsedTimer?.cancel();
     _restTimer?.cancel();
+    _previousSessionSnapshot = null;
+    _previousRestTotalSeconds = null;
     await ref.read(workoutDraftStoreProvider).clearDraft();
     ref.invalidate(activeDraftProvider);
     state = const LiveWorkoutState();

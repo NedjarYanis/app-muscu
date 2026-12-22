@@ -10,6 +10,7 @@ import '../data/workout_repository.dart';
 import '../domain/plate_loader.dart';
 import '../domain/workout_models.dart';
 import 'program_editor_sheet.dart';
+import 'widgets/program_day_ai_bar.dart';
 
 /// "Séance" tab allowing users to manage programs, resume an interrupted
 /// workout draft, or start any PPL / Full Body day immediately.
@@ -202,10 +203,65 @@ class WorkoutHubScreen extends ConsumerWidget {
                             '${day.focusLabel} · ${day.exercises.length} exos',
                             style: textTheme.bodySmall,
                           ),
-                          trailing: const Icon(
-                            Icons.play_circle_fill_rounded,
-                            color: AppColors.inkPrimary,
-                            size: 32,
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'Adapter ${day.name} avec l\'IA',
+                                constraints: const BoxConstraints(
+                                  minWidth: AppTokens.minTouchTarget,
+                                  minHeight: AppTokens.minTouchTarget,
+                                ),
+                                icon: const Icon(
+                                  Icons.auto_awesome_rounded,
+                                  color: AppColors.inkSecondary,
+                                  size: 20,
+                                ),
+                                onPressed: () {
+                                  showModalBottomSheet<void>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    builder: (ctx) => Padding(
+                                      padding: EdgeInsets.fromLTRB(
+                                        20,
+                                        16,
+                                        20,
+                                        MediaQuery.viewInsetsOf(ctx).bottom +
+                                            24,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Adapter ${day.name} · ${day.focusLabel}',
+                                            style: Theme.of(ctx)
+                                                .textTheme
+                                                .titleMedium,
+                                          ),
+                                          const SizedBox(height: 12),
+                                          ProgramDayAiBar(
+                                            program: program,
+                                            selectedDay: day,
+                                            initiallyExpanded: true,
+                                            onOpenProfileForKey: () {
+                                              Navigator.of(ctx).pop();
+                                              context.go('/profile');
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              const Icon(
+                                Icons.play_circle_fill_rounded,
+                                color: AppColors.inkPrimary,
+                                size: 32,
+                              ),
+                            ],
                           ),
                           onTap: () async {
                             await ref

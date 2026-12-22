@@ -136,6 +136,9 @@ ExerciseSearchIndex _parseAndIndexCatalog(String rawJson) {
 /// Works offline with zero Firestore reads (Spark 0 € friendly) and parses
 /// the full 1,323-exercise index exactly once via `Isolate.run`.
 class ExerciseCatalogRepository {
+  ExerciseCatalogRepository({ExerciseSearchIndex? preloadedIndex})
+    : _indexCache = preloadedIndex;
+
   ExerciseSearchIndex? _indexCache;
   Future<ExerciseSearchIndex>? _inFlight;
 

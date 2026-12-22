@@ -480,7 +480,7 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
                 const SpotifyMiniPlayer(),
                 const SizedBox(height: 16),
 
-                // Live AI Assistant Card (connected Gemini BYOK + offline fallback)
+                // Live AI Assistant Card (direct Basic-Fit mutation + Undo)
                 WorkoutAiAssistantCard(
                   currentExerciseName: currentEx.exerciseName,
                   currentExerciseId: currentEx.exerciseId,
@@ -489,6 +489,10 @@ class _LiveWorkoutScreenState extends ConsumerState<LiveWorkoutScreen> {
                   onSwapExercise: controller.swapCurrentExercise,
                   onApplyDeload15: () => controller.applyDeload15(),
                   onApplyExpress35Min: controller.applyExpress35Min,
+                  onApplyMutationPlan: controller.applyAiMutation,
+                  onUndoMutation: controller.undoLastAiMutation,
+                  canUndo: state.canUndoAiMutation,
+                  lastMutationSummary: state.lastAiMutationSummary,
                   onOpenProfileForKey: () => context.go('/profile'),
                 ),
                 const SizedBox(height: 10),

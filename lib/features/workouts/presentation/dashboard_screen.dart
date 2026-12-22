@@ -18,6 +18,7 @@ import '../application/live_workout_controller.dart';
 import '../data/workout_repository.dart';
 import '../domain/workout_models.dart';
 import 'program_editor_sheet.dart';
+import 'widgets/program_day_ai_bar.dart';
 
 /// Main Home / Dashboard screen faithful to `docs/stitch/v2_01_dashboard.png`.
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -490,7 +491,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   '${daySession.estimatedMinutes} min · ${daySession.exercises.length} exercices · ${activeProgram.name}',
                   style: textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 22),
+                if (daySession.exercises.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    daySession.exercises
+                        .take(3)
+                        .map((e) => e.exerciseName)
+                        .join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.inkSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                ProgramDayAiBar(
+                  program: activeProgram,
+                  selectedDay: daySession,
+                  onOpenProfileForKey: () => context.go('/profile'),
+                ),
+                const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: () => _startOrResumeWorkout(
                     day: daySession,

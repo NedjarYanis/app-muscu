@@ -20,6 +20,7 @@ class WorkoutDraftStore {
   static const String _committedIdsKey = 'committed_workout_ids_v1';
   static const String _completedHistoryKey = 'completed_workouts_history_v1';
   static const String _muscleFatigueKey = 'muscle_fatigue_snapshot_v1';
+  static const String _localProgramsKey = 'local_workout_programs_v1';
 
   SharedPreferences? _prefs;
 
@@ -179,6 +180,32 @@ class WorkoutDraftStore {
         updatedAt,
         version: version,
       );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists workout programs locally so AI calendar/program mutations survive
+  /// restarts offline or without cloud auth.
+  Future<void> saveLocalPrograms(List<WorkoutProgram> programs) async {
+    final prefs = await _getPrefs();
+    await prefs.setString(
+      _localProgramsKey,
+      jsonEncode([for (final p in programs) p.toJson()]),
+    );
+  }
+
+  Future<List<WorkoutProgram>?> loadLocalPrograms() async {
+    final prefs = await _getPrefs();
+    final raw = prefs.getString(_localProgramsKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      final parsed = list
+          .whereType<Map<String, dynamic>>()
+          .map((m) => WorkoutProgram.fromJson(m.map(MapEntry.new)))
+          .toList();
+      return parsed.isEmpty ? null : parsed;
     } catch (_) {
       return null;
     }

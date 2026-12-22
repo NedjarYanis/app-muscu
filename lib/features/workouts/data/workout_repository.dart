@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/offline/workout_draft_store.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/user_profile.dart';
+import '../../coach_ai/domain/coach_models.dart';
 import '../../rpg_social/data/rpg_social_repository.dart';
 import '../../rpg_social/domain/pr_and_quest_engine.dart';
 import '../../rpg_social/domain/rpg_aggregator.dart';
@@ -694,18 +695,71 @@ final workoutRepositoryProvider = Provider<WorkoutRepository>((ref) {
   return WorkoutRepository(draftStore: ref.watch(workoutDraftStoreProvider));
 });
 
+/// UI state tracking whether the last AI program-day mutation can be undone.
+class ProgramAiUndoState {
+  const ProgramAiUndoState({
+    this.canUndo = false,
+    this.summary,
+    this.programId,
+    this.dayId,
+    this.dayName,
+    this.missingByokKey = false,
+  });
+
+  final bool canUndo;
+  final String? summary;
+  final String? programId;
+  final String? dayId;
+  final String? dayName;
+  final bool missingByokKey;
+}
+
+class ProgramAiUndoNotifier extends Notifier<ProgramAiUndoState> {
+  @override
+  ProgramAiUndoState build() => const ProgramAiUndoState();
+
+  void setMutation({
+    required String summary,
+    required String programId,
+    required String dayId,
+    required String dayName,
+    bool missingByokKey = false,
+  }) {
+    state = ProgramAiUndoState(
+      canUndo: true,
+      summary: summary,
+      programId: programId,
+      dayId: dayId,
+      dayName: dayName,
+      missingByokKey: missingByokKey,
+    );
+  }
+
+  void clear() {
+    state = const ProgramAiUndoState();
+  }
+}
+
+final programAiUndoProvider =
+    NotifierProvider<ProgramAiUndoNotifier, ProgramAiUndoState>(
+      ProgramAiUndoNotifier.new,
+    );
+
 class ProgramsNotifier extends AsyncNotifier<List<WorkoutProgram>> {
+  List<WorkoutProgram>? _previousProgramsSnapshot;
+
   @override
   Future<List<WorkoutProgram>> build() async {
     final ready = ref.watch(firebaseReadyProvider);
     final user = ref.watch(authUserProvider).value;
+    final draftStore = ref.watch(workoutDraftStoreProvider);
     if (!ready || user == null) {
-      return buildDefaultPrograms();
+      return (await draftStore.loadLocalPrograms()) ?? buildDefaultPrograms();
     }
     try {
       return await ref.read(workoutRepositoryProvider).fetchPrograms(user.uid);
     } catch (_) {
-      return buildDefaultPrograms();
+      return (await draftStore.loadLocalPrograms()) ?? buildDefaultPrograms();
     }
   }
 
@@ -724,6 +778,7 @@ class ProgramsNotifier extends AsyncNotifier<List<WorkoutProgram>> {
       updated.insert(0, program);
     }
     state = AsyncData(updated);
+    await ref.read(workoutDraftStoreProvider).saveLocalPrograms(updated);
 
     final ready = ref.read(firebaseReadyProvider);
     final user = ref.read(authUserProvider).value;
@@ -748,12 +803,118 @@ class ProgramsNotifier extends AsyncNotifier<List<WorkoutProgram>> {
     }
   }
 
+  /// Directly mutates a scheduled [ProgramDay] using an AI [WorkoutMutationPlan],
+  /// persists it locally (and to Firestore if signed in), prefetches new GIFs,
+  /// and saves a snapshot for 1-tap [undoLastAiMutation].
+  Future<ProgramDay?> applyAiMutationToProgramDay({
+    required String programId,
+    required String dayId,
+    required WorkoutMutationPlan plan,
+    required Map<String, ExerciseDefinition> catalogById,
+  }) async {
+    if (plan.exercises.isEmpty) return null;
+    final current = state.value ?? buildDefaultPrograms();
+    final programIdx = current.indexWhere((p) => p.id == programId);
+    if (programIdx < 0) return null;
+    final program = current[programIdx];
+    final dayIdx = program.days.indexWhere((d) => d.id == dayId);
+    if (dayIdx < 0) return null;
+
+    _previousProgramsSnapshot = [...current];
+    final oldDay = program.days[dayIdx];
+    final lastPerfs = await ref
+        .read(workoutDraftStoreProvider)
+        .loadLastPerformances();
+
+    final newTemplates = <ProgramExerciseTemplate>[];
+    for (final item in plan.exercises) {
+      final def = catalogById[item.exerciseId];
+      final prevW = lastPerfs[item.exerciseId]?['weightKg']?.toDouble();
+      final totalSets = item.isWarmupRamp
+          ? (item.sets.clamp(1, 5) + 3)
+          : item.sets.clamp(1, 10);
+      newTemplates.add(
+        ProgramExerciseTemplate(
+          exerciseId: item.exerciseId,
+          exerciseName: def?.nameFr ?? item.exerciseName,
+          targetSets: totalSets,
+          targetReps: item.targetReps.clamp(1, 60),
+          restSeconds: item.isWarmupRamp
+              ? item.restSeconds.clamp(180, 240)
+              : item.restSeconds.clamp(30, 300),
+          defaultWeightKg: prevW ?? (def?.barWeightKg ?? 0.0),
+        ),
+      );
+    }
+
+    final estimatedMinutes =
+        (newTemplates.fold<int>(
+                  0,
+                  (acc, t) => acc + (t.targetSets * (40 + t.restSeconds)),
+                ) /
+                60)
+            .round()
+            .clamp(20, 120);
+
+    final updatedDay = oldDay.copyWith(
+      focusLabel: plan.title.isNotEmpty ? plan.title : oldDay.focusLabel,
+      estimatedMinutes: estimatedMinutes,
+      exercises: newTemplates,
+    );
+    final updatedDays = [...program.days]..[dayIdx] = updatedDay;
+    final updatedProgram = program.copyWith(
+      days: updatedDays,
+      updatedAt: DateTime.now().toIso8601String(),
+    );
+
+    await upsertProgram(updatedProgram);
+    ref
+        .read(programAiUndoProvider.notifier)
+        .setMutation(
+          summary: plan.summary,
+          programId: programId,
+          dayId: dayId,
+          dayName: updatedDay.name,
+          missingByokKey: plan.missingByokKey,
+        );
+    return updatedDay;
+  }
+
+  /// Restores the exact programs snapshot captured before the last AI mutation.
+  Future<bool> undoLastAiMutation() async {
+    final snapshot = _previousProgramsSnapshot;
+    if (snapshot == null) return false;
+    _previousProgramsSnapshot = null;
+
+    state = AsyncData(snapshot);
+    await ref.read(workoutDraftStoreProvider).saveLocalPrograms(snapshot);
+
+    final undoInfo = ref.read(programAiUndoProvider);
+    final ready = ref.read(firebaseReadyProvider);
+    final user = ref.read(authUserProvider).value;
+    if (ready && user != null && undoInfo.programId != null) {
+      final restored = snapshot.cast<WorkoutProgram?>().firstWhere(
+        (p) => p?.id == undoInfo.programId,
+        orElse: () => null,
+      );
+      if (restored != null) {
+        await ref
+            .read(workoutRepositoryProvider)
+            .saveProgram(user.uid, restored);
+      }
+    }
+
+    ref.read(programAiUndoProvider.notifier).clear();
+    return true;
+  }
+
   Future<void> activateProgram(String programId) async {
     final current = state.value ?? buildDefaultPrograms();
     final updated = current
         .map((p) => p.copyWith(isActive: p.id == programId))
         .toList();
     state = AsyncData(updated);
+    await ref.read(workoutDraftStoreProvider).saveLocalPrograms(updated);
 
     final ready = ref.read(firebaseReadyProvider);
     final user = ref.read(authUserProvider).value;

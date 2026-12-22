@@ -1,25 +1,19 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../auth/data/auth_repository.dart';
 import '../../../coach_ai/data/gemini_coach_service.dart';
-import '../../../coach_ai/domain/coach_context_builder.dart';
 import '../../../coach_ai/domain/coach_models.dart';
-import '../../../nutrition/data/nutrition_repository.dart';
-import '../../../stats_3d/application/stats_3d_controller.dart';
 import '../../data/exercise_catalog_repository.dart';
-import '../../data/workout_repository.dart';
 import '../../domain/exercise_definition.dart';
 import '../../domain/workout_models.dart';
 
-/// Contextual Live Workout AI Assistant card matching `v2_02_live_workout.png`.
+/// Direct-action Live Workout AI Assistant card (APPLE KINETIC V2).
 ///
-/// Connected to the real Gemini BYOK Coach IA service with compact 30-day RAG
-/// context and 1-tap structured actions (*Swap exercice*, *Deload -15 %*,
-/// *Séance Express 35 min*), while keeping an instant intelligent local fallback
-/// when offline or without a BYOK key (plus a clear link to Profil).
+/// Immediately executes structured Basic-Fit mutations over the full
+/// 1,323-exercise catalog and shows a compact 1-line confirmation + **Annuler**
+/// button (zero text walls, zero manual copy-pasting of exercises).
 class WorkoutAiAssistantCard extends ConsumerStatefulWidget {
   const WorkoutAiAssistantCard({
     super.key,
@@ -30,6 +24,10 @@ class WorkoutAiAssistantCard extends ConsumerStatefulWidget {
     this.activeSession,
     this.onApplyDeload15,
     this.onApplyExpress35Min,
+    this.onApplyMutationPlan,
+    this.onUndoMutation,
+    this.canUndo = false,
+    this.lastMutationSummary,
     this.onOpenProfileForKey,
   });
 
@@ -40,6 +38,10 @@ class WorkoutAiAssistantCard extends ConsumerStatefulWidget {
   final ValueChanged<ExerciseDefinition> onSwapExercise;
   final Future<void> Function()? onApplyDeload15;
   final Future<void> Function()? onApplyExpress35Min;
+  final Future<void> Function(WorkoutMutationPlan plan)? onApplyMutationPlan;
+  final Future<void> Function()? onUndoMutation;
+  final bool canUndo;
+  final String? lastMutationSummary;
   final VoidCallback? onOpenProfileForKey;
 
   @override
@@ -51,8 +53,9 @@ class _WorkoutAiAssistantCardState
     extends ConsumerState<WorkoutAiAssistantCard> {
   final _promptController = TextEditingController();
   bool _loading = false;
-  CoachReply? _reply;
-  List<ExerciseDefinition> _cachedCandidates = const [];
+  bool _lastMissingByokKey = false;
+  String? _localSummary;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -60,14 +63,15 @@ class _WorkoutAiAssistantCardState
     super.dispose();
   }
 
-  Future<void> _askCoach(String query) async {
+  Future<void> _executeDirectMutation(String rawPrompt) async {
+    final prompt = rawPrompt.trim().isEmpty
+        ? 'Machine prise'
+        : rawPrompt.trim();
     setState(() {
       _loading = true;
-      _reply = null;
+      _errorMessage = null;
     });
     try {
-      final alternatives = await widget.loadAlternatives();
-      _cachedCandidates = alternatives;
       final catalog = await ref
           .read(exerciseCatalogRepositoryProvider)
           .loadAll();
@@ -77,97 +81,74 @@ class _WorkoutAiAssistantCardState
               (e) => e?.id == widget.currentExerciseId,
               orElse: () => null,
             );
-      final profile = ref.read(currentProfileProvider).value;
-      final workouts = ref.read(recentWorkoutsProvider).value ?? const [];
-      final stats = ref.read(statsOverviewProvider).value;
-      final logs = await ref
-          .read(nutritionRepositoryProvider)
-          .loadRecentLogs(limit: 10);
 
-      final boundedCandidates = CoachContextBuilder.selectCandidateExercises(
-        catalog: alternatives.isNotEmpty ? alternatives : catalog,
-        activeExercise: activeDef,
-        limit: 18,
-      );
-      _cachedCandidates = boundedCandidates;
-      final compactContext = CoachContextBuilder.buildCompactJson(
-        nowUtc: DateTime.now().toUtc(),
-        profile: profile,
-        recentWorkouts: workouts,
-        stats: stats,
-        recentNutritionLogs: logs,
-        activeSession: widget.activeSession,
-        activeExercise: activeDef,
-        swapCandidates: boundedCandidates,
-      );
-
-      final reply = await ref
+      final plan = await ref
           .read(geminiCoachServiceProvider)
-          .askCoach(
-            prompt: query,
-            mode: CoachMode.liveWorkout,
-            compactContextJson: compactContext,
-            catalog: boundedCandidates,
+          .generateWorkoutMutationPlan(
+            prompt: prompt,
+            catalog: catalog,
+            activeSession: widget.activeSession,
             activeExercise: activeDef,
-            swapCandidates: boundedCandidates,
+            isProgramDay: false,
           );
 
+      if (plan.exercises.isEmpty) {
+        if (mounted) {
+          setState(() {
+            _localSummary = plan.summary;
+            _lastMissingByokKey = plan.missingByokKey;
+            _errorMessage = plan.errorMessage;
+          });
+        }
+        return;
+      }
+
+      if (widget.onApplyMutationPlan != null) {
+        await widget.onApplyMutationPlan!(plan);
+      } else if (plan.mutationType == WorkoutMutationType.swapSingleExercise) {
+        final match = catalog.cast<ExerciseDefinition?>().firstWhere(
+          (e) => e?.id == plan.exercises.first.exerciseId,
+          orElse: () => null,
+        );
+        if (match != null) widget.onSwapExercise(match);
+      }
+
       if (mounted) {
-        setState(() => _reply = reply);
+        setState(() {
+          _localSummary = plan.summary;
+          _lastMissingByokKey = plan.missingByokKey;
+          _errorMessage = plan.errorMessage;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Impossible d\'adapter la séance pour le moment.';
+        });
       }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  Future<void> _handleAction(CoachAction action) async {
-    switch (action.type) {
-      case CoachActionType.swapExercise:
-        final targetId = action.targetExerciseId;
-        if (targetId == null) return;
-        ExerciseDefinition? match = _cachedCandidates
-            .cast<ExerciseDefinition?>()
-            .firstWhere((e) => e?.id == targetId, orElse: () => null);
-        match ??= await ref
-            .read(exerciseCatalogRepositoryProvider)
-            .findById(targetId);
-        if (match == null) return;
-        widget.onSwapExercise(match);
-        if (mounted) {
-          setState(() {
-            _reply = CoachReply(
-              message: 'Remplacé par ${match!.nameFr}. Bon entraînement !',
-            );
-          });
-        }
-      case CoachActionType.deload15:
-        if (widget.onApplyDeload15 != null) {
-          await widget.onApplyDeload15!();
-        }
-        if (mounted) {
-          setState(() {
-            _reply = const CoachReply(
-              message: 'Deload -15 % appliqué sur les séries restantes (arrondi au 1,25 kg).',
-            );
-          });
-        }
-      case CoachActionType.express35Min:
-        if (widget.onApplyExpress35Min != null) {
-          await widget.onApplyExpress35Min!();
-        }
-        if (mounted) {
-          setState(() {
-            _reply = const CoachReply(
-              message: 'Séance Express 35 min appliquée : exos condensés et repos à 60 s.',
-            );
-          });
-        }
+  Future<void> _handleUndo() async {
+    if (widget.onUndoMutation != null) {
+      await widget.onUndoMutation!();
+    }
+    if (mounted) {
+      setState(() {
+        _localSummary = null;
+        _errorMessage = null;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final activeSummary = widget.canUndo
+        ? (widget.lastMutationSummary ?? _localSummary)
+        : _localSummary;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -186,22 +167,36 @@ class _WorkoutAiAssistantCardState
               _QuickActionChip(
                 icon: Icons.swap_horiz_rounded,
                 label: 'Machine prise',
-                onTap: () => _askCoach('Machine prise'),
+                onTap: () => _executeDirectMutation('Machine prise'),
+              ),
+              _QuickActionChip(
+                icon: Icons.fitness_center_rounded,
+                label: 'Sans poulies',
+                onTap: () => _executeDirectMutation(
+                  'Trop de monde aux poulies, passe en haltères ou street',
+                ),
+              ),
+              _QuickActionChip(
+                icon: Icons.local_fire_department_rounded,
+                label: 'Tuer les pecs',
+                onTap: () => _executeDirectMutation(
+                  'Fais-moi une séance pour me tuer tous les types de pecs',
+                ),
+              ),
+              _QuickActionChip(
+                icon: Icons.emoji_events_outlined,
+                label: 'Test Max',
+                onTap: () => _executeDirectMutation('Tester mon max'),
               ),
               _QuickActionChip(
                 icon: Icons.healing_outlined,
                 label: 'Gêne / Douleur',
-                onTap: () => _askCoach('Gêne / Douleur'),
-              ),
-              _QuickActionChip(
-                icon: Icons.trending_down_rounded,
-                label: 'Deload -15 %',
-                onTap: () => _askCoach('Deload -15 % fatigue'),
+                onTap: () => _executeDirectMutation('Gêne / Douleur'),
               ),
               _QuickActionChip(
                 icon: Icons.bolt_rounded,
                 label: 'Express 35 min',
-                onTap: () => _askCoach('Séance Express 35 min'),
+                onTap: () => _executeDirectMutation('Séance Express 35 min'),
               ),
             ],
           ),
@@ -220,9 +215,9 @@ class _WorkoutAiAssistantCardState
                     controller: _promptController,
                     textInputAction: TextInputAction.send,
                     decoration: const InputDecoration(
-                      labelText: 'Assistant séance',
+                      labelText: 'Adapter la séance avec l\'IA',
                       floatingLabelBehavior: FloatingLabelBehavior.never,
-                      hintText: 'Ex : banc pris ou gêne épaule...',
+                      hintText: 'Ex : poulies prises, passe en haltères...',
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
@@ -232,24 +227,26 @@ class _WorkoutAiAssistantCardState
                     ),
                     onSubmitted: (value) {
                       if (value.trim().isEmpty) return;
-                      _askCoach(value.trim());
+                      _executeDirectMutation(value.trim());
                       _promptController.clear();
                     },
                   ),
                 ),
                 Semantics(
                   button: true,
-                  label: 'Envoyer la demande à l\'assistant séance',
+                  label: 'Appliquer la modification IA à la séance',
                   child: Material(
                     color: AppColors.ctaPrimary,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: () {
-                        final text = _promptController.text.trim();
-                        _askCoach(text.isEmpty ? 'Machine prise' : text);
-                        _promptController.clear();
-                      },
+                      onTap: _loading
+                          ? null
+                          : () {
+                              final text = _promptController.text.trim();
+                              _executeDirectMutation(text);
+                              _promptController.clear();
+                            },
                       child: const SizedBox(
                         width: AppTokens.minTouchTarget,
                         height: AppTokens.minTouchTarget,
@@ -266,62 +263,73 @@ class _WorkoutAiAssistantCardState
             ),
           ),
           if (_loading) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             const LinearProgressIndicator(minHeight: 2),
           ],
-          if (_reply != null) ...[
-            const SizedBox(height: 12),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _errorMessage!,
+              style: textTheme.bodySmall?.copyWith(
+                color: AppColors.semanticAvoidText,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (activeSummary != null && activeSummary.isNotEmpty) ...[
+            const SizedBox(height: 10),
             Semantics(
               container: true,
               liveRegion: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_reply!.errorMessage != null) ...[
-                    Text(
-                      _reply!.errorMessage!,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: AppColors.semanticAvoidText,
-                        fontWeight: FontWeight.w600,
-                      ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.semanticFeelSoft,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusSubcard),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      size: 18,
+                      color: AppColors.semanticFeelText,
                     ),
-                    const SizedBox(height: 4),
-                  ],
-                  Text(
-                    _reply!.message,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.inkSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (_reply!.actions.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final action in _reply!.actions)
-                    ActionChip(
-                      backgroundColor: AppColors.accentActionSoft,
-                      side: BorderSide.none,
-                      shape: const StadiumBorder(),
-                      label: Text(
-                        action.label,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        activeSummary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.accentActionText,
-                          fontWeight: FontWeight.w600,
+                          color: AppColors.inkPrimary,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      onPressed: () => _handleAction(action),
                     ),
-                ],
+                    if (widget.canUndo && widget.onUndoMutation != null) ...[
+                      const SizedBox(width: 6),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.inkPrimary,
+                          minimumSize: const Size(
+                            AppTokens.minTouchTarget,
+                            AppTokens.minTouchTarget,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: _handleUndo,
+                        child: const Text('Annuler'),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ],
-            if (_reply!.missingByokKey &&
-                widget.onOpenProfileForKey != null) ...[
-              const SizedBox(height: 4),
+            ),
+            if (_lastMissingByokKey && widget.onOpenProfileForKey != null) ...[
+              const SizedBox(height: 2),
               TextButton.icon(
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
