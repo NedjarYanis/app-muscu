@@ -301,7 +301,7 @@ as String,
 /// @nodoc
 mixin _$ExerciseDefinition {
 
- String get id; String get nameFr; String get equipment; double get barWeightKg; List<String> get primaryMuscles; List<String> get secondaryMuscles; List<String> get alternatives; String? get mediaUrl; List<ExercisePhase> get phases; List<String> get feelCues; List<String> get avoidCues; List<String> get alignmentCues;
+ String get id; String get nameFr; String get equipment; double get barWeightKg; List<String> get primaryMuscles; List<String> get secondaryMuscles; List<String> get alternatives; String? get mediaUrl; String? get gifAsset; String? get gifUrl; List<String> get searchAliases; List<ExercisePhase> get phases; List<String> get feelCues; List<String> get avoidCues; List<String> get alignmentCues;
 /// Create a copy of ExerciseDefinition
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,20 +315,20 @@ $ExerciseDefinitionCopyWith<ExerciseDefinition> get copyWith => _$ExerciseDefini
 @override
 bool operator ==(Object other) {
   final _this = this as ExerciseDefinition;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExerciseDefinition&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.nameFr, _this.nameFr) || other.nameFr == _this.nameFr)&&(identical(other.equipment, _this.equipment) || other.equipment == _this.equipment)&&(identical(other.barWeightKg, _this.barWeightKg) || other.barWeightKg == _this.barWeightKg)&&const DeepCollectionEquality().equals(other.primaryMuscles, _this.primaryMuscles)&&const DeepCollectionEquality().equals(other.secondaryMuscles, _this.secondaryMuscles)&&const DeepCollectionEquality().equals(other.alternatives, _this.alternatives)&&(identical(other.mediaUrl, _this.mediaUrl) || other.mediaUrl == _this.mediaUrl)&&const DeepCollectionEquality().equals(other.phases, _this.phases)&&const DeepCollectionEquality().equals(other.feelCues, _this.feelCues)&&const DeepCollectionEquality().equals(other.avoidCues, _this.avoidCues)&&const DeepCollectionEquality().equals(other.alignmentCues, _this.alignmentCues));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExerciseDefinition&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.nameFr, _this.nameFr) || other.nameFr == _this.nameFr)&&(identical(other.equipment, _this.equipment) || other.equipment == _this.equipment)&&(identical(other.barWeightKg, _this.barWeightKg) || other.barWeightKg == _this.barWeightKg)&&const DeepCollectionEquality().equals(other.primaryMuscles, _this.primaryMuscles)&&const DeepCollectionEquality().equals(other.secondaryMuscles, _this.secondaryMuscles)&&const DeepCollectionEquality().equals(other.alternatives, _this.alternatives)&&(identical(other.mediaUrl, _this.mediaUrl) || other.mediaUrl == _this.mediaUrl)&&(identical(other.gifAsset, _this.gifAsset) || other.gifAsset == _this.gifAsset)&&(identical(other.gifUrl, _this.gifUrl) || other.gifUrl == _this.gifUrl)&&const DeepCollectionEquality().equals(other.searchAliases, _this.searchAliases)&&const DeepCollectionEquality().equals(other.phases, _this.phases)&&const DeepCollectionEquality().equals(other.feelCues, _this.feelCues)&&const DeepCollectionEquality().equals(other.avoidCues, _this.avoidCues)&&const DeepCollectionEquality().equals(other.alignmentCues, _this.alignmentCues));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ExerciseDefinition;
-  return Object.hash(runtimeType,_this.id,_this.nameFr,_this.equipment,_this.barWeightKg,const DeepCollectionEquality().hash(_this.primaryMuscles),const DeepCollectionEquality().hash(_this.secondaryMuscles),const DeepCollectionEquality().hash(_this.alternatives),_this.mediaUrl,const DeepCollectionEquality().hash(_this.phases),const DeepCollectionEquality().hash(_this.feelCues),const DeepCollectionEquality().hash(_this.avoidCues),const DeepCollectionEquality().hash(_this.alignmentCues));
+  return Object.hash(runtimeType,_this.id,_this.nameFr,_this.equipment,_this.barWeightKg,const DeepCollectionEquality().hash(_this.primaryMuscles),const DeepCollectionEquality().hash(_this.secondaryMuscles),const DeepCollectionEquality().hash(_this.alternatives),_this.mediaUrl,_this.gifAsset,_this.gifUrl,const DeepCollectionEquality().hash(_this.searchAliases),const DeepCollectionEquality().hash(_this.phases),const DeepCollectionEquality().hash(_this.feelCues),const DeepCollectionEquality().hash(_this.avoidCues),const DeepCollectionEquality().hash(_this.alignmentCues));
 }
 
 @override
 String toString() {
   final _this = this as ExerciseDefinition;
-  return 'ExerciseDefinition(id: ${_this.id}, nameFr: ${_this.nameFr}, equipment: ${_this.equipment}, barWeightKg: ${_this.barWeightKg}, primaryMuscles: ${_this.primaryMuscles}, secondaryMuscles: ${_this.secondaryMuscles}, alternatives: ${_this.alternatives}, mediaUrl: ${_this.mediaUrl}, phases: ${_this.phases}, feelCues: ${_this.feelCues}, avoidCues: ${_this.avoidCues}, alignmentCues: ${_this.alignmentCues})';
+  return 'ExerciseDefinition(id: ${_this.id}, nameFr: ${_this.nameFr}, equipment: ${_this.equipment}, barWeightKg: ${_this.barWeightKg}, primaryMuscles: ${_this.primaryMuscles}, secondaryMuscles: ${_this.secondaryMuscles}, alternatives: ${_this.alternatives}, mediaUrl: ${_this.mediaUrl}, gifAsset: ${_this.gifAsset}, gifUrl: ${_this.gifUrl}, searchAliases: ${_this.searchAliases}, phases: ${_this.phases}, feelCues: ${_this.feelCues}, avoidCues: ${_this.avoidCues}, alignmentCues: ${_this.alignmentCues})';
 }
 
 
@@ -339,7 +339,7 @@ abstract mixin class $ExerciseDefinitionCopyWith<$Res>  {
   factory $ExerciseDefinitionCopyWith(ExerciseDefinition value, $Res Function(ExerciseDefinition) _then) = _$ExerciseDefinitionCopyWithImpl;
 @useResult
 $Res call({
- String id, String nameFr, String equipment, double barWeightKg, List<String> primaryMuscles, List<String> secondaryMuscles, List<String> alternatives, String? mediaUrl, List<ExercisePhase> phases, List<String> feelCues, List<String> avoidCues, List<String> alignmentCues
+ String id, String nameFr, String equipment, double barWeightKg, List<String> primaryMuscles, List<String> secondaryMuscles, List<String> alternatives, String? mediaUrl, String? gifAsset, String? gifUrl, List<String> searchAliases, List<ExercisePhase> phases, List<String> feelCues, List<String> avoidCues, List<String> alignmentCues
 });
 
 
@@ -356,7 +356,7 @@ class _$ExerciseDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of ExerciseDefinition
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameFr = null,Object? equipment = null,Object? barWeightKg = null,Object? primaryMuscles = null,Object? secondaryMuscles = null,Object? alternatives = null,Object? mediaUrl = freezed,Object? phases = null,Object? feelCues = null,Object? avoidCues = null,Object? alignmentCues = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nameFr = null,Object? equipment = null,Object? barWeightKg = null,Object? primaryMuscles = null,Object? secondaryMuscles = null,Object? alternatives = null,Object? mediaUrl = freezed,Object? gifAsset = freezed,Object? gifUrl = freezed,Object? searchAliases = null,Object? phases = null,Object? feelCues = null,Object? avoidCues = null,Object? alignmentCues = null,}) {
   return _then(ExerciseDefinition(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nameFr: null == nameFr ? _self.nameFr : nameFr // ignore: cast_nullable_to_non_nullable
@@ -366,7 +366,10 @@ as double,primaryMuscles: null == primaryMuscles ? _self.primaryMuscles : primar
 as List<String>,secondaryMuscles: null == secondaryMuscles ? _self.secondaryMuscles : secondaryMuscles // ignore: cast_nullable_to_non_nullable
 as List<String>,alternatives: null == alternatives ? _self.alternatives : alternatives // ignore: cast_nullable_to_non_nullable
 as List<String>,mediaUrl: freezed == mediaUrl ? _self.mediaUrl : mediaUrl // ignore: cast_nullable_to_non_nullable
-as String?,phases: null == phases ? _self.phases : phases // ignore: cast_nullable_to_non_nullable
+as String?,gifAsset: freezed == gifAsset ? _self.gifAsset : gifAsset // ignore: cast_nullable_to_non_nullable
+as String?,gifUrl: freezed == gifUrl ? _self.gifUrl : gifUrl // ignore: cast_nullable_to_non_nullable
+as String?,searchAliases: null == searchAliases ? _self.searchAliases : searchAliases // ignore: cast_nullable_to_non_nullable
+as List<String>,phases: null == phases ? _self.phases : phases // ignore: cast_nullable_to_non_nullable
 as List<ExercisePhase>,feelCues: null == feelCues ? _self.feelCues : feelCues // ignore: cast_nullable_to_non_nullable
 as List<String>,avoidCues: null == avoidCues ? _self.avoidCues : avoidCues // ignore: cast_nullable_to_non_nullable
 as List<String>,alignmentCues: null == alignmentCues ? _self.alignmentCues : alignmentCues // ignore: cast_nullable_to_non_nullable
@@ -455,10 +458,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String nameFr,  String equipment,  double barWeightKg,  List<String> primaryMuscles,  List<String> secondaryMuscles,  List<String> alternatives,  String? mediaUrl,  List<ExercisePhase> phases,  List<String> feelCues,  List<String> avoidCues,  List<String> alignmentCues)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String nameFr,  String equipment,  double barWeightKg,  List<String> primaryMuscles,  List<String> secondaryMuscles,  List<String> alternatives,  String? mediaUrl,  String? gifAsset,  String? gifUrl,  List<String> searchAliases,  List<ExercisePhase> phases,  List<String> feelCues,  List<String> avoidCues,  List<String> alignmentCues)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExerciseDefinition() when $default != null:
-return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.primaryMuscles,_that.secondaryMuscles,_that.alternatives,_that.mediaUrl,_that.phases,_that.feelCues,_that.avoidCues,_that.alignmentCues);case _:
+return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.primaryMuscles,_that.secondaryMuscles,_that.alternatives,_that.mediaUrl,_that.gifAsset,_that.gifUrl,_that.searchAliases,_that.phases,_that.feelCues,_that.avoidCues,_that.alignmentCues);case _:
   return orElse();
 
 }
@@ -476,10 +479,10 @@ return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.pr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String nameFr,  String equipment,  double barWeightKg,  List<String> primaryMuscles,  List<String> secondaryMuscles,  List<String> alternatives,  String? mediaUrl,  List<ExercisePhase> phases,  List<String> feelCues,  List<String> avoidCues,  List<String> alignmentCues)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String nameFr,  String equipment,  double barWeightKg,  List<String> primaryMuscles,  List<String> secondaryMuscles,  List<String> alternatives,  String? mediaUrl,  String? gifAsset,  String? gifUrl,  List<String> searchAliases,  List<ExercisePhase> phases,  List<String> feelCues,  List<String> avoidCues,  List<String> alignmentCues)  $default,) {final _that = this;
 switch (_that) {
 case _ExerciseDefinition():
-return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.primaryMuscles,_that.secondaryMuscles,_that.alternatives,_that.mediaUrl,_that.phases,_that.feelCues,_that.avoidCues,_that.alignmentCues);case _:
+return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.primaryMuscles,_that.secondaryMuscles,_that.alternatives,_that.mediaUrl,_that.gifAsset,_that.gifUrl,_that.searchAliases,_that.phases,_that.feelCues,_that.avoidCues,_that.alignmentCues);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -496,10 +499,10 @@ return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.pr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String nameFr,  String equipment,  double barWeightKg,  List<String> primaryMuscles,  List<String> secondaryMuscles,  List<String> alternatives,  String? mediaUrl,  List<ExercisePhase> phases,  List<String> feelCues,  List<String> avoidCues,  List<String> alignmentCues)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String nameFr,  String equipment,  double barWeightKg,  List<String> primaryMuscles,  List<String> secondaryMuscles,  List<String> alternatives,  String? mediaUrl,  String? gifAsset,  String? gifUrl,  List<String> searchAliases,  List<ExercisePhase> phases,  List<String> feelCues,  List<String> avoidCues,  List<String> alignmentCues)?  $default,) {final _that = this;
 switch (_that) {
 case _ExerciseDefinition() when $default != null:
-return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.primaryMuscles,_that.secondaryMuscles,_that.alternatives,_that.mediaUrl,_that.phases,_that.feelCues,_that.avoidCues,_that.alignmentCues);case _:
+return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.primaryMuscles,_that.secondaryMuscles,_that.alternatives,_that.mediaUrl,_that.gifAsset,_that.gifUrl,_that.searchAliases,_that.phases,_that.feelCues,_that.avoidCues,_that.alignmentCues);case _:
   return null;
 
 }
@@ -511,7 +514,7 @@ return $default(_that.id,_that.nameFr,_that.equipment,_that.barWeightKg,_that.pr
 @JsonSerializable()
 
 class _ExerciseDefinition implements ExerciseDefinition {
-  const _ExerciseDefinition({required this.id, required this.nameFr, required this.equipment, this.barWeightKg = 20.0, required  List<String> primaryMuscles,  List<String> secondaryMuscles = const <String>[],  List<String> alternatives = const <String>[], this.mediaUrl,  List<ExercisePhase> phases = const <ExercisePhase>[],  List<String> feelCues = const <String>[],  List<String> avoidCues = const <String>[],  List<String> alignmentCues = const <String>[]}): _primaryMuscles = primaryMuscles,_secondaryMuscles = secondaryMuscles,_alternatives = alternatives,_phases = phases,_feelCues = feelCues,_avoidCues = avoidCues,_alignmentCues = alignmentCues;
+  const _ExerciseDefinition({required this.id, required this.nameFr, required this.equipment, this.barWeightKg = 20.0, required  List<String> primaryMuscles,  List<String> secondaryMuscles = const <String>[],  List<String> alternatives = const <String>[], this.mediaUrl, this.gifAsset, this.gifUrl,  List<String> searchAliases = const <String>[],  List<ExercisePhase> phases = const <ExercisePhase>[],  List<String> feelCues = const <String>[],  List<String> avoidCues = const <String>[],  List<String> alignmentCues = const <String>[]}): _primaryMuscles = primaryMuscles,_secondaryMuscles = secondaryMuscles,_alternatives = alternatives,_searchAliases = searchAliases,_phases = phases,_feelCues = feelCues,_avoidCues = avoidCues,_alignmentCues = alignmentCues;
   factory _ExerciseDefinition.fromJson(Map<String, dynamic> json) => _$ExerciseDefinitionFromJson(json);
 
 @override final  String id;
@@ -540,6 +543,15 @@ class _ExerciseDefinition implements ExerciseDefinition {
 }
 
 @override final  String? mediaUrl;
+@override final  String? gifAsset;
+@override final  String? gifUrl;
+ final  List<String> _searchAliases;
+@override@JsonKey() List<String> get searchAliases {
+  if (_searchAliases is EqualUnmodifiableListView) return _searchAliases;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_searchAliases);
+}
+
  final  List<ExercisePhase> _phases;
 @override@JsonKey() List<ExercisePhase> get phases {
   if (_phases is EqualUnmodifiableListView) return _phases;
@@ -582,18 +594,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExerciseDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.equipment, equipment) || other.equipment == equipment)&&(identical(other.barWeightKg, barWeightKg) || other.barWeightKg == barWeightKg)&&const DeepCollectionEquality().equals(other.primaryMuscles, _primaryMuscles)&&const DeepCollectionEquality().equals(other.secondaryMuscles, _secondaryMuscles)&&const DeepCollectionEquality().equals(other.alternatives, _alternatives)&&(identical(other.mediaUrl, mediaUrl) || other.mediaUrl == mediaUrl)&&const DeepCollectionEquality().equals(other.phases, _phases)&&const DeepCollectionEquality().equals(other.feelCues, _feelCues)&&const DeepCollectionEquality().equals(other.avoidCues, _avoidCues)&&const DeepCollectionEquality().equals(other.alignmentCues, _alignmentCues));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExerciseDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.nameFr, nameFr) || other.nameFr == nameFr)&&(identical(other.equipment, equipment) || other.equipment == equipment)&&(identical(other.barWeightKg, barWeightKg) || other.barWeightKg == barWeightKg)&&const DeepCollectionEquality().equals(other.primaryMuscles, _primaryMuscles)&&const DeepCollectionEquality().equals(other.secondaryMuscles, _secondaryMuscles)&&const DeepCollectionEquality().equals(other.alternatives, _alternatives)&&(identical(other.mediaUrl, mediaUrl) || other.mediaUrl == mediaUrl)&&(identical(other.gifAsset, gifAsset) || other.gifAsset == gifAsset)&&(identical(other.gifUrl, gifUrl) || other.gifUrl == gifUrl)&&const DeepCollectionEquality().equals(other.searchAliases, _searchAliases)&&const DeepCollectionEquality().equals(other.phases, _phases)&&const DeepCollectionEquality().equals(other.feelCues, _feelCues)&&const DeepCollectionEquality().equals(other.avoidCues, _avoidCues)&&const DeepCollectionEquality().equals(other.alignmentCues, _alignmentCues));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,nameFr,equipment,barWeightKg,const DeepCollectionEquality().hash(_primaryMuscles),const DeepCollectionEquality().hash(_secondaryMuscles),const DeepCollectionEquality().hash(_alternatives),mediaUrl,const DeepCollectionEquality().hash(_phases),const DeepCollectionEquality().hash(_feelCues),const DeepCollectionEquality().hash(_avoidCues),const DeepCollectionEquality().hash(_alignmentCues));
+    return Object.hash(runtimeType,id,nameFr,equipment,barWeightKg,const DeepCollectionEquality().hash(_primaryMuscles),const DeepCollectionEquality().hash(_secondaryMuscles),const DeepCollectionEquality().hash(_alternatives),mediaUrl,gifAsset,gifUrl,const DeepCollectionEquality().hash(_searchAliases),const DeepCollectionEquality().hash(_phases),const DeepCollectionEquality().hash(_feelCues),const DeepCollectionEquality().hash(_avoidCues),const DeepCollectionEquality().hash(_alignmentCues));
 }
 
 @override
 String toString() {
-    return 'ExerciseDefinition(id: $id, nameFr: $nameFr, equipment: $equipment, barWeightKg: $barWeightKg, primaryMuscles: $primaryMuscles, secondaryMuscles: $secondaryMuscles, alternatives: $alternatives, mediaUrl: $mediaUrl, phases: $phases, feelCues: $feelCues, avoidCues: $avoidCues, alignmentCues: $alignmentCues)';
+    return 'ExerciseDefinition(id: $id, nameFr: $nameFr, equipment: $equipment, barWeightKg: $barWeightKg, primaryMuscles: $primaryMuscles, secondaryMuscles: $secondaryMuscles, alternatives: $alternatives, mediaUrl: $mediaUrl, gifAsset: $gifAsset, gifUrl: $gifUrl, searchAliases: $searchAliases, phases: $phases, feelCues: $feelCues, avoidCues: $avoidCues, alignmentCues: $alignmentCues)';
 }
 
 
@@ -604,7 +616,7 @@ abstract mixin class _$ExerciseDefinitionCopyWith<$Res> implements $ExerciseDefi
   factory _$ExerciseDefinitionCopyWith(_ExerciseDefinition value, $Res Function(_ExerciseDefinition) _then) = __$ExerciseDefinitionCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String nameFr, String equipment, double barWeightKg, List<String> primaryMuscles, List<String> secondaryMuscles, List<String> alternatives, String? mediaUrl, List<ExercisePhase> phases, List<String> feelCues, List<String> avoidCues, List<String> alignmentCues
+ String id, String nameFr, String equipment, double barWeightKg, List<String> primaryMuscles, List<String> secondaryMuscles, List<String> alternatives, String? mediaUrl, String? gifAsset, String? gifUrl, List<String> searchAliases, List<ExercisePhase> phases, List<String> feelCues, List<String> avoidCues, List<String> alignmentCues
 });
 
 
@@ -621,7 +633,7 @@ class __$ExerciseDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of ExerciseDefinition
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameFr = null,Object? equipment = null,Object? barWeightKg = null,Object? primaryMuscles = null,Object? secondaryMuscles = null,Object? alternatives = null,Object? mediaUrl = freezed,Object? phases = null,Object? feelCues = null,Object? avoidCues = null,Object? alignmentCues = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nameFr = null,Object? equipment = null,Object? barWeightKg = null,Object? primaryMuscles = null,Object? secondaryMuscles = null,Object? alternatives = null,Object? mediaUrl = freezed,Object? gifAsset = freezed,Object? gifUrl = freezed,Object? searchAliases = null,Object? phases = null,Object? feelCues = null,Object? avoidCues = null,Object? alignmentCues = null,}) {
   return _then(_ExerciseDefinition(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nameFr: null == nameFr ? _self.nameFr : nameFr // ignore: cast_nullable_to_non_nullable
@@ -631,7 +643,10 @@ as double,primaryMuscles: null == primaryMuscles ? _self._primaryMuscles : prima
 as List<String>,secondaryMuscles: null == secondaryMuscles ? _self._secondaryMuscles : secondaryMuscles // ignore: cast_nullable_to_non_nullable
 as List<String>,alternatives: null == alternatives ? _self._alternatives : alternatives // ignore: cast_nullable_to_non_nullable
 as List<String>,mediaUrl: freezed == mediaUrl ? _self.mediaUrl : mediaUrl // ignore: cast_nullable_to_non_nullable
-as String?,phases: null == phases ? _self._phases : phases // ignore: cast_nullable_to_non_nullable
+as String?,gifAsset: freezed == gifAsset ? _self.gifAsset : gifAsset // ignore: cast_nullable_to_non_nullable
+as String?,gifUrl: freezed == gifUrl ? _self.gifUrl : gifUrl // ignore: cast_nullable_to_non_nullable
+as String?,searchAliases: null == searchAliases ? _self._searchAliases : searchAliases // ignore: cast_nullable_to_non_nullable
+as List<String>,phases: null == phases ? _self._phases : phases // ignore: cast_nullable_to_non_nullable
 as List<ExercisePhase>,feelCues: null == feelCues ? _self._feelCues : feelCues // ignore: cast_nullable_to_non_nullable
 as List<String>,avoidCues: null == avoidCues ? _self._avoidCues : avoidCues // ignore: cast_nullable_to_non_nullable
 as List<String>,alignmentCues: null == alignmentCues ? _self._alignmentCues : alignmentCues // ignore: cast_nullable_to_non_nullable

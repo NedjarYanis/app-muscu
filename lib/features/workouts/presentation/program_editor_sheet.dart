@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -33,6 +35,8 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
   late List<ProgramExerciseTemplate> _selectedExercises;
   bool _saving = false;
   final _exerciseSearchController = TextEditingController();
+  Timer? _searchDebounce;
+  String _exerciseRawQuery = '';
   String _exerciseQuery = '';
   String _exerciseEquipmentFilter = 'Tous';
 
@@ -71,12 +75,21 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _nameController.dispose();
     _descController.dispose();
     _dayNameController.dispose();
     _focusController.dispose();
     _exerciseSearchController.dispose();
     super.dispose();
+  }
+
+  void _onInlineSearchChanged(String value) {
+    setState(() => _exerciseRawQuery = value);
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 150), () {
+      if (mounted) setState(() => _exerciseQuery = value);
+    });
   }
 
   void _toggleExercise(ExerciseDefinition ex, bool selected) {
@@ -99,15 +112,15 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
     });
   }
 
-  Future<void> _openMultiPicker(List<ExerciseDefinition> catalog) async {
+  Future<void> _openMultiPicker(ExerciseSearchIndex index) async {
     final result = await showMultiExercisePickerSheet(
       context: context,
-      catalog: catalog,
+      catalog: index.exercises,
+      index: index,
       initialSelectedIds: _selectedExercises.map((e) => e.exerciseId).toSet(),
-      title: 'Sélectionner (${catalog.length} exercices)',
+      title: 'Sélectionner (${index.exercises.length} exercices)',
     );
     if (result == null || !mounted) return;
-    final byId = {for (final e in catalog) e.id: e};
     setState(() {
       // Keep existing templates (preserving user weights) when still selected
       final next = <ProgramExerciseTemplate>[
@@ -117,7 +130,7 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
       final existingIds = next.map((e) => e.exerciseId).toSet();
       for (final id in result) {
         if (existingIds.contains(id)) continue;
-        final def = byId[id];
+        final def = index.byId[id];
         if (def == null) continue;
         next.add(
           ProgramExerciseTemplate(
@@ -182,7 +195,7 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final catalogAsync = ref.watch(exerciseCatalogProvider);
+    final indexAsync = ref.watch(exerciseSearchIndexProvider);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
@@ -290,12 +303,12 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
                       style: textTheme.titleSmall,
                     ),
                   ),
-                  if (catalogAsync.value != null)
+                  if (indexAsync.value != null)
                     TextButton.icon(
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, AppTokens.minTouchTarget),
                       ),
-                      onPressed: () => _openMultiPicker(catalogAsync.value!),
+                      onPressed: () => _openMultiPicker(indexAsync.value!),
                       icon: const Icon(Icons.tune_rounded, size: 18),
                       label: const Text('Tout parcourir'),
                     ),
@@ -331,12 +344,11 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
                 ),
               ],
               const SizedBox(height: 10),
-              catalogAsync.when(
+              indexAsync.when(
                 loading: () => const LinearProgressIndicator(),
                 error: (_, _) => const Text('Catalogue local indisponible.'),
-                data: (catalog) {
-                  final filtered = ExerciseCatalogFilter.filter(
-                    catalog: catalog,
+                data: (searchIndex) {
+                  final filtered = searchIndex.search(
                     query: _exerciseQuery,
                     equipment: _exerciseEquipmentFilter,
                   );
@@ -347,20 +359,24 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
                         controller: _exerciseSearchController,
                         decoration: InputDecoration(
                           hintText:
-                              'Rechercher parmi les ${catalog.length} exercices…',
+                              'FR / EN parmi ${searchIndex.exercises.length} exercices…',
                           prefixIcon: const Icon(Icons.search_rounded),
-                          suffixIcon: _exerciseQuery.isNotEmpty
+                          suffixIcon: _exerciseRawQuery.isNotEmpty
                               ? IconButton(
                                   tooltip: 'Effacer',
                                   onPressed: () {
+                                    _searchDebounce?.cancel();
                                     _exerciseSearchController.clear();
-                                    setState(() => _exerciseQuery = '');
+                                    setState(() {
+                                      _exerciseRawQuery = '';
+                                      _exerciseQuery = '';
+                                    });
                                   },
                                   icon: const Icon(Icons.clear_rounded),
                                 )
                               : null,
                         ),
-                        onChanged: (v) => setState(() => _exerciseQuery = v),
+                        onChanged: _onInlineSearchChanged,
                       ),
                       const SizedBox(height: 8),
                       SizedBox(
@@ -431,9 +447,9 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
                       if (filtered.length > 24) ...[
                         const SizedBox(height: 8),
                         TextButton(
-                          onPressed: () => _openMultiPicker(catalog),
+                          onPressed: () => _openMultiPicker(searchIndex),
                           child: Text(
-                            'Voir les ${filtered.length} résultats avec aperçus animés',
+                            'Parcourir les ${filtered.length} résultats (liste 60 FPS)',
                           ),
                         ),
                       ],

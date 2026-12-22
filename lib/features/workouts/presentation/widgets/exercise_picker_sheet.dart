@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../stats_3d/domain/models/muscle_group.dart';
-import '../../../stats_3d/domain/muscle_normalizer.dart';
+import '../../data/exercise_catalog_repository.dart';
 import '../../domain/exercise_definition.dart';
 
 /// Normalized Basic-Fit equipment filter pills shared across Studio,
@@ -17,55 +19,45 @@ const List<String> kBasicFitEquipmentFilters = [
   'Barre',
   'Smith Machine',
   'Poids du corps',
+  'Accessoires',
 ];
 
-/// Pure, accent-insensitive catalog filter used by [ExercisePickerSheet]
-/// and [ProgramEditorSheet].
+/// Returns a lightweight vector icon matching a normalized equipment category.
+IconData equipmentIconFor(String equipment) => switch (equipment) {
+  'Machine Basic-Fit' => Icons.precision_manufacturing_outlined,
+  'Poulie' => Icons.swap_vert_rounded,
+  'Haltères' => Icons.fitness_center_rounded,
+  'Barre' => Icons.horizontal_rule_rounded,
+  'Smith Machine' => Icons.view_column_outlined,
+  'Poids du corps' => Icons.accessibility_new_rounded,
+  'Accessoires' => Icons.sports_gymnastics_rounded,
+  _ => Icons.fitness_center_rounded,
+};
+
+/// Pure, accent-insensitive catalog filter backed by [ExerciseSearchIndex].
 abstract final class ExerciseCatalogFilter {
   static List<ExerciseDefinition> filter({
     required List<ExerciseDefinition> catalog,
+    ExerciseSearchIndex? index,
     String query = '',
     String equipment = 'Tous',
     MuscleGroup? muscle,
   }) {
-    final normalizedQuery = MuscleNormalizer.canonicalizeText(query);
-    final tokens = normalizedQuery.isEmpty
-        ? const <String>[]
-        : normalizedQuery.split(' ');
-
-    return catalog
-        .where((ex) {
-          if (equipment != 'Tous' && ex.equipment != equipment) {
-            return false;
-          }
-          if (muscle != null) {
-            final matchesMuscle = [
-              ...ex.primaryMuscles,
-              ...ex.secondaryMuscles,
-            ].any((label) => MuscleNormalizer.normalize(label) == muscle);
-            if (!matchesMuscle) return false;
-          }
-          if (tokens.isNotEmpty) {
-            final haystack = MuscleNormalizer.canonicalizeText(
-              '${ex.nameFr} ${ex.equipment} '
-              '${ex.primaryMuscles.join(' ')} '
-              '${ex.secondaryMuscles.join(' ')}',
-            );
-            for (final token in tokens) {
-              if (!haystack.contains(token)) return false;
-            }
-          }
-          return true;
-        })
-        .toList(growable: false);
+    final activeIndex = index ?? ExerciseSearchIndex.fromExercises(catalog);
+    return activeIndex.search(
+      query: query,
+      equipment: equipment,
+      muscle: muscle,
+    );
   }
 }
 
-/// Opens a searchable, filterable Apple Kinetic bottom sheet to pick a single
-/// exercise from the 100-exercise Basic-Fit catalog.
+/// Opens a virtualized, 60/120 FPS searchable bottom sheet to pick a single
+/// exercise from the full 1,323-exercise catalog.
 Future<ExerciseDefinition?> showExercisePickerSheet({
   required BuildContext context,
   required List<ExerciseDefinition> catalog,
+  ExerciseSearchIndex? index,
   String? selectedExerciseId,
   String title = 'Choisir un exercice',
 }) {
@@ -78,17 +70,18 @@ Future<ExerciseDefinition?> showExercisePickerSheet({
     ),
     builder: (ctx) => ExercisePickerSheet(
       catalog: catalog,
+      searchIndex: index,
       title: title,
       selectedIds: selectedExerciseId != null ? {selectedExerciseId} : const {},
     ),
   );
 }
 
-/// Opens a searchable, filterable bottom sheet in multi-select mode (used by
-/// the Program Editor). Returns the final selected exercise IDs when confirmed.
+/// Opens the virtualized picker in multi-select mode (Program Editor).
 Future<Set<String>?> showMultiExercisePickerSheet({
   required BuildContext context,
   required List<ExerciseDefinition> catalog,
+  ExerciseSearchIndex? index,
   required Set<String> initialSelectedIds,
   String title = 'Ajouter des exercices',
 }) {
@@ -101,6 +94,7 @@ Future<Set<String>?> showMultiExercisePickerSheet({
     ),
     builder: (ctx) => ExercisePickerSheet(
       catalog: catalog,
+      searchIndex: index,
       title: title,
       selectedIds: initialSelectedIds,
       multiSelect: true,
@@ -108,18 +102,20 @@ Future<Set<String>?> showMultiExercisePickerSheet({
   );
 }
 
-/// Searchable + filterable picker displaying live animated WebP thumbnails
-/// for the 100 Basic-Fit exercises.
+/// Zero-lag virtualized picker (`ListView.builder` + fixed `itemExtent: 74`,
+/// `150 ms` search debounce, ZERO GIF/image decoding in list rows).
 class ExercisePickerSheet extends StatefulWidget {
   const ExercisePickerSheet({
     super.key,
     required this.catalog,
+    this.searchIndex,
     this.title = 'Choisir un exercice',
     this.selectedIds = const {},
     this.multiSelect = false,
   });
 
   final List<ExerciseDefinition> catalog;
+  final ExerciseSearchIndex? searchIndex;
   final String title;
   final Set<String> selectedIds;
   final bool multiSelect;
@@ -130,6 +126,9 @@ class ExercisePickerSheet extends StatefulWidget {
 
 class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
   final _searchController = TextEditingController();
+  Timer? _debounce;
+  late ExerciseSearchIndex _index;
+  String _rawInput = '';
   String _query = '';
   String _equipment = 'Tous';
   MuscleGroup? _muscle;
@@ -139,17 +138,44 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
   void initState() {
     super.initState();
     _draftSelected = {...widget.selectedIds};
+    _index =
+        widget.searchIndex ?? ExerciseSearchIndex.fromExercises(widget.catalog);
+  }
+
+  @override
+  void didUpdateWidget(covariant ExercisePickerSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.searchIndex != null &&
+        widget.searchIndex != oldWidget.searchIndex) {
+      _index = widget.searchIndex!;
+    } else if (widget.catalog != oldWidget.catalog &&
+        widget.searchIndex == null) {
+      _index = ExerciseSearchIndex.fromExercises(widget.catalog);
+    }
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
+  void _onSearchChanged(String value) {
+    setState(() => _rawInput = value);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 150), () {
+      if (mounted) {
+        setState(() => _query = value);
+      }
+    });
+  }
+
   void _clearFilters() {
+    _debounce?.cancel();
     _searchController.clear();
     setState(() {
+      _rawInput = '';
       _query = '';
       _equipment = 'Tous';
       _muscle = null;
@@ -159,14 +185,13 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final filtered = ExerciseCatalogFilter.filter(
-      catalog: widget.catalog,
+    final filtered = _index.search(
       query: _query,
       equipment: _equipment,
       muscle: _muscle,
     );
     final hasActiveFilter =
-        _query.isNotEmpty || _equipment != 'Tous' || _muscle != null;
+        _rawInput.isNotEmpty || _equipment != 'Tous' || _muscle != null;
 
     return SafeArea(
       child: ConstrainedBox(
@@ -202,7 +227,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                 ),
               ),
 
-              // Search pill
+              // Debounced search pill
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Container(
@@ -225,7 +250,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                           controller: _searchController,
                           textInputAction: TextInputAction.search,
                           decoration: const InputDecoration(
-                            hintText: 'Rechercher (ex : squat, poulie, pecs)…',
+                            hintText: 'FR / EN (ex : développé, bench, squat)…',
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
@@ -233,10 +258,10 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                             contentPadding: EdgeInsets.symmetric(vertical: 12),
                             isDense: true,
                           ),
-                          onChanged: (value) => setState(() => _query = value),
+                          onChanged: _onSearchChanged,
                         ),
                       ),
-                      if (_query.isNotEmpty)
+                      if (_rawInput.isNotEmpty)
                         IconButton(
                           tooltip: 'Effacer la recherche',
                           constraints: const BoxConstraints(
@@ -244,8 +269,12 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                             minHeight: AppTokens.minTouchTarget,
                           ),
                           onPressed: () {
+                            _debounce?.cancel();
                             _searchController.clear();
-                            setState(() => _query = '');
+                            setState(() {
+                              _rawInput = '';
+                              _query = '';
+                            });
                           },
                           icon: const Icon(
                             Icons.cancel_rounded,
@@ -333,7 +362,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
               ),
               const Divider(height: 1, color: AppColors.borderHairline),
 
-              // List of exercises
+              // Strictly recycled virtualized list (fixed itemExtent, ZERO GIFs)
               Expanded(
                 child: filtered.isEmpty
                     ? Center(
@@ -355,117 +384,148 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                               const SizedBox(height: 6),
                               TextButton(
                                 onPressed: _clearFilters,
-                                child: const Text('Afficher les 100 exercices'),
+                                child: Text(
+                                  'Afficher les ${_index.exercises.length} exercices',
+                                ),
                               ),
                             ],
                           ),
                         ),
                       )
-                    : ListView.separated(
+                    : ListView.builder(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
-                          vertical: 8,
+                          vertical: 6,
                         ),
+                        itemExtent: 74,
                         itemCount: filtered.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 4),
                         itemBuilder: (context, index) {
                           final ex = filtered[index];
                           final isSelected = _draftSelected.contains(ex.id);
-                          return Material(
-                            color: isSelected
-                                ? AppColors.surfacePill
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(16),
-                            child: InkWell(
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Material(
+                              color: isSelected
+                                  ? AppColors.surfacePill
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(16),
-                              onTap: () {
-                                if (widget.multiSelect) {
-                                  setState(() {
-                                    if (isSelected) {
-                                      _draftSelected.remove(ex.id);
-                                    } else {
-                                      _draftSelected.add(ex.id);
-                                    }
-                                  });
-                                } else {
-                                  Navigator.of(context).pop(ex);
-                                }
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 8,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 54,
-                                      height: 54,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: AppColors.borderHairline,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () {
+                                  if (widget.multiSelect) {
+                                    setState(() {
+                                      if (isSelected) {
+                                        _draftSelected.remove(ex.id);
+                                      } else {
+                                        _draftSelected.add(ex.id);
+                                      }
+                                    });
+                                  } else {
+                                    Navigator.of(context).pop(ex);
+                                  }
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.surfacePill,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Icon(
+                                          equipmentIconFor(ex.equipment),
+                                          size: 20,
+                                          color: AppColors.inkPrimary,
                                         ),
                                       ),
-                                      clipBehavior: Clip.antiAlias,
-                                      child: Image.asset(
-                                        ex.mediaAssetPath,
-                                        fit: BoxFit.contain,
-                                        cacheWidth: 120,
-                                        gaplessPlayback: true,
-                                        errorBuilder: (_, _, _) => const Icon(
-                                          Icons.fitness_center_rounded,
-                                          size: 22,
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              ex.nameFr,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: textTheme.bodyLarge
+                                                  ?.copyWith(
+                                                    fontWeight: isSelected
+                                                        ? FontWeight.w700
+                                                        : FontWeight.w600,
+                                                    color: AppColors.inkPrimary,
+                                                  ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '${ex.equipment} · ${ex.primaryMuscles.join(', ')}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color:
+                                                        AppColors.inkSecondary,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: ex.isOfflineBundled
+                                              ? AppColors.semanticFeelSoft
+                                              : AppColors.surfacePill,
+                                          borderRadius: BorderRadius.circular(
+                                            AppTokens.radiusPill,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          ex.isOfflineBundled
+                                              ? 'Hors-ligne'
+                                              : 'HD',
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: ex.isOfflineBundled
+                                                ? AppColors.semanticFeelText
+                                                : AppColors.inkSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                      if (isSelected) ...[
+                                        const SizedBox(width: 6),
+                                        Icon(
+                                          Icons.check_circle_rounded,
+                                          size: 20,
+                                          color: widget.multiSelect
+                                              ? AppColors.accentAction
+                                              : AppColors.semanticFeelText,
+                                        ),
+                                      ] else if (widget.multiSelect) ...[
+                                        const SizedBox(width: 6),
+                                        const Icon(
+                                          Icons.radio_button_unchecked_rounded,
+                                          size: 20,
                                           color: AppColors.inkMuted,
                                         ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            ex.nameFr,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                                  fontWeight: isSelected
-                                                      ? FontWeight.w700
-                                                      : FontWeight.w600,
-                                                  color: AppColors.inkPrimary,
-                                                ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            '${ex.equipment} · ${ex.primaryMuscles.join(', ')}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: textTheme.bodySmall
-                                                ?.copyWith(
-                                                  color: AppColors.inkSecondary,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    if (isSelected)
-                                      Icon(
-                                        Icons.check_circle_rounded,
-                                        color: widget.multiSelect
-                                            ? AppColors.accentAction
-                                            : AppColors.semanticFeelText,
-                                      )
-                                    else if (widget.multiSelect)
-                                      const Icon(
-                                        Icons.radio_button_unchecked_rounded,
-                                        color: AppColors.inkMuted,
-                                      ),
-                                  ],
+                                      ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

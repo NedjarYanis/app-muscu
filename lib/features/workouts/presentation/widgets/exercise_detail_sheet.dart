@@ -5,11 +5,13 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/exercise_catalog_repository.dart';
 import '../../domain/exercise_definition.dart';
+import 'exercise_media_view.dart';
 import 'exercise_picker_sheet.dart';
 
-/// Bottom sheet displaying the offline animated WebP demonstration,
+/// Bottom sheet displaying the hybrid exercise animation (`ExerciseMediaView`),
 /// primary/secondary muscles, 4 biomechanical phases, posture cues,
-/// instant swap alternatives, and searchable 100-exercise browser.
+/// lightweight instant swap alternatives (zero GIF decode in list rows), and
+/// searchable browser over the full 1,323-exercise catalog.
 class ExerciseDetailSheet extends ConsumerStatefulWidget {
   const ExerciseDetailSheet({
     super.key,
@@ -52,16 +54,7 @@ class _ExerciseDetailSheetState extends ConsumerState<ExerciseDetailSheet> {
                     minScale: 1.0,
                     maxScale: 3.0,
                     child: Center(
-                      child: Image.asset(
-                        widget.exercise.mediaAssetPath,
-                        fit: BoxFit.contain,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => const Icon(
-                          Icons.fitness_center_rounded,
-                          size: 64,
-                          color: AppColors.inkMuted,
-                        ),
-                      ),
+                      child: ExerciseMediaView(exercise: widget.exercise),
                     ),
                   ),
                 ),
@@ -91,13 +84,14 @@ class _ExerciseDetailSheetState extends ConsumerState<ExerciseDetailSheet> {
   }
 
   Future<void> _browseFullCatalog() async {
-    final catalog = await ref.read(exerciseCatalogProvider.future);
+    final index = await ref.read(exerciseSearchIndexProvider.future);
     if (!mounted) return;
     final selected = await showExercisePickerSheet(
       context: context,
-      catalog: catalog,
+      catalog: index.exercises,
+      index: index,
       selectedExerciseId: widget.exercise.id,
-      title: 'Remplacer par… (${catalog.length} exercices)',
+      title: 'Remplacer par… (${index.exercises.length} exercices)',
     );
     if (selected != null && mounted) {
       Navigator.of(context).pop();
@@ -112,6 +106,8 @@ class _ExerciseDetailSheetState extends ConsumerState<ExerciseDetailSheet> {
     final activePhase = phases.isNotEmpty
         ? phases[_selectedPhaseIndex.clamp(0, phases.length - 1)]
         : null;
+    final totalCatalogCount =
+        ref.watch(exerciseSearchIndexProvider).value?.exercises.length ?? 1323;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.82,
@@ -125,28 +121,54 @@ class _ExerciseDetailSheetState extends ConsumerState<ExerciseDetailSheet> {
           children: [
             Text(widget.exercise.nameFr, style: textTheme.headlineMedium),
             const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surfacePill,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                ),
-                child: Text(
-                  widget.exercise.equipment,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.inkSecondary,
-                    fontWeight: FontWeight.w600,
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfacePill,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                  child: Text(
+                    widget.exercise.equipment,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.inkSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: widget.exercise.isOfflineBundled
+                        ? AppColors.semanticFeelSoft
+                        : AppColors.surfacePill,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                  ),
+                  child: Text(
+                    widget.exercise.isOfflineBundled
+                        ? 'Hors-ligne'
+                        : 'HD · Cache disque',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: widget.exercise.isOfflineBundled
+                          ? AppColors.semanticFeelText
+                          : AppColors.inkSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
-            // Animated WebP preview card (24px radius, white studio background)
+            // Hybrid animated preview card (24px radius, white studio background)
             Container(
               height: 210,
               decoration: BoxDecoration(
@@ -160,18 +182,8 @@ class _ExerciseDetailSheetState extends ConsumerState<ExerciseDetailSheet> {
                   Positioned.fill(
                     child: Padding(
                       padding: const EdgeInsets.all(10),
-                      child: Image.asset(
-                        widget.exercise.mediaAssetPath,
-                        fit: BoxFit.contain,
-                        gaplessPlayback: true,
-                        filterQuality: FilterQuality.medium,
-                        errorBuilder: (_, _, _) => const Center(
-                          child: Icon(
-                            Icons.fitness_center_rounded,
-                            size: 48,
-                            color: AppColors.inkMuted,
-                          ),
-                        ),
+                      child: Center(
+                        child: ExerciseMediaView(exercise: widget.exercise),
                       ),
                     ),
                   ),
@@ -304,24 +316,17 @@ class _ExerciseDetailSheetState extends ConsumerState<ExerciseDetailSheet> {
                     ),
                     tileColor: AppColors.surfacePill,
                     leading: Container(
-                      width: 44,
-                      height: 44,
+                      width: 42,
+                      height: 42,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.borderHairline),
                       ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Image.asset(
-                        alt.mediaAssetPath,
-                        fit: BoxFit.contain,
-                        cacheWidth: 100,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => const Icon(
-                          Icons.fitness_center_rounded,
-                          size: 18,
-                          color: AppColors.inkMuted,
-                        ),
+                      child: Icon(
+                        equipmentIconFor(alt.equipment),
+                        size: 20,
+                        color: AppColors.inkPrimary,
                       ),
                     ),
                     title: Text(alt.nameFr, style: textTheme.titleSmall),
@@ -355,7 +360,7 @@ class _ExerciseDetailSheetState extends ConsumerState<ExerciseDetailSheet> {
               ),
               onPressed: _browseFullCatalog,
               icon: const Icon(Icons.search_rounded, size: 18),
-              label: const Text('Parcourir les 100 exercices'),
+              label: Text('Parcourir les $totalCatalogCount exercices'),
             ),
           ],
         );

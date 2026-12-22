@@ -99,6 +99,11 @@ class _Studio3dScreenState extends ConsumerState<Studio3dScreen> {
           .read(nutritionRepositoryProvider)
           .loadRecentLogs(limit: 10);
 
+      final boundedCandidates = CoachContextBuilder.selectCandidateExercises(
+        catalog: catalog,
+        activeExercise: activeExercise,
+        limit: 18,
+      );
       final compactContext = CoachContextBuilder.buildCompactJson(
         nowUtc: DateTime.now().toUtc(),
         profile: profile,
@@ -107,6 +112,7 @@ class _Studio3dScreenState extends ConsumerState<Studio3dScreen> {
         recentNutritionLogs: logs,
         activeExercise: activeExercise,
         activePhase: activePhase,
+        swapCandidates: boundedCandidates,
       );
 
       final reply = await ref
@@ -115,9 +121,10 @@ class _Studio3dScreenState extends ConsumerState<Studio3dScreen> {
             prompt: clean,
             mode: mode,
             compactContextJson: compactContext,
-            catalog: catalog,
+            catalog: boundedCandidates,
             activeExercise: activeExercise,
             activePhase: activePhase,
+            swapCandidates: boundedCandidates,
           );
       if (mounted) {
         setState(() => _coachReply = reply);

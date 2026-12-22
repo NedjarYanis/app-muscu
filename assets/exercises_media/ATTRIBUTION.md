@@ -1,18 +1,26 @@
-# Attribution — Médias d'Exercices Animés (`assets/exercises_media/`)
+# Attribution — Catalogue Hybride Exercices (`assets/exercises_media/` & CDN)
 
-Tous les fichiers WebP animés de ce dossier sont stockés **100 % hors-ligne** dans l'application
-et ont été optimisés (redimensionnement, durée de boucle fluide, compression WebP adaptative < 150 Ko)
-à partir d'une source unique et homogène :
+L'application utilise une **architecture média hybride** pour garantir zéro lag et
+un binaire léger (`APK < 40 Mo` / `IPA < 50 Mo`) tout en donnant accès aux **1 323 exercices** :
 
-- **Dépôt source :** [`JahelCuadrado/ExerciseGymGifsDB`](https://github.com/JahelCuadrado/ExerciseGymGifsDB) (tag `v1.1.0`)
-- **CDN utilisé :** `https://cdn.jsdelivr.net/gh/JahelCuadrado/ExerciseGymGifsDB@v1.1.0`
-- **Origine des illustrations :** Exercices/GIFs issus du jeu de données communautaire ExerciseDB v1
-- **Nombre d'exercices :** 100
-- **Poids total :** 8.29 Mo (8,689,176 octets)
-- **Poids moyen :** 84.9 Ko / exercice
-- **Max par fichier :** 146.9 Ko
+- **Source unique & homogène :** [`JahelCuadrado/ExerciseGymGifsDB`](https://github.com/JahelCuadrado/ExerciseGymGifsDB) (tag **`v1.1.0`**)
+- **CDN jsDelivr :** `https://cdn.jsdelivr.net/gh/JahelCuadrado/ExerciseGymGifsDB@v1.1.0`
+- **Origine des illustrations :** Jeu de données communautaire ExerciseDB v1 (illustrations anatomiques 360×360 sur fond blanc)
+- **Total exercices intégrés :** **1323**
+  - **100 exercices Basic-Fit embarqués 100 % hors-ligne** (`assets/exercises_media/*.webp`, **8.29 Mo**)
+  - **1223 exercices distants** chargés via CDN jsDelivr `@v1.1.0` et mis en **cache disque persistant** (90 j / 400 objets, préchargement auto des séances)
 
-## Correspondance exacte (100 exercices)
+## Répartition par équipement normalisé
+
+- **Poids du corps** : 455
+- **Haltères** : 287
+- **Barre** : 171
+- **Poulie** : 156
+- **Accessoires** : 106
+- **Machine Basic-Fit** : 100
+- **Smith Machine** : 48
+
+## Les 100 exercices WebP embarqués localement
 
 | # | ID App_Muscu | Nom FR | Équipement | Source ID (`ExerciseGymGifsDB@v1.1.0`) | Taille |
 | ---: | :--- | :--- | :--- | :--- | ---: |

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../workouts/domain/exercise_definition.dart';
+import '../../../workouts/presentation/widgets/exercise_media_view.dart';
 import '../../../workouts/presentation/widgets/exercise_picker_sheet.dart';
 
 /// Interactive Apple Kinetic Exercise Stage displaying bundled, offline
@@ -64,7 +65,7 @@ class _Exercise3dStageState extends State<Exercise3dStage> {
       context: context,
       catalog: widget.allExercises,
       selectedExerciseId: widget.exercise.id,
-      title: 'Catalogue Basic-Fit (${widget.allExercises.length} exercices)',
+      title: 'Catalogue (${widget.allExercises.length} exercices)',
     );
     if (selected != null) {
       widget.onSelectExercise(selected);
@@ -178,21 +179,7 @@ class _Exercise3dStageState extends State<Exercise3dStage> {
                     scale: _isZoomed ? 1.55 : 1.0,
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
-                    child: Center(
-                      child: Image.asset(
-                        ex.mediaAssetPath,
-                        fit: BoxFit.contain,
-                        gaplessPlayback: true,
-                        filterQuality: FilterQuality.medium,
-                        errorBuilder: (_, _, _) => const Center(
-                          child: Icon(
-                            Icons.fitness_center_rounded,
-                            size: 64,
-                            color: AppColors.inkMuted,
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: Center(child: ExerciseMediaView(exercise: ex)),
                   ),
                 ),
               ),

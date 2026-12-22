@@ -84,6 +84,12 @@ class _WorkoutAiAssistantCardState
           .read(nutritionRepositoryProvider)
           .loadRecentLogs(limit: 10);
 
+      final boundedCandidates = CoachContextBuilder.selectCandidateExercises(
+        catalog: alternatives.isNotEmpty ? alternatives : catalog,
+        activeExercise: activeDef,
+        limit: 18,
+      );
+      _cachedCandidates = boundedCandidates;
       final compactContext = CoachContextBuilder.buildCompactJson(
         nowUtc: DateTime.now().toUtc(),
         profile: profile,
@@ -92,7 +98,7 @@ class _WorkoutAiAssistantCardState
         recentNutritionLogs: logs,
         activeSession: widget.activeSession,
         activeExercise: activeDef,
-        swapCandidates: alternatives,
+        swapCandidates: boundedCandidates,
       );
 
       final reply = await ref
@@ -101,9 +107,9 @@ class _WorkoutAiAssistantCardState
             prompt: query,
             mode: CoachMode.liveWorkout,
             compactContextJson: compactContext,
-            catalog: catalog,
+            catalog: boundedCandidates,
             activeExercise: activeDef,
-            swapCandidates: alternatives,
+            swapCandidates: boundedCandidates,
           );
 
       if (mounted) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +15,8 @@ import '../../stats_3d/domain/engines/recovery_engine.dart';
 import '../../stats_3d/domain/stats_config.dart';
 import '../domain/exercise_definition.dart';
 import '../domain/workout_models.dart';
+import 'exercise_catalog_repository.dart';
+import 'exercise_media_cache.dart';
 
 /// Default starter programs (PPL + Full Body) so users can train immediately.
 List<WorkoutProgram> buildDefaultPrograms() {
@@ -725,6 +729,22 @@ class ProgramsNotifier extends AsyncNotifier<List<WorkoutProgram>> {
     final user = ref.read(authUserProvider).value;
     if (ready && user != null) {
       await ref.read(workoutRepositoryProvider).saveProgram(user.uid, program);
+    }
+
+    // Silently prefetch remote GIFs for every exercise in the saved program.
+    final ids = <String>{
+      for (final day in program.days)
+        for (final ex in day.exercises) ex.exerciseId,
+    };
+    if (ids.isNotEmpty) {
+      unawaited(
+        ref
+            .read(exerciseMediaCacheServiceProvider)
+            .prefetchExerciseIds(
+              ids,
+              ref.read(exerciseCatalogRepositoryProvider),
+            ),
+      );
     }
   }
 

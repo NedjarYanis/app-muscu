@@ -47,6 +47,13 @@ _ExerciseDefinition _$ExerciseDefinitionFromJson(
           .toList() ??
       const <String>[],
   mediaUrl: json['mediaUrl'] as String?,
+  gifAsset: json['gifAsset'] as String?,
+  gifUrl: json['gifUrl'] as String?,
+  searchAliases:
+      (json['searchAliases'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
   phases:
       (json['phases'] as List<dynamic>?)
           ?.map((e) => ExercisePhase.fromJson(e as Map<String, dynamic>))
@@ -75,6 +82,9 @@ Map<String, dynamic> _$ExerciseDefinitionToJson(_ExerciseDefinition instance) =>
       'secondaryMuscles': instance.secondaryMuscles,
       'alternatives': instance.alternatives,
       'mediaUrl': instance.mediaUrl,
+      'gifAsset': instance.gifAsset,
+      'gifUrl': instance.gifUrl,
+      'searchAliases': instance.searchAliases,
       'phases': instance.phases,
       'feelCues': instance.feelCues,
       'avoidCues': instance.avoidCues,

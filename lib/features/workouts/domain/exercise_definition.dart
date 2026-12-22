@@ -31,6 +31,9 @@ abstract class ExerciseDefinition with _$ExerciseDefinition {
     @Default(<String>[]) List<String> secondaryMuscles,
     @Default(<String>[]) List<String> alternatives,
     String? mediaUrl,
+    String? gifAsset,
+    String? gifUrl,
+    @Default(<String>[]) List<String> searchAliases,
     @Default(<ExercisePhase>[]) List<ExercisePhase> phases,
     @Default(<String>[]) List<String> feelCues,
     @Default(<String>[]) List<String> avoidCues,
@@ -41,7 +44,18 @@ abstract class ExerciseDefinition with _$ExerciseDefinition {
       _$ExerciseDefinitionFromJson(json);
 }
 
-/// Helper exposing the bundled offline animated WebP asset path.
+/// Helper exposing the hybrid offline WebP / cached CDN GIF paths.
 extension ExerciseDefinitionMediaX on ExerciseDefinition {
-  String get mediaAssetPath => mediaUrl ?? 'assets/exercises_media/$id.webp';
+  String? get localAssetPath =>
+      gifAsset ??
+      (mediaUrl != null && mediaUrl!.startsWith('assets/') ? mediaUrl : null);
+
+  String? get remoteGifUrl =>
+      gifUrl ??
+      (mediaUrl != null && mediaUrl!.startsWith('http') ? mediaUrl : null);
+
+  bool get isOfflineBundled => localAssetPath != null;
+
+  String get mediaAssetPath =>
+      localAssetPath ?? 'assets/exercises_media/$id.webp';
 }

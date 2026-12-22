@@ -11,6 +11,7 @@ import '../../../auth/data/auth_repository.dart';
 import '../../../auth/domain/user_profile.dart';
 import '../../../integrations/basic_fit/basic_fit_controller.dart';
 import '../../../integrations/spotify/spotify_controller.dart';
+import '../../../workouts/data/exercise_media_cache.dart';
 
 /// Settings bottom sheet opened by the top-right gear icon on `ProfileScreen`.
 ///
@@ -31,6 +32,38 @@ class _ProfileSettingsSheetState extends ConsumerState<ProfileSettingsSheet> {
   bool _savingKey = false;
   bool _obscureKey = true;
   bool _hydratedSpotify = false;
+  bool _clearingCache = false;
+  ExerciseCacheStats? _cacheStats;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshCacheStats();
+  }
+
+  Future<void> _refreshCacheStats() async {
+    final stats = await ref
+        .read(exerciseMediaCacheServiceProvider)
+        .computeCacheStats();
+    if (mounted) {
+      setState(() => _cacheStats = stats);
+    }
+  }
+
+  Future<void> _clearMediaCache() async {
+    setState(() => _clearingCache = true);
+    try {
+      await ref.read(exerciseMediaCacheServiceProvider).clearCache();
+      await _refreshCacheStats();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cache visuel des exercices vidé.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _clearingCache = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -378,6 +411,42 @@ class _ProfileSettingsSheetState extends ConsumerState<ProfileSettingsSheet> {
                         ),
                       ),
                     ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Exercise visual cache management
+              _SettingsSectionCard(
+                title: 'Cache visuel exercices',
+                icon: Icons.storage_rounded,
+                trailingLabel: _cacheStats?.formatSizeFr() ?? '—',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _cacheStats == null
+                          ? 'Calcul de l\'espace utilisé…'
+                          : '${_cacheStats!.fileCount} animation${_cacheStats!.fileCount > 1 ? 's' : ''} distante${_cacheStats!.fileCount > 1 ? 's' : ''} en cache disque (90 j / 400 max). 100 exercices Basic-Fit restent toujours disponibles hors-ligne.',
+                      style: textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(
+                          double.infinity,
+                          AppTokens.minTouchTarget,
+                        ),
+                        side: const BorderSide(color: AppColors.borderHairline),
+                        foregroundColor: AppColors.inkPrimary,
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: _clearingCache ? null : _clearMediaCache,
+                      icon: const Icon(Icons.cleaning_services_outlined),
+                      label: Text(
+                        _clearingCache ? 'Nettoyage…' : 'Vider le cache visuel',
+                      ),
+                    ),
                   ],
                 ),
               ),

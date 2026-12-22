@@ -16,8 +16,9 @@ const _sampleCatalog = [
   ExerciseDefinition(
     id: 'barbell_squat',
     nameFr: 'Squat Barre Arrière',
-    equipment: 'barre',
+    equipment: 'Barre',
     barWeightKg: 20.0,
+    gifAsset: 'assets/exercises_media/barbell_squat.webp',
     primaryMuscles: ['Quadriceps', 'Fessiers'],
     secondaryMuscles: ['Lombaires'],
     alternatives: ['leg_press'],

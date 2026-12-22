@@ -13,6 +13,68 @@ import '../../workouts/domain/workout_models.dart';
 abstract final class CoachContextBuilder {
   static const int maxChars = 2800;
 
+  /// Hard cap guaranteeing the full 1,323-exercise catalog is NEVER forwarded
+  /// to Gemini; only the top locally-matched candidates are exposed.
+  static const int maxPromptSwapCandidates = 20;
+
+  /// Pre-filters at most [limit] (`<= maxPromptSwapCandidates`) relevant
+  /// exercise alternatives locally in Dart for the Coach IA prompt.
+  static List<ExerciseDefinition> selectCandidateExercises({
+    required List<ExerciseDefinition> catalog,
+    ExerciseDefinition? activeExercise,
+    int limit = 18,
+  }) {
+    final safeLimit = limit.clamp(1, maxPromptSwapCandidates);
+    if (catalog.isEmpty) return const [];
+
+    final byId = {for (final ex in catalog) ex.id: ex};
+    final seen = <String>{};
+    final picked = <ExerciseDefinition>[];
+
+    if (activeExercise != null) {
+      seen.add(activeExercise.id);
+      for (final altId in activeExercise.alternatives) {
+        final match = byId[altId];
+        if (match != null && seen.add(match.id)) {
+          picked.add(match);
+        }
+        if (picked.length >= safeLimit) return picked;
+      }
+
+      final primarySet = activeExercise.primaryMuscles.toSet();
+      for (final ex in catalog) {
+        if (picked.length >= safeLimit) break;
+        if (seen.contains(ex.id)) continue;
+        if (ex.equipment != activeExercise.equipment &&
+            ex.primaryMuscles.any(primarySet.contains)) {
+          seen.add(ex.id);
+          picked.add(ex);
+        }
+      }
+      for (final ex in catalog) {
+        if (picked.length >= safeLimit) break;
+        if (seen.contains(ex.id)) continue;
+        if (ex.primaryMuscles.any(primarySet.contains)) {
+          seen.add(ex.id);
+          picked.add(ex);
+        }
+      }
+      return picked;
+    }
+
+    for (final ex in catalog) {
+      if (picked.length >= safeLimit) break;
+      if (ex.isOfflineBundled && seen.add(ex.id)) {
+        picked.add(ex);
+      }
+    }
+    for (final ex in catalog) {
+      if (picked.length >= safeLimit) break;
+      if (seen.add(ex.id)) picked.add(ex);
+    }
+    return picked;
+  }
+
   /// Conservative token estimate (`ceil(chars / 4)`).
   static int estimateTokens(String jsonPayload) =>
       (jsonPayload.length / 4.0).ceil();

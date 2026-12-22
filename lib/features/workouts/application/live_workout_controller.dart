@@ -11,6 +11,7 @@ import '../../rpg_social/domain/rpg_models.dart';
 import '../../stats_3d/application/stats_3d_controller.dart';
 import '../../stats_3d/domain/engines/recovery_engine.dart';
 import '../data/exercise_catalog_repository.dart';
+import '../data/exercise_media_cache.dart';
 import '../data/workout_repository.dart';
 import '../domain/exercise_definition.dart';
 import '../domain/workout_models.dart';
@@ -178,6 +179,16 @@ class LiveWorkoutController extends Notifier<LiveWorkoutState> {
     );
     _ensureElapsedTicker();
     await _persistDraft(session);
+    // Silently prefetch remote GIFs for this workout into persistent disk cache
+    // so gym sessions stay fluid even without cellular signal.
+    unawaited(
+      ref
+          .read(exerciseMediaCacheServiceProvider)
+          .prefetchExerciseIds(
+            day.exercises.map((e) => e.exerciseId),
+            ref.read(exerciseCatalogRepositoryProvider),
+          ),
+    );
   }
 
   Future<bool> resumeDraftIfAvailable() async {
