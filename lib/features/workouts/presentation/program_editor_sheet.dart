@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/exercise_catalog_repository.dart';
 import '../data/workout_repository.dart';
+import '../domain/exercise_definition.dart';
 import '../domain/workout_models.dart';
+import 'widgets/exercise_picker_sheet.dart';
 
 const _uuid = Uuid();
 
@@ -29,6 +32,9 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
   late List<int> _selectedWeekdays;
   late List<ProgramExerciseTemplate> _selectedExercises;
   bool _saving = false;
+  final _exerciseSearchController = TextEditingController();
+  String _exerciseQuery = '';
+  String _exerciseEquipmentFilter = 'Tous';
 
   static const _dayLabels = [
     (1, 'Lun'),
@@ -69,7 +75,60 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
     _descController.dispose();
     _dayNameController.dispose();
     _focusController.dispose();
+    _exerciseSearchController.dispose();
     super.dispose();
+  }
+
+  void _toggleExercise(ExerciseDefinition ex, bool selected) {
+    setState(() {
+      if (selected) {
+        if (_selectedExercises.any((e) => e.exerciseId == ex.id)) return;
+        _selectedExercises = [
+          ..._selectedExercises,
+          ProgramExerciseTemplate(
+            exerciseId: ex.id,
+            exerciseName: ex.nameFr,
+            defaultWeightKg: ex.barWeightKg > 0 ? ex.barWeightKg : 20,
+          ),
+        ];
+      } else {
+        _selectedExercises = _selectedExercises
+            .where((e) => e.exerciseId != ex.id)
+            .toList();
+      }
+    });
+  }
+
+  Future<void> _openMultiPicker(List<ExerciseDefinition> catalog) async {
+    final result = await showMultiExercisePickerSheet(
+      context: context,
+      catalog: catalog,
+      initialSelectedIds: _selectedExercises.map((e) => e.exerciseId).toSet(),
+      title: 'Sélectionner (${catalog.length} exercices)',
+    );
+    if (result == null || !mounted) return;
+    final byId = {for (final e in catalog) e.id: e};
+    setState(() {
+      // Keep existing templates (preserving user weights) when still selected
+      final next = <ProgramExerciseTemplate>[
+        for (final existing in _selectedExercises)
+          if (result.contains(existing.exerciseId)) existing,
+      ];
+      final existingIds = next.map((e) => e.exerciseId).toSet();
+      for (final id in result) {
+        if (existingIds.contains(id)) continue;
+        final def = byId[id];
+        if (def == null) continue;
+        next.add(
+          ProgramExerciseTemplate(
+            exerciseId: def.id,
+            exerciseName: def.nameFr,
+            defaultWeightKg: def.barWeightKg > 0 ? def.barWeightKg : 20,
+          ),
+        );
+      }
+      _selectedExercises = next;
+    });
   }
 
   Future<void> _save() async {
@@ -223,62 +282,164 @@ class _ProgramEditorSheetState extends ConsumerState<ProgramEditorSheet> {
                 ],
               ),
               const SizedBox(height: 18),
-              Text(
-                'Exercices (${_selectedExercises.length})',
-                style: textTheme.titleSmall,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Exercices (${_selectedExercises.length})',
+                      style: textTheme.titleSmall,
+                    ),
+                  ),
+                  if (catalogAsync.value != null)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, AppTokens.minTouchTarget),
+                      ),
+                      onPressed: () => _openMultiPicker(catalogAsync.value!),
+                      icon: const Icon(Icons.tune_rounded, size: 18),
+                      label: const Text('Tout parcourir'),
+                    ),
+                ],
               ),
-              const SizedBox(height: 8),
-              catalogAsync.when(
-                loading: () => const LinearProgressIndicator(),
-                error: (_, _) => const Text('Catalogue local indisponible.'),
-                data: (catalog) => Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+              if (_selectedExercises.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
-                    for (final ex in catalog.take(16))
-                      FilterChip(
-                        label: Text(ex.nameFr),
-                        selected: _selectedExercises.any(
-                          (e) => e.exerciseId == ex.id,
+                    for (final tpl in _selectedExercises)
+                      InputChip(
+                        label: Text(
+                          tpl.exerciseName,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.accentActionText,
+                          ),
                         ),
-                        selectedColor: AppColors.accentActionSoft,
-                        backgroundColor: AppColors.surfacePill,
-                        checkmarkColor: AppColors.accentAction,
+                        backgroundColor: AppColors.accentActionSoft,
+                        deleteIconColor: AppColors.accentActionText,
                         side: BorderSide.none,
                         shape: const StadiumBorder(),
-                        labelStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color:
-                              _selectedExercises.any(
-                                (e) => e.exerciseId == ex.id,
-                              )
-                              ? AppColors.accentAction
-                              : AppColors.inkPrimary,
-                        ),
-                        onSelected: (selected) {
-                          setState(() {
-                            if (selected) {
-                              _selectedExercises = [
-                                ..._selectedExercises,
-                                ProgramExerciseTemplate(
-                                  exerciseId: ex.id,
-                                  exerciseName: ex.nameFr,
-                                  defaultWeightKg: ex.barWeightKg > 0
-                                      ? ex.barWeightKg
-                                      : 20,
-                                ),
-                              ];
-                            } else {
-                              _selectedExercises = _selectedExercises
-                                  .where((e) => e.exerciseId != ex.id)
-                                  .toList();
-                            }
-                          });
-                        },
+                        onDeleted: () => setState(() {
+                          _selectedExercises = _selectedExercises
+                              .where((e) => e.exerciseId != tpl.exerciseId)
+                              .toList();
+                        }),
                       ),
                   ],
                 ),
+              ],
+              const SizedBox(height: 10),
+              catalogAsync.when(
+                loading: () => const LinearProgressIndicator(),
+                error: (_, _) => const Text('Catalogue local indisponible.'),
+                data: (catalog) {
+                  final filtered = ExerciseCatalogFilter.filter(
+                    catalog: catalog,
+                    query: _exerciseQuery,
+                    equipment: _exerciseEquipmentFilter,
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: _exerciseSearchController,
+                        decoration: InputDecoration(
+                          hintText:
+                              'Rechercher parmi les ${catalog.length} exercices…',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _exerciseQuery.isNotEmpty
+                              ? IconButton(
+                                  tooltip: 'Effacer',
+                                  onPressed: () {
+                                    _exerciseSearchController.clear();
+                                    setState(() => _exerciseQuery = '');
+                                  },
+                                  icon: const Icon(Icons.clear_rounded),
+                                )
+                              : null,
+                        ),
+                        onChanged: (v) => setState(() => _exerciseQuery = v),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 40,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: kBasicFitEquipmentFilters.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 6),
+                          itemBuilder: (ctx, i) {
+                            final label = kBasicFitEquipmentFilters[i];
+                            final selected = _exerciseEquipmentFilter == label;
+                            return ChoiceChip(
+                              label: Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: selected
+                                      ? Colors.white
+                                      : AppColors.inkPrimary,
+                                ),
+                              ),
+                              selected: selected,
+                              selectedColor: AppColors.inkPrimary,
+                              backgroundColor: AppColors.surfacePill,
+                              side: BorderSide.none,
+                              shape: const StadiumBorder(),
+                              onSelected: (_) => setState(
+                                () => _exerciseEquipmentFilter = label,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final ex in filtered.take(24))
+                            FilterChip(
+                              label: Text(ex.nameFr),
+                              selected: _selectedExercises.any(
+                                (e) => e.exerciseId == ex.id,
+                              ),
+                              selectedColor: AppColors.accentActionSoft,
+                              backgroundColor: AppColors.surfacePill,
+                              checkmarkColor: AppColors.accentAction,
+                              side: BorderSide.none,
+                              shape: const StadiumBorder(),
+                              labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color:
+                                    _selectedExercises.any(
+                                      (e) => e.exerciseId == ex.id,
+                                    )
+                                    ? AppColors.accentActionText
+                                    : AppColors.inkPrimary,
+                              ),
+                              onSelected: (selected) =>
+                                  _toggleExercise(ex, selected),
+                            ),
+                        ],
+                      ),
+                      if (filtered.length > 24) ...[
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () => _openMultiPicker(catalog),
+                          child: Text(
+                            'Voir les ${filtered.length} résultats avec aperçus animés',
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 24),
               ElevatedButton(

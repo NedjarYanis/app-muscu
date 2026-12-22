@@ -40,3 +40,8 @@ abstract class ExerciseDefinition with _$ExerciseDefinition {
   factory ExerciseDefinition.fromJson(Map<String, Object?> json) =>
       _$ExerciseDefinitionFromJson(json);
 }
+
+/// Helper exposing the bundled offline animated WebP asset path.
+extension ExerciseDefinitionMediaX on ExerciseDefinition {
+  String get mediaAssetPath => mediaUrl ?? 'assets/exercises_media/$id.webp';
+}

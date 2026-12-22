@@ -183,8 +183,8 @@ void main() {
 
       expect(find.text('Exercice 3D'), findsOneWidget);
       expect(find.text('Heatmap Corps'), findsOneWidget);
-      expect(find.text('360°'), findsOneWidget);
       expect(find.text('Zoom 2×'), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
       expect(find.text('Posture — Phase Descente'), findsOneWidget);
 
       // Tap phase 1 pill -> updates posture card

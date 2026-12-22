@@ -87,6 +87,7 @@ flutter:
 
   assets:
     - assets/data/exercises.json
+    - assets/exercises_media/
     - assets/models/
     - assets/models/draco/
 

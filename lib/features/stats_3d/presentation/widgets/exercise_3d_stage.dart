@@ -2,14 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../workouts/domain/exercise_definition.dart';
-import '../studio_3d_bridge.dart';
-import 'studio_3d_glb_view.dart';
+import '../../../workouts/presentation/widgets/exercise_picker_sheet.dart';
 
-/// Interactive Apple Kinetic Studio 3D Exercise Cyclorama powered by real
-/// Blender/glTF Draco-compressed human mannequins (`exercises_male.glb` /
-/// `exercises_female.glb`) and 26 animated exercise clips via `<model-viewer>`.
+/// Interactive Apple Kinetic Exercise Stage displaying bundled, offline
+/// animated WebP demonstrations (`assets/exercises_media/<id>.webp`) at 60 FPS
+/// with Zoom 2×, searchable 100-exercise picker, semantic cues, and 4-phase
+/// biomechanical stepper pills.
 class Exercise3dStage extends StatefulWidget {
   const Exercise3dStage({
     super.key,
@@ -33,116 +32,39 @@ class Exercise3dStage extends StatefulWidget {
 }
 
 class _Exercise3dStageState extends State<Exercise3dStage> {
-  static const String _viewerId = 'exerciseStudioViewer';
-
-  bool _isPlaying = true;
-  bool _isSlowMo = true;
+  final _transformController = TransformationController();
   bool _isZoomed = false;
-  bool _autoRotate = false;
-  int _seekNonce = 0;
-  double? _seekSeconds;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context) && _isPlaying) {
-      _isPlaying = false;
-    }
-  }
 
   @override
   void didUpdateWidget(covariant Exercise3dStage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.exercise.id != widget.exercise.id) {
-      _seekSeconds = Studio3dModelRegistry.phaseTimestampSeconds(
-        widget.activePhaseIndex,
-      );
-      _seekNonce++;
+      _transformController.value = Matrix4.identity();
+      _isZoomed = false;
     }
   }
 
-  void _togglePlay() => setState(() => _isPlaying = !_isPlaying);
+  @override
+  void dispose() {
+    _transformController.dispose();
+    super.dispose();
+  }
 
-  void _toggleSpeed() => setState(() => _isSlowMo = !_isSlowMo);
-
-  void _toggleAutoRotate() => setState(() => _autoRotate = !_autoRotate);
-
-  void _toggleZoom() => setState(() => _isZoomed = !_isZoomed);
-
-  void _jumpToPhase(int index) {
-    widget.onPhaseChanged(index);
+  void _toggleZoom() {
     setState(() {
-      _isPlaying = false;
-      _seekSeconds = Studio3dModelRegistry.phaseTimestampSeconds(index);
-      _seekNonce++;
+      _isZoomed = !_isZoomed;
+      if (!_isZoomed) {
+        _transformController.value = Matrix4.identity();
+      }
     });
   }
 
   Future<void> _openExercisePicker() async {
-    final selected = await showModalBottomSheet<ExerciseDefinition>(
+    final selected = await showExercisePickerSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surfaceCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                  child: Text(
-                    'Choisir un exercice',
-                    style: Theme.of(ctx).textTheme.titleLarge,
-                  ),
-                ),
-                const Divider(height: 1),
-                Flexible(
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: widget.allExercises.length,
-                    itemBuilder: (context, index) {
-                      final ex = widget.allExercises[index];
-                      final isSelected = ex.id == widget.exercise.id;
-                      return ListTile(
-                        minTileHeight: 56,
-                        title: Text(
-                          ex.nameFr,
-                          style: TextStyle(
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: AppColors.inkPrimary,
-                          ),
-                        ),
-                        subtitle: Text(
-                          ex.primaryMuscles.join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: isSelected
-                            ? const Icon(
-                                Icons.check_circle_rounded,
-                                color: AppColors.semanticFeelText,
-                              )
-                            : null,
-                        onTap: () => Navigator.of(ctx).pop(ex),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      catalog: widget.allExercises,
+      selectedExerciseId: widget.exercise.id,
+      title: 'Catalogue Basic-Fit (${widget.allExercises.length} exercices)',
     );
     if (selected != null) {
       widget.onSelectExercise(selected);
@@ -150,7 +72,7 @@ class _Exercise3dStageState extends State<Exercise3dStage> {
   }
 
   String _shortExerciseTitle(String full) {
-    if (full.length <= 20) return full;
+    if (full.length <= 22) return full;
     final words = full.split(' ');
     if (words.length >= 2) return '${words[0]} ${words[1]}';
     return full;
@@ -222,72 +144,66 @@ class _Exercise3dStageState extends State<Exercise3dStage> {
             ),
           ];
 
-    final assetPath = Studio3dModelRegistry.exercisesGlbFor(
-      isFemale: widget.isFemale,
-    );
-    final materialScript = GlbSceneBridge.buildExerciseMaterialScript(
-      viewerId: _viewerId,
-      exercise: ex,
-    );
-
     return Container(
       height: 452,
       decoration: BoxDecoration(
-        color: AppColors.surfaceStudio,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+        border: Border.all(color: AppColors.borderHairline),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 32,
-            offset: Offset(0, 12),
+            color: Color(0x10000000),
+            blurRadius: 28,
+            offset: Offset(0, 10),
           ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Soft Apple Kinetic cyclorama radial gradient (#EFEFF4)
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0, -0.15),
-                  radius: 0.92,
-                  colors: [
-                    Color(0xFFFFFFFF),
-                    Color(0xFFF2F2F7),
-                    Color(0xFFE5E5EA),
-                  ],
+          // Clean pure-white stage matched to the animated WebP illustrations
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 68, 16, 104),
+              child: Semantics(
+                image: true,
+                label:
+                    'Démonstration animée de ${ex.nameFr}, équipement ${ex.equipment}',
+                child: InteractiveViewer(
+                  transformationController: _transformController,
+                  minScale: 1.0,
+                  maxScale: 2.5,
+                  panEnabled: _isZoomed,
+                  child: AnimatedScale(
+                    scale: _isZoomed ? 1.55 : 1.0,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: Center(
+                      child: Image.asset(
+                        ex.mediaAssetPath,
+                        fit: BoxFit.contain,
+                        gaplessPlayback: true,
+                        filterQuality: FilterQuality.medium,
+                        errorBuilder: (_, _, _) => const Center(
+                          child: Icon(
+                            Icons.fitness_center_rounded,
+                            size: 64,
+                            color: AppColors.inkMuted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
 
-          // Real interactive Blender/glTF 3D human mannequin
-          Positioned.fill(
-            child: Studio3dGlbView(
-              viewerId: _viewerId,
-              assetPath: assetPath,
-              materialScript: materialScript,
-              animationName: ex.id,
-              isPlaying: _isPlaying,
-              timeScale: _isSlowMo ? 0.5 : 1.0,
-              seekSeconds: _seekSeconds,
-              seekNonce: _seekNonce,
-              cameraOrbit: '-32deg 78deg 112%',
-              cameraTarget: '0m 0.88m 0m',
-              fieldOfView: _isZoomed ? '22deg' : '34deg',
-              autoRotate: _autoRotate,
-              semanticLabel:
-                  'Mannequin 3D de ${ex.nameFr}, phase ${widget.activePhaseIndex + 1} sur ${phases.length}',
-            ),
-          ),
-
-          // Top frosted control row: Exercise dropdown + 360° + Zoom 2×
+          // Top control row: Searchable Exercise Picker + Zoom 2×
           Positioned(
-            top: 14,
-            left: 14,
-            right: 14,
+            top: 12,
+            left: 12,
+            right: 12,
             child: Row(
               children: [
                 Flexible(
@@ -300,15 +216,6 @@ class _Exercise3dStageState extends State<Exercise3dStage> {
                 ),
                 const SizedBox(width: 8),
                 _FrostedPillButton(
-                  label: '360°',
-                  isActive: _autoRotate,
-                  semanticLabel: _autoRotate
-                      ? 'Arrêter la rotation automatique 360 degrés'
-                      : 'Activer la rotation 360 degrés',
-                  onTap: _toggleAutoRotate,
-                ),
-                const SizedBox(width: 6),
-                _FrostedPillButton(
                   label: 'Zoom 2×',
                   isActive: _isZoomed,
                   semanticLabel: _isZoomed
@@ -320,86 +227,59 @@ class _Exercise3dStageState extends State<Exercise3dStage> {
             ),
           ),
 
-          // Semantic floating callouts (non-overlapping above playback pill)
+          // Subtle equipment badge under picker
           Positioned(
-            right: 14,
-            top: 170,
-            child: IgnorePointer(
-              child: _SemanticBadgePill(
-                dotColor: AppColors.semanticAlign,
-                label: 'Alignement : $alignShort',
-              ),
-            ),
-          ),
-          Positioned(
+            top: 66,
             left: 14,
-            bottom: 158,
             child: IgnorePointer(
-              child: _SemanticBadgePill(
-                dotColor: AppColors.semanticFeel,
-                label: 'À sentir : $primaryLabel',
-              ),
-            ),
-          ),
-          Positioned(
-            left: 14,
-            bottom: 118,
-            child: IgnorePointer(
-              child: _SemanticBadgePill(
-                dotColor: AppColors.semanticAvoid,
-                label: 'À éviter : $avoidShort',
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfacePill,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+                child: Text(
+                  ex.equipment,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.inkSecondary,
+                  ),
+                ),
               ),
             ),
           ),
 
-          // Bottom-left playback speed & play/pause pill
+          // Semantic cue chips positioned cleanly above the 4-phase bar
           Positioned(
-            left: 14,
-            bottom: 62,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _FrostedPillButton(
-                  leadingIcon: _isPlaying
-                      ? Icons.pause_rounded
-                      : Icons.play_arrow_rounded,
-                  label: _isSlowMo ? '0,5× Ralenti' : '1× Normal',
-                  semanticLabel: _isPlaying
-                      ? 'Mettre en pause l\'animation (${_isSlowMo ? "ralenti 0,5 fois" : "vitesse normale"})'
-                      : 'Lire l\'animation (${_isSlowMo ? "ralenti 0,5 fois" : "vitesse normale"})',
-                  onTap: _togglePlay,
-                ),
-                const SizedBox(width: 6),
-                Semantics(
-                  button: true,
-                  excludeSemantics: true,
-                  label: _isSlowMo
-                      ? 'Passer à la vitesse normale'
-                      : 'Passer en ralenti 0,5 fois',
-                  child: Material(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: _toggleSpeed,
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Center(
-                          child: Text(
-                            _isSlowMo ? '1×' : '½',
-                            style: AppTypography.numeric(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.inkPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
+            left: 12,
+            right: 12,
+            bottom: 64,
+            child: IgnorePointer(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _SemanticBadgePill(
+                      dotColor: AppColors.semanticFeel,
+                      label: 'À sentir : $primaryLabel',
                     ),
-                  ),
+                    const SizedBox(width: 6),
+                    _SemanticBadgePill(
+                      dotColor: AppColors.semanticAvoid,
+                      label: 'À éviter : $avoidShort',
+                    ),
+                    const SizedBox(width: 6),
+                    _SemanticBadgePill(
+                      dotColor: AppColors.semanticAlign,
+                      label: alignShort,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
 
@@ -415,7 +295,7 @@ class _Exercise3dStageState extends State<Exercise3dStage> {
                     child: _PhasePill(
                       label: '${phases[i].step}. ${phases[i].title}',
                       isSelected: i == widget.activePhaseIndex,
-                      onTap: () => _jumpToPhase(i),
+                      onTap: () => widget.onPhaseChanged(i),
                     ),
                   ),
                   if (i < phases.length - 1) const SizedBox(width: 4),
@@ -434,7 +314,6 @@ class _FrostedPillButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.semanticLabel,
-    this.leadingIcon,
     this.trailingIcon,
     this.isActive = false,
   });
@@ -442,15 +321,12 @@ class _FrostedPillButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final String semanticLabel;
-  final IconData? leadingIcon;
   final IconData? trailingIcon;
   final bool isActive;
 
   @override
   Widget build(BuildContext context) {
-    final bg = isActive
-        ? AppColors.inkPrimary
-        : Colors.white.withValues(alpha: 0.92);
+    final bg = isActive ? AppColors.inkPrimary : AppColors.surfacePill;
     final fg = isActive ? Colors.white : AppColors.inkPrimary;
     return Semantics(
       button: true,
@@ -460,8 +336,6 @@ class _FrostedPillButton extends StatelessWidget {
       child: Material(
         color: bg,
         borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-        elevation: 1,
-        shadowColor: const Color(0x14000000),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           onTap: onTap,
@@ -474,10 +348,6 @@ class _FrostedPillButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (leadingIcon != null) ...[
-                  Icon(leadingIcon, size: 17, color: fg),
-                  const SizedBox(width: 4),
-                ],
                 Flexible(
                   child: Text(
                     label,
@@ -512,31 +382,25 @@ class _SemanticBadgePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
+        color: AppColors.surfaceCard,
         borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x10000000),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: AppColors.borderHairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 8,
-            height: 8,
+            width: 7,
+            height: 7,
             decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
           Text(
             label,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: AppColors.inkPrimary,
             ),
@@ -566,9 +430,7 @@ class _PhasePill extends StatelessWidget {
       excludeSemantics: true,
       label: 'Phase $label',
       child: Material(
-        color: isSelected
-            ? AppColors.inkPrimary
-            : Colors.white.withValues(alpha: 0.92),
+        color: isSelected ? AppColors.inkPrimary : AppColors.surfacePill,
         borderRadius: BorderRadius.circular(AppTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTokens.radiusPill),

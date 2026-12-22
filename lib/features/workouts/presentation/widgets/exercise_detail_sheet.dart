@@ -1,12 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../data/exercise_catalog_repository.dart';
 import '../../domain/exercise_definition.dart';
+import 'exercise_picker_sheet.dart';
 
-/// Bottom sheet displaying primary/secondary muscles, 4 biomechanical phases,
-/// posture cues, and instant swap alternatives from `assets/data/exercises.json`.
-class ExerciseDetailSheet extends StatefulWidget {
+/// Bottom sheet displaying the offline animated WebP demonstration,
+/// primary/secondary muscles, 4 biomechanical phases, posture cues,
+/// instant swap alternatives, and searchable 100-exercise browser.
+class ExerciseDetailSheet extends ConsumerStatefulWidget {
   const ExerciseDetailSheet({
     super.key,
     required this.exercise,
@@ -19,11 +23,87 @@ class ExerciseDetailSheet extends StatefulWidget {
   final ValueChanged<ExerciseDefinition> onSelectAlternative;
 
   @override
-  State<ExerciseDetailSheet> createState() => _ExerciseDetailSheetState();
+  ConsumerState<ExerciseDetailSheet> createState() =>
+      _ExerciseDetailSheetState();
 }
 
-class _ExerciseDetailSheetState extends State<ExerciseDetailSheet> {
+class _ExerciseDetailSheetState extends ConsumerState<ExerciseDetailSheet> {
   int _selectedPhaseIndex = 0;
+
+  void _openFullScreenZoom(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.72),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.white,
+        insetPadding: const EdgeInsets.all(20),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: 420,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: InteractiveViewer(
+                    minScale: 1.0,
+                    maxScale: 3.0,
+                    child: Center(
+                      child: Image.asset(
+                        widget.exercise.mediaAssetPath,
+                        fit: BoxFit.contain,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.fitness_center_rounded,
+                          size: 64,
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IconButton.filledTonal(
+                  tooltip: 'Fermer le zoom',
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.surfacePill,
+                    foregroundColor: AppColors.inkPrimary,
+                    minimumSize: const Size(
+                      AppTokens.minTouchTarget,
+                      AppTokens.minTouchTarget,
+                    ),
+                  ),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _browseFullCatalog() async {
+    final catalog = await ref.read(exerciseCatalogProvider.future);
+    if (!mounted) return;
+    final selected = await showExercisePickerSheet(
+      context: context,
+      catalog: catalog,
+      selectedExerciseId: widget.exercise.id,
+      title: 'Remplacer par… (${catalog.length} exercices)',
+    );
+    if (selected != null && mounted) {
+      Navigator.of(context).pop();
+      widget.onSelectAlternative(selected);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +114,9 @@ class _ExerciseDetailSheetState extends State<ExerciseDetailSheet> {
         : null;
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.78,
+      initialChildSize: 0.82,
       minChildSize: 0.5,
-      maxChildSize: 0.94,
+      maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollController) {
         return ListView(
@@ -44,10 +124,76 @@ class _ExerciseDetailSheetState extends State<ExerciseDetailSheet> {
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
           children: [
             Text(widget.exercise.nameFr, style: textTheme.headlineMedium),
-            const SizedBox(height: 6),
-            Text(
-              'Matériel : ${widget.exercise.equipment}',
-              style: textTheme.bodyMedium,
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfacePill,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                ),
+                child: Text(
+                  widget.exercise.equipment,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.inkSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            // Animated WebP preview card (24px radius, white studio background)
+            Container(
+              height: 210,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+                border: Border.all(color: AppColors.borderHairline),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Image.asset(
+                        widget.exercise.mediaAssetPath,
+                        fit: BoxFit.contain,
+                        gaplessPlayback: true,
+                        filterQuality: FilterQuality.medium,
+                        errorBuilder: (_, _, _) => const Center(
+                          child: Icon(
+                            Icons.fitness_center_rounded,
+                            size: 48,
+                            color: AppColors.inkMuted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: IconButton.filledTonal(
+                      tooltip: 'Agrandir la démonstration',
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.surfacePill,
+                        foregroundColor: AppColors.inkPrimary,
+                        minimumSize: const Size(
+                          AppTokens.minTouchTarget,
+                          AppTokens.minTouchTarget,
+                        ),
+                      ),
+                      onPressed: () => _openFullScreenZoom(context),
+                      icon: const Icon(Icons.zoom_in_rounded, size: 20),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             Text('Muscles ciblés', style: textTheme.titleSmall),
@@ -157,9 +303,32 @@ class _ExerciseDetailSheetState extends State<ExerciseDetailSheet> {
                       ),
                     ),
                     tileColor: AppColors.surfacePill,
+                    leading: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.borderHairline),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        alt.mediaAssetPath,
+                        fit: BoxFit.contain,
+                        cacheWidth: 100,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.fitness_center_rounded,
+                          size: 18,
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ),
                     title: Text(alt.nameFr, style: textTheme.titleSmall),
                     subtitle: Text(
-                      alt.primaryMuscles.join(', '),
+                      '${alt.equipment} · ${alt.primaryMuscles.join(', ')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall,
                     ),
                     trailing: const Icon(
@@ -173,6 +342,21 @@ class _ExerciseDetailSheetState extends State<ExerciseDetailSheet> {
                   ),
                 ),
             ],
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(
+                  double.infinity,
+                  AppTokens.minTouchTarget,
+                ),
+                side: const BorderSide(color: AppColors.borderHairline),
+                foregroundColor: AppColors.inkPrimary,
+                shape: const StadiumBorder(),
+              ),
+              onPressed: _browseFullCatalog,
+              icon: const Icon(Icons.search_rounded, size: 18),
+              label: const Text('Parcourir les 100 exercices'),
+            ),
           ],
         );
       },
