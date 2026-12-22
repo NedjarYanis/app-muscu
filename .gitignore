@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Raw downloaded 3D source assets & temporary 3D previews (never commit)
+assets_raw_3d/
+docs/3d_debug_*
+docs/3d_preview*
+
+# Local AI agent & IDE tooling metadata (never commit to public repo)
+.agents/
+.serena/
